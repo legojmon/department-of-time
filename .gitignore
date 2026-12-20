@@ -1,0 +1,23 @@
+# Local tools and caches (installed by tools/setup)
+.tools/
+.cache/
+
+# Godot
+game/.godot/
+game/.import/
+*.translation
+game/export/
+game/build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.tmp
