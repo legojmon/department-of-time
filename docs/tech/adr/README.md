@@ -15,3 +15,4 @@ Evidence for each decision is in `docs/tech/research/`; the binding names and pa
 | [0006](0006-data-resources-json-saves.md) | Designer data as `Resource` files, saves as versioned JSON | Accepted |
 | [0007](0007-repository-layout-dependencies.md) | Repository layout and dependency rules | Accepted |
 | [0008](0008-image-generation-provenance.md) | Generated images: provenance sidecars and what may ship | Accepted |
+| [0009](0009-time-exchange-rules.md) | Time-exchange rules in exact integers, owned by the stage | Accepted |
