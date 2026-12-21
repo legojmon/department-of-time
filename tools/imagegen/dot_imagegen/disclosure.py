@@ -18,7 +18,7 @@ DRAFT_STATEMENT = (
 
 
 def shipped_assets(paths: RepoPaths) -> list[dict[str, Any]]:
-    rows = []
+    rows: list[dict[str, Any]] = []
     if not paths.ship_root.exists():
         return rows
     for sp in sorted(paths.ship_root.rglob(f"*{SIDECAR_SUFFIX}")):

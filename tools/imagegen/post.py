@@ -186,7 +186,8 @@ def texture_set(src: Path, dest_stem: Path, size: int = 2048, metallic: float = 
 
     ``mono`` bakes a luminance-only albedo for sealed surfaces that never carry colour in the game.
     """
-    img = np.asarray(Image.open(src).convert("RGB").resize((size, size), Image.LANCZOS))
+    with Image.open(src) as im:  # closed at once: Windows keeps opened files locked
+        img = np.asarray(im.convert("RGB").resize((size, size), Image.Resampling.LANCZOS))
     albedo = make_tileable(flatten_lighting(img))
     if mono:
         albedo = grade_selective(albedo, None, grain=0.0)

@@ -52,13 +52,14 @@ def contact_sheet(sidecars: Sequence[Path], out: Path, *, cols: int = 4, cell: i
         tile = Image.new("RGBA", (cell, cell), TILE)
         img_path = image_of(sp, side)
         if img_path.is_file():
-            with Image.open(img_path) as im:
-                im = im.convert("RGBA")
-                im.thumbnail((cell, cell), Image.LANCZOS)
-                if luma:
-                    alpha = im.getchannel("A")
-                    im = Image.merge("RGBA", (*([im.convert("RGB").convert("L", (0.2126, 0.7152, 0.0722, 0))] * 3), alpha))
-                tile.alpha_composite(im, ((cell - im.width) // 2, (cell - im.height) // 2))
+            with Image.open(img_path) as src:
+                thumb = src.convert("RGBA")
+            thumb.thumbnail((cell, cell), Image.Resampling.LANCZOS)
+            if luma:
+                alpha = thumb.getchannel("A")
+                gray = thumb.convert("RGB").convert("L", (0.2126, 0.7152, 0.0722, 0))
+                thumb = Image.merge("RGBA", (gray, gray, gray, alpha))
+            tile.alpha_composite(thumb, ((cell - thumb.width) // 2, (cell - thumb.height) // 2))
         else:
             ImageDraw.Draw(tile).text((10, 10), "image missing", font=font, fill=(178, 58, 46))
         sheet.paste(tile.convert("RGB"), (x, y))
