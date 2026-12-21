@@ -1,0 +1,4 @@
+# Binary files Godot writes next to imported third-party assets (in addition to the root .gitattributes).
+# <scene>.gltf.unwrap_cache holds the lightmap UV2 unwrap of a static-lightmap model. Godot's LightmapGI docs say
+# not to ignore it in version control (it keeps UV2 identical across machines), so it is committed, through LFS.
+*.unwrap_cache filter=lfs diff=lfs merge=lfs -text
