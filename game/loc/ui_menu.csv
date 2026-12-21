@@ -1,0 +1,52 @@
+keys,ko,en
+menu.title.heading,시간 관리국,시간 관리국
+menu.title.subtitle,DEPARTMENT OF TIME,DEPARTMENT OF TIME
+menu.title.form,근무 결재서,Duty Approval Form
+menu.title.form_sub,DUTY APPROVAL FORM,근무 결재서
+menu.title.form_no,문서번호 관리-0001,Doc. No. ADM-0001
+menu.title.column_item,항목,Item
+menu.title.column_sign,결재,Sign
+menu.title.start,출근,Clock in
+menu.title.continue,이어서 근무,Continue shift
+menu.title.settings,환경설정,Settings
+menu.title.quit,퇴근,Clock out
+menu.title.first_shift,{count}번째 첫 출근,"first day, for the {count}th time"
+menu.title.approve,승인,OK
+menu.title.hint_select,선택,Select
+menu.title.hint_approve,결재,Approve
+menu.seal.upper,시간관리국,시간관리국
+menu.seal.lower,DEPARTMENT · OF · TIME,DEPARTMENT · OF · TIME
+menu.pause.heading,근무 중단,Shift on Hold
+menu.pause.sub,PAUSED,근무 중단
+menu.pause.resume,근무 재개,Resume shift
+menu.pause.settings,환경설정,Settings
+menu.pause.quit,조퇴,Leave early
+menu.pause.note,조퇴하면 이 방의 진행은 반려됩니다,Leaving early returns this room to its last approval
+menu.settings.heading,환경설정 신청서,Settings Request
+menu.settings.sub,SETTINGS,환경설정 신청서
+menu.settings.form_no,문서번호 관리-0002,Doc. No. ADM-0002
+menu.settings.video,화면,Display
+menu.settings.audio,소리,Sound
+menu.settings.controls,조작,Controls
+menu.settings.interface,표시,Interface
+menu.settings.quality,화질,Quality
+menu.settings.quality_low,낮음,Low
+menu.settings.quality_default,기본,Default
+menu.settings.quality_high,높음,High
+menu.settings.fullscreen,전체 화면,Fullscreen
+menu.settings.invert_y,상하 반전,Invert Y axis
+menu.settings.off,끔,Off
+menu.settings.on,켬,On
+menu.settings.ui_scale,UI 배율,UI scale
+menu.settings.master,전체 음량,Master volume
+menu.settings.music,음악,Music
+menu.settings.sfx,효과음,Effects
+menu.settings.sensitivity,마우스 감도,Mouse sensitivity
+menu.settings.subtitle_size,자막 크기,Subtitle size
+menu.settings.language,언어,Language
+menu.settings.lang_ko,한국어,한국어
+menu.settings.lang_en,English,English
+menu.settings.submit,제출,Submit
+menu.settings.reset,기본값,Defaults
+menu.settings.hint_adjust,조정,Adjust
+menu.settings.hint_close,제출 후 닫기,Submit and close
