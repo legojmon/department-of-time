@@ -1,0 +1,17 @@
+[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/wall_paint_cracked/wall_paint_cracked_albedo.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/materials/wall_paint_cracked/wall_paint_cracked_normal.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/materials/wall_paint_cracked/wall_paint_cracked_orm.jpg" id="3_orm"]
+
+[resource]
+resource_name = "wall_paint_cracked"
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("3_orm")
+metallic = 1.0
+ao_enabled = true
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(0.555556, 0.555556, 0.555556)
+uv1_triplanar = true
+uv1_world_triplanar = true

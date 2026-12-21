@@ -1,0 +1,63 @@
+{
+  "authors": [
+    "Ulan Cabanilla"
+  ],
+  "dimensions_mm": [
+    448.09985160827637,
+    473.0903208255768,
+    458.12273025512695
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "metal_stool_02"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "metal_stool_02"
+    ]
+  },
+  "id": "stool_metal",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "metal_stool_02"
+  ],
+  "nodes": [
+    "metal_stool_02"
+  ],
+  "page": "https://polyhaven.com/a/metal_stool_02",
+  "polycount": 6532,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "metal_stool_02",
+  "texture_policy": "world",
+  "textures": {
+    "textures/metal_stool_02_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/metal_stool_02_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/metal_stool_02_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Metal Stool 02",
+  "triangles": 6532,
+  "use": "Steel workshop stool with a wooden seat"
+}

@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "Amal Kumar"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "steel_rusty",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "steel_rusty_albedo.jpg",
+      "normal": "steel_rusty_normal.jpg",
+      "orm": "steel_rusty_orm.jpg"
+    },
+    "real_size_m": 2.0,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/rusty_metal_04",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "rusty_metal_04",
+  "texture_policy": "world",
+  "textures": {
+    "steel_rusty_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "steel_rusty_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "steel_rusty_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Rusty Metal 04",
+  "use": "Rusted steel for pipes, hatches and dead zones"
+}

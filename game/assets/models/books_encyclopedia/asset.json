@@ -1,0 +1,106 @@
+{
+  "authors": [
+    "John Malcolm"
+  ],
+  "dimensions_mm": [
+    551.2974057346582,
+    163.06233406066895,
+    237.41818653931634
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "book_encyclopedia_set_01_cover"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [
+      "book_encyclopedia_set_01_paper"
+    ],
+    "single_sided": [
+      "book_encyclopedia_set_01_cover"
+    ]
+  },
+  "id": "books_encyclopedia",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "book_encyclopedia_set_01_cover",
+    "book_encyclopedia_set_01_paper"
+  ],
+  "nodes": [
+    "book_encyclopedia_set_01_book01",
+    "book_encyclopedia_set_01_book02",
+    "book_encyclopedia_set_01_book03",
+    "book_encyclopedia_set_01_book04",
+    "book_encyclopedia_set_01_book05",
+    "book_encyclopedia_set_01_book06",
+    "book_encyclopedia_set_01_book07",
+    "book_encyclopedia_set_01_book08",
+    "book_encyclopedia_set_01_book09",
+    "book_encyclopedia_set_01_book10",
+    "book_encyclopedia_set_01_book11",
+    "book_encyclopedia_set_01_book12",
+    "book_encyclopedia_set_01_book13",
+    "book_encyclopedia_set_01_book14",
+    "book_encyclopedia_set_01_book15",
+    "book_encyclopedia_set_01_book16",
+    "book_encyclopedia_set_01_book17",
+    "book_encyclopedia_set_01_book18",
+    "book_encyclopedia_set_01_book19",
+    "book_encyclopedia_set_01_book20"
+  ],
+  "page": "https://polyhaven.com/a/book_encyclopedia_set_01",
+  "polycount": 67306,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "book_encyclopedia_set_01",
+  "texture_policy": "world",
+  "textures": {
+    "textures/book_encyclopedia_set_01_cover_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/book_encyclopedia_set_01_cover_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/book_encyclopedia_set_01_cover_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/book_encyclopedia_set_01_paper_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/book_encyclopedia_set_01_paper_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/book_encyclopedia_set_01_paper_roughness_2k.jpg": {
+      "role": "roughness",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Book Encyclopedia Set 01",
+  "triangles": 67306,
+  "use": "Row of bound volumes (20 separate book nodes) for shelves and desks"
+}

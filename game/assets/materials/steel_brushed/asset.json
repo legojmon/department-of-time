@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "ambientCG (Lennart Demes)"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "steel_brushed",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "steel_brushed_albedo.jpg",
+      "normal": "steel_brushed_normal.jpg",
+      "orm": "steel_brushed_orm.jpg"
+    },
+    "real_size_m": 1.0,
+    "technique": "surface-fully-procedural"
+  },
+  "page": "https://ambientcg.com/a/Metal009",
+  "registered": false,
+  "source": "ambientcg",
+  "source_id": "Metal009",
+  "texture_policy": "world",
+  "textures": {
+    "steel_brushed_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "steel_brushed_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "steel_brushed_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Metal 009",
+  "use": "Brushed steel fixtures, panels and hardware"
+}

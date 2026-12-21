@@ -1,0 +1,24 @@
+{
+  "authors": [
+    "Sergej Majboroda"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "hdri": {
+    "file": "hdri_warehouse.hdr",
+    "resolution": "2k"
+  },
+  "header_lines_dropped": [
+    "GAMMA=1",
+    "PRIMARIES=0 0 0 0 0 0 0 0"
+  ],
+  "id": "hdri_warehouse",
+  "kind": "hdri",
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/empty_warehouse_01",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "empty_warehouse_01",
+  "texture_policy": "world",
+  "title": "Empty Warehouse 01",
+  "use": "Look-dev and fallback reflections; cool fluorescent industrial interior"
+}

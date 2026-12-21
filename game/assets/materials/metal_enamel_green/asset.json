@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "Rob Tuytel"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "metal_enamel_green",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "metal_enamel_green_albedo.jpg",
+      "normal": "metal_enamel_green_normal.jpg",
+      "orm": "metal_enamel_green_orm.jpg"
+    },
+    "real_size_m": 1.0,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/green_metal_rust",
+  "registered": true,
+  "source": "polyhaven",
+  "source_id": "green_metal_rust",
+  "texture_policy": "registered",
+  "textures": {
+    "metal_enamel_green_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "metal_enamel_green_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "metal_enamel_green_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Green Metal Rust",
+  "use": "Green enamel-painted steel (the fallen filing cabinet in edu_01, lockers, cabinets)"
+}

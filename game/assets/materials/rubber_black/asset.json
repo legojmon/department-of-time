@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "ambientCG (Lennart Demes)"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "rubber_black",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "rubber_black_albedo.jpg",
+      "normal": "rubber_black_normal.jpg",
+      "orm": "rubber_black_orm.jpg"
+    },
+    "real_size_m": 0.75,
+    "technique": "surface-fully-procedural"
+  },
+  "page": "https://ambientcg.com/a/Rubber004",
+  "registered": false,
+  "source": "ambientcg",
+  "source_id": "Rubber004",
+  "texture_policy": "world",
+  "textures": {
+    "rubber_black_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "rubber_black_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "rubber_black_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Rubber 004",
+  "use": "Black rubber for mats, gaskets, door seals and chair feet"
+}

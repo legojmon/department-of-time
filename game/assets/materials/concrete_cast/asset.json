@@ -1,0 +1,49 @@
+{
+  "authors": [
+    "Charlotte Baglioni",
+    "Dario Barresi"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "concrete_cast",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "concrete_cast_albedo.jpg",
+      "normal": "concrete_cast_normal.jpg",
+      "orm": "concrete_cast_orm.jpg"
+    },
+    "real_size_m": 2.71,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/concrete_wall_008",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "concrete_wall_008",
+  "texture_policy": "world",
+  "textures": {
+    "concrete_cast_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "concrete_cast_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "concrete_cast_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Concrete Wall 008",
+  "use": "Exposed cast concrete walls, columns and slabs"
+}

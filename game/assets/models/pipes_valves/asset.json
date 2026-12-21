@@ -1,0 +1,94 @@
+{
+  "authors": [
+    "Jorge Camacho"
+  ],
+  "dimensions_mm": [
+    1402.8016328811646,
+    307.5956106185913,
+    1954.6396136283875
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "modular_industrial_pipes_01_group01",
+      "modular_industrial_pipes_01_group02"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "modular_industrial_pipes_01_group01",
+      "modular_industrial_pipes_01_group02"
+    ]
+  },
+  "id": "pipes_valves",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "modular_industrial_pipes_01_group01",
+    "modular_industrial_pipes_01_group02"
+  ],
+  "nodes": [
+    "modular_industrial_pipes_01_pipe01",
+    "modular_industrial_pipes_01_pipe02",
+    "modular_industrial_pipes_01_pipe03",
+    "modular_industrial_pipes_01_pipe05",
+    "modular_industrial_pipes_01_pipe06",
+    "modular_industrial_pipes_01_pipe07",
+    "modular_industrial_pipes_01_pipe08",
+    "modular_industrial_pipes_01_pipe04"
+  ],
+  "page": "https://polyhaven.com/a/modular_industrial_pipes_01",
+  "polycount": 12340,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "modular_industrial_pipes_01",
+  "texture_policy": "world",
+  "textures": {
+    "textures/modular_industrial_pipes_01_group01_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/modular_industrial_pipes_01_group01_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/modular_industrial_pipes_01_group01_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/modular_industrial_pipes_01_group02_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/modular_industrial_pipes_01_group02_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/modular_industrial_pipes_01_group02_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Modular Industrial Pipes 01",
+  "triangles": 12340,
+  "use": "Modular pipe kit with flanges, elbows, tees and a valve with gauge"
+}

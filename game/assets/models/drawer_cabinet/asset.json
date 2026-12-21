@@ -1,0 +1,69 @@
+{
+  "authors": [
+    "James Ray Cock"
+  ],
+  "dimensions_mm": [
+    1715.1139974594116,
+    1006.912887096405,
+    1090.839296579361
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "vintage_wooden_drawer_01"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "vintage_wooden_drawer_01"
+    ]
+  },
+  "id": "drawer_cabinet",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "vintage_wooden_drawer_01"
+  ],
+  "nodes": [
+    "vintage_wooden_drawer_01_body",
+    "vintage_wooden_drawer_01_drawer01",
+    "vintage_wooden_drawer_01_drawer02",
+    "vintage_wooden_drawer_01_drawer03",
+    "vintage_wooden_drawer_01_drawer04",
+    "vintage_wooden_drawer_01_drawer05",
+    "vintage_wooden_drawer_01_drawer06"
+  ],
+  "page": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+  "polycount": 5184,
+  "registered": true,
+  "source": "polyhaven",
+  "source_id": "vintage_wooden_drawer_01",
+  "texture_policy": "registered",
+  "textures": {
+    "textures/vintage_wooden_drawer_01_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/vintage_wooden_drawer_01_diff_2k.jpg": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/vintage_wooden_drawer_01_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Vintage Wooden Drawer 01",
+  "triangles": 5184,
+  "use": "Drawer cabinet with brass pulls; base of the fallen filing cabinet in edu_01 (re-skinned with metal_enamel_green)"
+}

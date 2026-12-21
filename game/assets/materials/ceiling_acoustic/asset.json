@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "ambientCG (Lennart Demes)"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "ceiling_acoustic",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "ceiling_acoustic_albedo.jpg",
+      "normal": "ceiling_acoustic_normal.jpg",
+      "orm": "ceiling_acoustic_orm.jpg"
+    },
+    "real_size_m": 3.85,
+    "technique": "surface-fully-procedural"
+  },
+  "page": "https://ambientcg.com/a/OfficeCeiling001",
+  "registered": false,
+  "source": "ambientcg",
+  "source_id": "OfficeCeiling001",
+  "texture_policy": "world",
+  "textures": {
+    "ceiling_acoustic_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "ceiling_acoustic_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "ceiling_acoustic_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Office Ceiling 001",
+  "use": "Suspended acoustic ceiling tiles in the office grid"
+}

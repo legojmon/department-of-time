@@ -1,0 +1,64 @@
+{
+  "authors": [
+    "Greg Zaal",
+    "James Ray Cock"
+  ],
+  "dimensions_mm": [
+    225.42137652635574,
+    225.38353502750397,
+    97.57296415045857
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "carrot_cake"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "carrot_cake"
+    ]
+  },
+  "id": "birthday_cake",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "carrot_cake"
+  ],
+  "nodes": [
+    "carrot_cake"
+  ],
+  "page": "https://polyhaven.com/a/carrot_cake",
+  "polycount": 13790,
+  "registered": true,
+  "source": "polyhaven",
+  "source_id": "carrot_cake",
+  "texture_policy": "registered",
+  "textures": {
+    "textures/carrot_cake_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/carrot_cake_diff_2k.jpg": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/carrot_cake_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Carrot Cake",
+  "triangles": 13790,
+  "use": "Base mesh of the birthday cake in edu_01 (registered, consumable; photoscan with cream frosting)"
+}

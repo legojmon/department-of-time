@@ -1,0 +1,63 @@
+{
+  "authors": [
+    "ProgrammerOnCoffee"
+  ],
+  "dimensions_mm": [
+    228.6001443862915,
+    336.55010163784027,
+    41.990341851487756
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "clipboard"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "clipboard"
+    ]
+  },
+  "id": "clipboard",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "clipboard"
+  ],
+  "nodes": [
+    "clipboard"
+  ],
+  "page": "https://polyhaven.com/a/clipboard",
+  "polycount": 6176,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "clipboard",
+  "texture_policy": "small",
+  "textures": {
+    "textures/clipboard_arm_1k.jpg": {
+      "role": "orm",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/clipboard_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/clipboard_nor_gl_1k.jpg": {
+      "role": "normal",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "title": "Clipboard",
+  "triangles": 6176,
+  "use": "Clipboard for forms and paperwork"
+}

@@ -1,0 +1,67 @@
+{
+  "authors": [
+    "Kuutti Siitonen",
+    "Yann Kervran"
+  ],
+  "dimensions_mm": [
+    617.3093914985657,
+    408.02252292633057,
+    879.0190517902374
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "desk_lamp_arm_01",
+      "desk_lamp_arm_01_light"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "desk_lamp_arm_01",
+      "desk_lamp_arm_01_light"
+    ]
+  },
+  "id": "desk_lamp",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "desk_lamp_arm_01",
+    "desk_lamp_arm_01_light"
+  ],
+  "nodes": [
+    "desk_lamp_arm_01"
+  ],
+  "page": "https://polyhaven.com/a/desk_lamp_arm_01",
+  "polycount": 25710,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "desk_lamp_arm_01",
+  "texture_policy": "world",
+  "textures": {
+    "textures/desk_lamp_arm_01_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/desk_lamp_arm_01_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/desk_lamp_arm_01_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Desk Lamp Arm 01",
+  "triangles": 24102,
+  "use": "Clamp-mounted articulated desk lamp (rigged arm)"
+}

@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "ambientCG (Lennart Demes)"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "paper_creased",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "paper_creased_albedo.jpg",
+      "normal": "paper_creased_normal.jpg",
+      "orm": "paper_creased_orm.jpg"
+    },
+    "real_size_m": 0.5,
+    "technique": "surface-approximated"
+  },
+  "page": "https://ambientcg.com/a/Paper003",
+  "registered": false,
+  "source": "ambientcg",
+  "source_id": "Paper003",
+  "texture_policy": "world",
+  "textures": {
+    "paper_creased_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "paper_creased_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "paper_creased_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Paper 003",
+  "use": "Creased paper for documents, forms and the spilled files in edu_01"
+}

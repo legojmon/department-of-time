@@ -1,0 +1,1209 @@
+{
+  "assets": {
+    "birthday_cake": {
+      "authors": [
+        "Greg Zaal",
+        "James Ray Cock"
+      ],
+      "inputs": [
+        {
+          "path": "carrot_cake.bin",
+          "sha256": "4390df681a8e7d1c1ec8640addb94e422073ccb88d0b1e73971e13cd48bb12cb",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/carrot_cake/carrot_cake.bin"
+        },
+        {
+          "path": "carrot_cake_2k.gltf",
+          "sha256": "b12396657fd0d6d70138c67d51da807dd4db8dc66aa22e170112949e5148419a",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/carrot_cake/carrot_cake_2k.gltf"
+        },
+        {
+          "path": "textures/carrot_cake_arm_2k.jpg",
+          "sha256": "16394cf38c71a658f0a2d712131c222b80b43147fd70f9da698687a77f5882f2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carrot_cake/carrot_cake_arm_2k.jpg"
+        },
+        {
+          "path": "textures/carrot_cake_diff_2k.jpg",
+          "sha256": "fc951493885a7d42e9bfb884bd80f0f2a9c4181c65578cfc2e583e827b832521",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carrot_cake/carrot_cake_diff_2k.jpg"
+        },
+        {
+          "path": "textures/carrot_cake_nor_gl_2k.jpg",
+          "sha256": "1761d9cf8b8d624b73bb34e68c4f8518a960a4d8a2495c3ef39b119e68b1ac93",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carrot_cake/carrot_cake_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/carrot_cake",
+      "source": "polyhaven",
+      "source_id": "carrot_cake",
+      "target": "game/assets/models/birthday_cake",
+      "title": "Carrot Cake"
+    },
+    "books_encyclopedia": {
+      "authors": [
+        "John Malcolm"
+      ],
+      "inputs": [
+        {
+          "path": "book_encyclopedia_set_01.bin",
+          "sha256": "bbc726698b6e40ab5537b73e082f7bb4db97b9e6f978f52cdaf763dddc85d9ba",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/book_encyclopedia_set_01/book_encyclopedia_set_01.bin"
+        },
+        {
+          "path": "book_encyclopedia_set_01_2k.gltf",
+          "sha256": "6c8c76560ca8e3c28516c0831545db903111bea069ce569579c2848a2e781bed",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_2k.gltf"
+        },
+        {
+          "path": "textures/book_encyclopedia_set_01_cover_arm_2k.jpg",
+          "sha256": "a8586332a573a522619b65ac709f4f513660878d543510c7adf634736cf8dfa9",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_arm_2k.jpg"
+        },
+        {
+          "path": "textures/book_encyclopedia_set_01_cover_diff_2k.jpg",
+          "sha256": "b75dd3ba7b39bc57cc3c7118b24c18f2b99a298c72c1955084bc5845ac6f4092",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_diff_2k.jpg"
+        },
+        {
+          "path": "textures/book_encyclopedia_set_01_cover_nor_gl_2k.jpg",
+          "sha256": "7585385f842380949303eba7250d2ffc23aeeb7e3928dff567d532e9b9452276",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_nor_gl_2k.jpg"
+        },
+        {
+          "path": "textures/book_encyclopedia_set_01_paper_diff_2k.jpg",
+          "sha256": "507a75738825e1d9dd78dfc8f32441db67c0b1e7b116c044b47c7b9116194241",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_diff_2k.jpg"
+        },
+        {
+          "path": "textures/book_encyclopedia_set_01_paper_nor_gl_2k.jpg",
+          "sha256": "5fdcfc21365bb9ef26e0822cdb27b5add3b4a55fe36a975a2f0fce3d061219d3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_nor_gl_2k.jpg"
+        },
+        {
+          "path": "textures/book_encyclopedia_set_01_paper_roughness_2k.jpg",
+          "sha256": "8415728143b9270913ae3d79351400fbd5295bb56e6571ea8c829b68792d9ae4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_roughness_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "source": "polyhaven",
+      "source_id": "book_encyclopedia_set_01",
+      "target": "game/assets/models/books_encyclopedia",
+      "title": "Book Encyclopedia Set 01"
+    },
+    "brass_worn": {
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "inputs": [
+        {
+          "path": "Metal048B_2K-JPG.zip",
+          "sha256": "45a5714f82cbc89607f7bdd961476b3c18576806ce55b3d5fd45fce3c632c301",
+          "url": "https://ambientcg.com/get?file=Metal048B_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://ambientcg.com/a/Metal048B",
+      "source": "ambientcg",
+      "source_id": "Metal048B",
+      "target": "game/assets/materials/brass_worn",
+      "title": "Metal 048 B"
+    },
+    "cardboard_box": {
+      "authors": [
+        "Rahul Chaudhary"
+      ],
+      "inputs": [
+        {
+          "path": "cardboard_box_01.bin",
+          "sha256": "7212d43b4cb56459e46d31ab34dc7c310fcfbe170f4a588416dea07ae5628a4b",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cardboard_box_01/cardboard_box_01.bin"
+        },
+        {
+          "path": "cardboard_box_01_2k.gltf",
+          "sha256": "feb1b53fa2edaae3708dc7d4f9f014d13a63e811b8bba334c36d86e75f61a002",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/cardboard_box_01/cardboard_box_01_2k.gltf"
+        },
+        {
+          "path": "textures/cardboard_box_01_arm_2k.jpg",
+          "sha256": "fefb333764dbf17a6679ecd0e04fbe45ae5eb312813796bdb373cb12eb1ffcdd",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_arm_2k.jpg"
+        },
+        {
+          "path": "textures/cardboard_box_01_diff_2k.jpg",
+          "sha256": "5cdf1f747ba3f2fe656ed3258c2b74086f5ad727cbce58a821f34d0940c08053",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_diff_2k.jpg"
+        },
+        {
+          "path": "textures/cardboard_box_01_nor_gl_2k.jpg",
+          "sha256": "b3d77c012e93be72547b9476ef83341b8f617e2c9b5ea9c82c9e8ea1132ea8a2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/cardboard_box_01",
+      "source": "polyhaven",
+      "source_id": "cardboard_box_01",
+      "target": "game/assets/models/cardboard_box",
+      "title": "Cardboard Box 01"
+    },
+    "ceiling_acoustic": {
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "inputs": [
+        {
+          "path": "OfficeCeiling001_2K-JPG.zip",
+          "sha256": "c28085beb79758a5364a72a0b2e3270836eaaf73fc7ed60b7f1f1212eb5c2653",
+          "url": "https://ambientcg.com/get?file=OfficeCeiling001_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://ambientcg.com/a/OfficeCeiling001",
+      "source": "ambientcg",
+      "source_id": "OfficeCeiling001",
+      "target": "game/assets/materials/ceiling_acoustic",
+      "title": "Office Ceiling 001"
+    },
+    "ceiling_caged_light": {
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "inputs": [
+        {
+          "path": "caged_hanging_light.bin",
+          "sha256": "061a05a47a794fdcb43d032e512291369b5b9cd4db3c4d4975c23431b0c6a0c6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/caged_hanging_light/caged_hanging_light.bin"
+        },
+        {
+          "path": "caged_hanging_light_2k.gltf",
+          "sha256": "66b8d89bef8c41aeadd31ee0cba609a33612c001506bba997b011c67420cff20",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/caged_hanging_light/caged_hanging_light_2k.gltf"
+        },
+        {
+          "path": "textures/caged_hanging_light_arm_2k.jpg",
+          "sha256": "9aa26b03e132c7ebb29c724ed83e7fb76d448e189d112e1d4517f69134151199",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_arm_2k.jpg"
+        },
+        {
+          "path": "textures/caged_hanging_light_diff_2k.jpg",
+          "sha256": "bfa7533e804b38086bc125343bf40403f3f808a6f0861718408793ad3ecb05fd",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_diff_2k.jpg"
+        },
+        {
+          "path": "textures/caged_hanging_light_emissive_2k.jpg",
+          "sha256": "0f25838f744a8f9a57d1070a04c60dd720d047104708075c17992d8d2199cba2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_emissive_2k.jpg"
+        },
+        {
+          "path": "textures/caged_hanging_light_nor_gl_2k.jpg",
+          "sha256": "18fbce7b2dc01118c937c7c5ff88c31b044077cdb84421eaf05e89222761df0d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/caged_hanging_light",
+      "source": "polyhaven",
+      "source_id": "caged_hanging_light",
+      "target": "game/assets/models/ceiling_caged_light",
+      "title": "Caged Hanging Light"
+    },
+    "ceiling_fluorescent": {
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "inputs": [
+        {
+          "path": "mounted_fluorescent_lights.bin",
+          "sha256": "587851c1b4e09e4cf3438f3d8bb084d4591f6be3a7bb1b4324b84af97b3c5f03",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mounted_fluorescent_lights/mounted_fluorescent_lights.bin"
+        },
+        {
+          "path": "mounted_fluorescent_lights_2k.gltf",
+          "sha256": "4b103d87a23069802d033cdbafd16356715bdb42494c23f608f2f19d01dcb3ca",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_2k.gltf"
+        },
+        {
+          "path": "textures/mounted_fluorescent_lights_arm_2k.jpg",
+          "sha256": "521e6afd5297234f4a23ea9c61506745c9b7c74f06510857636e863dd2ed7d32",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_arm_2k.jpg"
+        },
+        {
+          "path": "textures/mounted_fluorescent_lights_diff_2k.jpg",
+          "sha256": "b519a5b02cf7b220dff62b50862e98f5cfa15483158ca09845a75f73f828cfcd",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_diff_2k.jpg"
+        },
+        {
+          "path": "textures/mounted_fluorescent_lights_emission_2k.jpg",
+          "sha256": "8f19530ed341bd219f87d4561b5575bb78cc879eac5390b7b95d86605862ebb4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_emission_2k.jpg"
+        },
+        {
+          "path": "textures/mounted_fluorescent_lights_nor_gl_2k.jpg",
+          "sha256": "e64a97826f538b4136bcf37851b85e75d6864c3e3f1cc195bb2b93e200def731",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/mounted_fluorescent_lights",
+      "source": "polyhaven",
+      "source_id": "mounted_fluorescent_lights",
+      "target": "game/assets/models/ceiling_fluorescent",
+      "title": "Mounted Fluorescent Lights"
+    },
+    "clipboard": {
+      "authors": [
+        "ProgrammerOnCoffee"
+      ],
+      "inputs": [
+        {
+          "path": "clipboard.bin",
+          "sha256": "c108d9cc94bc513ff9f91077e02cbe9f49a96d4907abd06803e379508fd98bb2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/clipboard/clipboard.bin"
+        },
+        {
+          "path": "clipboard_1k.gltf",
+          "sha256": "82b06cce3894693d6e2f8d7bf760dbd9d59eca232cdfccda93dbeab7aa4b4549",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/clipboard/clipboard_1k.gltf"
+        },
+        {
+          "path": "textures/clipboard_arm_1k.jpg",
+          "sha256": "79658043713f9adb64d2dfc956e2818cda727d7a08fd85aa0967f1f4f9ce660f",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_arm_1k.jpg"
+        },
+        {
+          "path": "textures/clipboard_diff_1k.jpg",
+          "sha256": "2e823a490f24a70ff76418c578871f08608bfc370f64f5068d833e5ee63b457a",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_diff_1k.jpg"
+        },
+        {
+          "path": "textures/clipboard_nor_gl_1k.jpg",
+          "sha256": "ea6700ba026222656f47c654d1631f075aedb57d52977ca22bdf8d417e1eca07",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_nor_gl_1k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/clipboard",
+      "source": "polyhaven",
+      "source_id": "clipboard",
+      "target": "game/assets/models/clipboard",
+      "title": "Clipboard"
+    },
+    "concrete_cast": {
+      "authors": [
+        "Charlotte Baglioni",
+        "Dario Barresi"
+      ],
+      "inputs": [
+        {
+          "path": "concrete_wall_008_arm_2k.jpg",
+          "sha256": "98e5e8f447e2ce92bb0349cb0c8265ca0b67c6fe6f6a1be31c4be8e986aa47c7",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_arm_2k.jpg"
+        },
+        {
+          "path": "concrete_wall_008_diff_2k.jpg",
+          "sha256": "a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_diff_2k.jpg"
+        },
+        {
+          "path": "concrete_wall_008_nor_gl_2k.jpg",
+          "sha256": "58ce9b818772d37fe16e1154ea0278f3ab423ed34073357e786ef44f9ceef052",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/concrete_wall_008",
+      "source": "polyhaven",
+      "source_id": "concrete_wall_008",
+      "target": "game/assets/materials/concrete_cast",
+      "title": "Concrete Wall 008"
+    },
+    "desk_lamp": {
+      "authors": [
+        "Kuutti Siitonen",
+        "Yann Kervran"
+      ],
+      "inputs": [
+        {
+          "path": "desk_lamp_arm_01.bin",
+          "sha256": "07f34e32abecbaa63d28b9d12d6a0eb82b775a0f50c92327655909d72ff8489b",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/desk_lamp_arm_01/desk_lamp_arm_01.bin"
+        },
+        {
+          "path": "desk_lamp_arm_01_2k.gltf",
+          "sha256": "b3f03ff2c7c186ec73682f7447b3594db2362cbfc0d72a89d2d8967111d2a2b6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf"
+        },
+        {
+          "path": "textures/desk_lamp_arm_01_arm_2k.jpg",
+          "sha256": "d2d55bb3d929ab583d4068adc3dce4e45d29852fd37602ddbb992183a9471b79",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_arm_2k.jpg"
+        },
+        {
+          "path": "textures/desk_lamp_arm_01_diff_2k.jpg",
+          "sha256": "c5f8c5be367a40585f89ce0aeac0224e36146eef63c12864222af080a9784869",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_diff_2k.jpg"
+        },
+        {
+          "path": "textures/desk_lamp_arm_01_nor_gl_2k.jpg",
+          "sha256": "289e2b9a9d0dcbc02dd8d8dbe612380c13dc48fb7c4484fb39c303f6cf822379",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/desk_lamp_arm_01",
+      "source": "polyhaven",
+      "source_id": "desk_lamp_arm_01",
+      "target": "game/assets/models/desk_lamp",
+      "title": "Desk Lamp Arm 01"
+    },
+    "drawer_cabinet": {
+      "authors": [
+        "James Ray Cock"
+      ],
+      "inputs": [
+        {
+          "path": "textures/vintage_wooden_drawer_01_arm_2k.jpg",
+          "sha256": "96ad2018f8a5a5935491994b6c5d7172cf3ab108cca7c404c87c9dc58da14095",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_arm_2k.jpg"
+        },
+        {
+          "path": "textures/vintage_wooden_drawer_01_diff_2k.jpg",
+          "sha256": "9b32c5a27b97e36b13d7beddeaf4f2badfac39312b931d1b23af1e057d10df1e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_diff_2k.jpg"
+        },
+        {
+          "path": "textures/vintage_wooden_drawer_01_nor_gl_2k.jpg",
+          "sha256": "9c778882b86c4ea484e15037efb5f84e669882358abf728f511aedab5f95abd5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_nor_gl_2k.jpg"
+        },
+        {
+          "path": "vintage_wooden_drawer_01.bin",
+          "sha256": "1c9982901f1ad4f4bb431b239f893e6fbf7953d9f16a1369e418554c7f0fbd89",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_wooden_drawer_01/vintage_wooden_drawer_01.bin"
+        },
+        {
+          "path": "vintage_wooden_drawer_01_2k.gltf",
+          "sha256": "fba5bc73ffd5014f77fd8e1df8a4d91820e7d3b1fcb719409853daaf5a0b191d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_2k.gltf"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+      "source": "polyhaven",
+      "source_id": "vintage_wooden_drawer_01",
+      "target": "game/assets/models/drawer_cabinet",
+      "title": "Vintage Wooden Drawer 01"
+    },
+    "hdri_office_night": {
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "inputs": [
+        {
+          "path": "unfinished_office_night_2k.hdr",
+          "sha256": "67b763235db6b0236a9a889b73c48b29c07a924140e493c68f036d7c337d2f2c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/unfinished_office_night_2k.hdr"
+        }
+      ],
+      "kind": "hdri",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/unfinished_office_night",
+      "source": "polyhaven",
+      "source_id": "unfinished_office_night",
+      "target": "game/assets/hdri/hdri_office_night",
+      "title": "Unfinished Office Night"
+    },
+    "hdri_warehouse": {
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "inputs": [
+        {
+          "path": "empty_warehouse_01_2k.hdr",
+          "sha256": "9734d30c83fe480a2a7c7521b7bdb816d869c2468d45d3794bde729d6181f830",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr"
+        }
+      ],
+      "kind": "hdri",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/empty_warehouse_01",
+      "source": "polyhaven",
+      "source_id": "empty_warehouse_01",
+      "target": "game/assets/hdri/hdri_warehouse",
+      "title": "Empty Warehouse 01"
+    },
+    "linoleum_floor": {
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "inputs": [
+        {
+          "path": "old_linoleum_flooring_01_arm_2k.jpg",
+          "sha256": "ada039212d9433dab61d9e38029be8ebbc4104e609b986d38e3fbfef84733b8e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_linoleum_flooring_01/old_linoleum_flooring_01_arm_2k.jpg"
+        },
+        {
+          "path": "old_linoleum_flooring_01_diff_2k.jpg",
+          "sha256": "ef60d08efe91b2c79fa215affd73e2ba7e81ae175a61651e6bd9f2f3ff3607f5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_linoleum_flooring_01/old_linoleum_flooring_01_diff_2k.jpg"
+        },
+        {
+          "path": "old_linoleum_flooring_01_nor_gl_2k.jpg",
+          "sha256": "9d3d36b6d6961b3b98dc33590cacccf54be4ca0a9910e2801f84782457183097",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_linoleum_flooring_01/old_linoleum_flooring_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/old_linoleum_flooring_01",
+      "source": "polyhaven",
+      "source_id": "old_linoleum_flooring_01",
+      "target": "game/assets/materials/linoleum_floor",
+      "title": "Old Linoleum Flooring 01"
+    },
+    "metal_enamel_green": {
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "inputs": [
+        {
+          "path": "green_metal_rust_arm_2k.jpg",
+          "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+        },
+        {
+          "path": "green_metal_rust_diff_2k.jpg",
+          "sha256": "727515554ffb6410be82d3625a2837fe46612cb186ec391f77c50bd52c4d7ab2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_diff_2k.jpg"
+        },
+        {
+          "path": "green_metal_rust_nor_gl_2k.jpg",
+          "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/green_metal_rust",
+      "source": "polyhaven",
+      "source_id": "green_metal_rust",
+      "target": "game/assets/materials/metal_enamel_green",
+      "title": "Green Metal Rust"
+    },
+    "notepads": {
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "inputs": [
+        {
+          "path": "office_notepads.bin",
+          "sha256": "4095356347a19a2e64ee2f5cee46d50d9bdf7c52f617573bca94cfe6e494842c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/office_notepads/office_notepads.bin"
+        },
+        {
+          "path": "office_notepads_1k.gltf",
+          "sha256": "dec1bd1f656e21bbda8957bcd19a715b1d1fbc5f9f153ada7ccdaf8407d97411",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/office_notepads/office_notepads_1k.gltf"
+        },
+        {
+          "path": "textures/office_notepads_arm_1k.jpg",
+          "sha256": "a4a1c7356075ab0de890ae7de0397a0b4c35f6dd7feacafe3a32e773b76c7e68",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/office_notepads/office_notepads_arm_1k.jpg"
+        },
+        {
+          "path": "textures/office_notepads_diff_1k.jpg",
+          "sha256": "6cce5f76748a73954a9158904b6d26319f028f796166c140b3cbf0bbb7c62727",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/office_notepads/office_notepads_diff_1k.jpg"
+        },
+        {
+          "path": "textures/office_notepads_nor_gl_1k.jpg",
+          "sha256": "d6be173e3c16755e3c163724b205114f0dc93ff2d6a746b819815f4100432018",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/office_notepads/office_notepads_nor_gl_1k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/office_notepads",
+      "source": "polyhaven",
+      "source_id": "office_notepads",
+      "target": "game/assets/models/notepads",
+      "title": "Office Notepads"
+    },
+    "office_chair": {
+      "authors": [
+        "Ethan Place"
+      ],
+      "inputs": [
+        {
+          "path": "SchoolChair_01.bin",
+          "sha256": "7d64d556ba88d3962778085b9a190f1adb0d84e667bca8ef032c0ae34b31a9fe",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/SchoolChair_01/SchoolChair_01.bin"
+        },
+        {
+          "path": "SchoolChair_01_2k.gltf",
+          "sha256": "f072f367f9282032bcc6fefb9ceb01cc2776166d9026a75583f2c8a7767e9693",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/SchoolChair_01/SchoolChair_01_2k.gltf"
+        },
+        {
+          "path": "textures/SchoolChair_01_arm_2k.jpg",
+          "sha256": "270a10398ee3a5753dd4208f2eb3ee97edcb00ccf3ac3227d00b276403d00df4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/SchoolChair_01/SchoolChair_01_arm_2k.jpg"
+        },
+        {
+          "path": "textures/SchoolChair_01_diff_2k.jpg",
+          "sha256": "7fabb6303317102d68afd3ccc9de247c3ec16577133f45a2d0cd13e550728a89",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/SchoolChair_01/SchoolChair_01_diff_2k.jpg"
+        },
+        {
+          "path": "textures/SchoolChair_01_nor_gl_2k.jpg",
+          "sha256": "c7f018f35c03f3d42728da0e2aa032c0deea20210cd6b49328c56bde279e60ad",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/SchoolChair_01/SchoolChair_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/SchoolChair_01",
+      "source": "polyhaven",
+      "source_id": "SchoolChair_01",
+      "target": "game/assets/models/office_chair",
+      "title": "School Chair 01"
+    },
+    "office_desk": {
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "inputs": [
+        {
+          "path": "metal_office_desk.bin",
+          "sha256": "65b558f41a75ad4822e31cc2a97eb34ed359199279a6bfbd650deb27cef78767",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_office_desk/metal_office_desk.bin"
+        },
+        {
+          "path": "metal_office_desk_2k.gltf",
+          "sha256": "4323f2e6cae9abb82146449b45445ee9446068c5a9b2ca23e018503b3b0af035",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_office_desk/metal_office_desk_2k.gltf"
+        },
+        {
+          "path": "textures/metal_office_desk_arm_2k.jpg",
+          "sha256": "23c94b99aec8c9b105ff4d843ac41f229b0effb97abe921f0f8b506ccfd76952",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_office_desk/metal_office_desk_arm_2k.jpg"
+        },
+        {
+          "path": "textures/metal_office_desk_diff_2k.jpg",
+          "sha256": "3f5854edc8a7979ed4576b914c184bda64d7e6ee9969357738703be49118da30",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_office_desk/metal_office_desk_diff_2k.jpg"
+        },
+        {
+          "path": "textures/metal_office_desk_nor_gl_2k.jpg",
+          "sha256": "25392e7682c43ca07abbbbe717388b9e6d40bbca663836916204f99ac0378d34",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_office_desk/metal_office_desk_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/metal_office_desk",
+      "source": "polyhaven",
+      "source_id": "metal_office_desk",
+      "target": "game/assets/models/office_desk",
+      "title": "Metal Office Desk"
+    },
+    "paper_creased": {
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "inputs": [
+        {
+          "path": "Paper003_2K-JPG.zip",
+          "sha256": "7939efd9c04e3da41341386730ad657034ed19dafc2211bad80e6f5182e89a2c",
+          "url": "https://ambientcg.com/get?file=Paper003_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://ambientcg.com/a/Paper003",
+      "source": "ambientcg",
+      "source_id": "Paper003",
+      "target": "game/assets/materials/paper_creased",
+      "title": "Paper 003"
+    },
+    "pipes_valves": {
+      "authors": [
+        "Jorge Camacho"
+      ],
+      "inputs": [
+        {
+          "path": "modular_industrial_pipes_01.bin",
+          "sha256": "2e11e1a7dabd56b1e158364f48b0b388bf316fcab61a01274740db75dbafa448",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_industrial_pipes_01/modular_industrial_pipes_01.bin"
+        },
+        {
+          "path": "modular_industrial_pipes_01_2k.gltf",
+          "sha256": "cfa5b78079a89be885bfffadd9e3d82980c455c1a41a72aea6a01f9b3ace75b1",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_2k.gltf"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group01_arm_2k.jpg",
+          "sha256": "13474d35bd64ccbffaee7cf15b6c889294a45c924a8da37b24dbb13924b5f9ee",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_arm_2k.jpg"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group01_diff_2k.jpg",
+          "sha256": "310a12247dfbbcaacafa1106e6b7cfc4b68c4d2674b6464b2e8199a21c3f5ed7",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_diff_2k.jpg"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group01_nor_gl_2k.jpg",
+          "sha256": "6ef90f868c2224d9f7de8d9639601c4dd915dc8c51144db0526e9ab940f2b9c4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_nor_gl_2k.jpg"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group02_arm_2k.jpg",
+          "sha256": "b114cf8d9ef958cbabd9f1cf5f4a0b33b8301d2aa7b4600a4e3f346c5d7b5be3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_arm_2k.jpg"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group02_diff_2k.jpg",
+          "sha256": "89c4de4912204e62bb238cb626a3ddad3ba128799ecb834edf1086d7afc62966",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_diff_2k.jpg"
+        },
+        {
+          "path": "textures/modular_industrial_pipes_01_group02_nor_gl_2k.jpg",
+          "sha256": "c9ec4ba0df837c7684f2c42adb9722c4ecb9284db7a5dd3190af90da3d89c5e0",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/modular_industrial_pipes_01",
+      "source": "polyhaven",
+      "source_id": "modular_industrial_pipes_01",
+      "target": "game/assets/models/pipes_valves",
+      "title": "Modular Industrial Pipes 01"
+    },
+    "plaster_painted": {
+      "authors": [
+        "Amal Kumar"
+      ],
+      "inputs": [
+        {
+          "path": "painted_plaster_wall_arm_2k.jpg",
+          "sha256": "8d6a2e391e87130aabb1dc6fea23e6ebcc80aca6559a0aa82e57b75729055be5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_arm_2k.jpg"
+        },
+        {
+          "path": "painted_plaster_wall_diff_2k.jpg",
+          "sha256": "6fd812ed8dd5be1873c29aeef38ce9bf1fb30a22c6d4b3a12db725e98c26a1be",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg"
+        },
+        {
+          "path": "painted_plaster_wall_nor_gl_2k.jpg",
+          "sha256": "2d601a46ed5ce2af866741c53cafa3cba472620c272e633b6484d4de16a80eb1",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/painted_plaster_wall",
+      "source": "polyhaven",
+      "source_id": "painted_plaster_wall",
+      "target": "game/assets/materials/plaster_painted",
+      "title": "Painted Plaster Wall"
+    },
+    "plywood": {
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "inputs": [
+        {
+          "path": "Wood057_2K-JPG.zip",
+          "sha256": "39910f32c759687b45e227968f574b4f23284daa42a31da2a69304ec8030ea67",
+          "url": "https://ambientcg.com/get?file=Wood057_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://ambientcg.com/a/Wood057",
+      "source": "ambientcg",
+      "source_id": "Wood057",
+      "target": "game/assets/materials/plywood",
+      "title": "Wood 057"
+    },
+    "potted_plant": {
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "inputs": [
+        {
+          "path": "potted_plant_02.bin",
+          "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin"
+        },
+        {
+          "path": "potted_plant_02_2k.gltf",
+          "sha256": "80ab49cb61737244f50b805ddde3dd64e461b2a244817f8882e95a97c916d158",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/potted_plant_02/potted_plant_02_2k.gltf"
+        },
+        {
+          "path": "textures/potted_plant_02_leaves_diff_2k.jpg",
+          "sha256": "f70de9a4b735b740e79d4e7720a47eae5e2bb4a289880cdae5905d156223bd7d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_diff_2k.jpg"
+        },
+        {
+          "path": "textures/potted_plant_02_leaves_nor_gl_2k.jpg",
+          "sha256": "2ae648b12ea457fb720f9adc6f8dc9feb8d5409e43f3b9f2ce7f089b3eef12f6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_nor_gl_2k.jpg"
+        },
+        {
+          "path": "textures/potted_plant_02_leaves_rough_2k.jpg",
+          "sha256": "399e61a82069b3e344cece76c128f84a664dd44719331450877b671906e01e27",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_rough_2k.jpg"
+        },
+        {
+          "path": "textures/potted_plant_02_pot_diff_2k.jpg",
+          "sha256": "21672040b5de49e7dae07452431b4fe5cf401494f5ab5157b5f54a146cc68383",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_diff_2k.jpg"
+        },
+        {
+          "path": "textures/potted_plant_02_pot_nor_gl_2k.jpg",
+          "sha256": "8e8c2e96de90e793712a9db8a6cea7a38f7fd5ec489b8134b586a42ebbbfcb11",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_nor_gl_2k.jpg"
+        },
+        {
+          "path": "textures/potted_plant_02_pot_rough_2k.jpg",
+          "sha256": "c1f341bfa5e610dab2fd31aad4068fa20cf957b098912da5949bca996d7649bf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_rough_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/potted_plant_02",
+      "source": "polyhaven",
+      "source_id": "potted_plant_02",
+      "target": "game/assets/models/potted_plant",
+      "title": "Potted Plant 02"
+    },
+    "rubber_black": {
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "inputs": [
+        {
+          "path": "Rubber004_2K-JPG.zip",
+          "sha256": "dc1566f645f6ef7853bb3a3e7a15ef450edbb90cbd471c6097d44cd04521bea0",
+          "url": "https://ambientcg.com/get?file=Rubber004_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://ambientcg.com/a/Rubber004",
+      "source": "ambientcg",
+      "source_id": "Rubber004",
+      "target": "game/assets/materials/rubber_black",
+      "title": "Rubber 004"
+    },
+    "shelving_metal": {
+      "authors": [
+        "Luca B"
+      ],
+      "inputs": [
+        {
+          "path": "textures/worn_metal_rack_arm_2k.jpg",
+          "sha256": "1f88a4c7d864e533a1556f82334d5a0b9494172494287ec657b82527abbe48ea",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/worn_metal_rack/worn_metal_rack_arm_2k.jpg"
+        },
+        {
+          "path": "textures/worn_metal_rack_diff_2k.jpg",
+          "sha256": "7ffcb11dc334a424c77154ef2dcbc310a1dba0eebfc6f7b9e52bb3c99fc75961",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/worn_metal_rack/worn_metal_rack_diff_2k.jpg"
+        },
+        {
+          "path": "textures/worn_metal_rack_nor_gl_2k.jpg",
+          "sha256": "dab6e92bd938e5ce0ddccba9f948ee64c585c87cec797ec9211cabe9ae1c663d",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/worn_metal_rack/worn_metal_rack_nor_gl_2k.jpg"
+        },
+        {
+          "path": "worn_metal_rack.bin",
+          "sha256": "b8cfa4138b7c0e0e69738c6f24dec7fecdc2f336f524312db48167816776fd13",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/worn_metal_rack/worn_metal_rack.bin"
+        },
+        {
+          "path": "worn_metal_rack_2k.gltf",
+          "sha256": "cec4dab53535d3bf36ae47485917dfacbd670b75c39467c1d0a8faf206540802",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/worn_metal_rack/worn_metal_rack_2k.gltf"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/worn_metal_rack",
+      "source": "polyhaven",
+      "source_id": "worn_metal_rack",
+      "target": "game/assets/models/shelving_metal",
+      "title": "Worn Metal Rack"
+    },
+    "steel_brushed": {
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "inputs": [
+        {
+          "path": "Metal009_2K-JPG.zip",
+          "sha256": "6f79f53d5073e65707c5765316fa9257f4604e1790093be5a51ed8226761a7f0",
+          "url": "https://ambientcg.com/get?file=Metal009_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://ambientcg.com/a/Metal009",
+      "source": "ambientcg",
+      "source_id": "Metal009",
+      "target": "game/assets/materials/steel_brushed",
+      "title": "Metal 009"
+    },
+    "steel_rusty": {
+      "authors": [
+        "Amal Kumar"
+      ],
+      "inputs": [
+        {
+          "path": "rusty_metal_04_arm_2k.jpg",
+          "sha256": "ac62465ccd41994d31fc5b6f0c1651a1e9cdd2d80ec32e3bb0cc3b4fe22f3caa",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_arm_2k.jpg"
+        },
+        {
+          "path": "rusty_metal_04_diff_2k.jpg",
+          "sha256": "dc17baa7c113af0a8db59a7166dbebd1d8bc842e69b1f07b89d9e90531ebbd22",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_diff_2k.jpg"
+        },
+        {
+          "path": "rusty_metal_04_nor_gl_2k.jpg",
+          "sha256": "b230568d198778afbf3d104d2951e2e2306ddb276bc1ed2f441b9040c58af537",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/rusty_metal_04",
+      "source": "polyhaven",
+      "source_id": "rusty_metal_04",
+      "target": "game/assets/materials/steel_rusty",
+      "title": "Rusty Metal 04"
+    },
+    "stool_metal": {
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "inputs": [
+        {
+          "path": "metal_stool_02.bin",
+          "sha256": "17127317d391eb90ce3446739463b1067cc490210db821769b7a46bd1ff02e1c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_stool_02/metal_stool_02.bin"
+        },
+        {
+          "path": "metal_stool_02_2k.gltf",
+          "sha256": "c0a80667a99cfd61cd2fae6068edc2f39e587b05f71cd6789e4d2254f63c9f09",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_stool_02/metal_stool_02_2k.gltf"
+        },
+        {
+          "path": "textures/metal_stool_02_arm_2k.jpg",
+          "sha256": "179c6a64e33c42ff3f165808bf1d6cb1fda8b6597e419ad3ca8e1e57cd0bfb33",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_stool_02/metal_stool_02_arm_2k.jpg"
+        },
+        {
+          "path": "textures/metal_stool_02_diff_2k.jpg",
+          "sha256": "2f44542084e11ab5105a6d5ff2c0d1e2c7ff67b089c37b45da0508cccf1400e1",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_stool_02/metal_stool_02_diff_2k.jpg"
+        },
+        {
+          "path": "textures/metal_stool_02_nor_gl_2k.jpg",
+          "sha256": "66a0a7ef49bf1dc88747487e206827e3c816ea37d27e83a1fd345afa18fdf5f6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_stool_02/metal_stool_02_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/metal_stool_02",
+      "source": "polyhaven",
+      "source_id": "metal_stool_02",
+      "target": "game/assets/models/stool_metal",
+      "title": "Metal Stool 02"
+    },
+    "tea_cups": {
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger",
+        "Rico Cilliers"
+      ],
+      "inputs": [
+        {
+          "path": "tea_set_01.bin",
+          "sha256": "5ddd90f031a71832842f9030c2f7f0aa07b2c96f3d3cc4aa5cfaa5dbb14aa7b0",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tea_set_01/tea_set_01.bin"
+        },
+        {
+          "path": "tea_set_01_1k.gltf",
+          "sha256": "479b93c5e5f121994a5582b329132c70c2076b2990673f9169721541e5c389a2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tea_set_01/tea_set_01_1k.gltf"
+        },
+        {
+          "path": "textures/tea_set_01_arm_1k.jpg",
+          "sha256": "160661eccada2ab02a78d4957ca804921d31633489433517f20f34f0db7ef502",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_arm_1k.jpg"
+        },
+        {
+          "path": "textures/tea_set_01_diff_1k.jpg",
+          "sha256": "110eb0aa11b6f532792e8b161cbe8e7a9a2b94694f217b4d9745fe32f3945ed8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_diff_1k.jpg"
+        },
+        {
+          "path": "textures/tea_set_01_nor_gl_1k.jpg",
+          "sha256": "0b3d5998d1d60a46a9807ccdbc8245464de4ba479bbca3eda6257575dc25b342",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_nor_gl_1k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/tea_set_01",
+      "source": "polyhaven",
+      "source_id": "tea_set_01",
+      "target": "game/assets/models/tea_cups",
+      "title": "Tea Set 01"
+    },
+    "terrazzo_floor": {
+      "authors": [
+        "Amal Kumar"
+      ],
+      "inputs": [
+        {
+          "path": "terrazzo_tiles_arm_2k.jpg",
+          "sha256": "4480ba6a92d33d475b730126bb9608cfaa93d9b4b668b57181102cf23c380f1e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_arm_2k.jpg"
+        },
+        {
+          "path": "terrazzo_tiles_diff_2k.jpg",
+          "sha256": "26cc390c19e468de03fc9699198398590a7adc1ddd4972e6d6fb65d76403bb66",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_diff_2k.jpg"
+        },
+        {
+          "path": "terrazzo_tiles_nor_gl_2k.jpg",
+          "sha256": "48f79a943f626c90cfeac4528b765d9f7df862883890a9d05ddf00a2209e0fa4",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/terrazzo_tiles",
+      "source": "polyhaven",
+      "source_id": "terrazzo_tiles",
+      "target": "game/assets/materials/terrazzo_floor",
+      "title": "Terrazzo Tiles"
+    },
+    "wall_clock": {
+      "authors": [
+        "PierreB3D"
+      ],
+      "inputs": [
+        {
+          "path": "textures/wall_clock_arm_2k.jpg",
+          "sha256": "64abb99936b15516db3c6792218fedcf03fea79a1d9d857a24ce4da6dcd8bcff",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_arm_2k.jpg"
+        },
+        {
+          "path": "textures/wall_clock_diff_2k.jpg",
+          "sha256": "21cbd3829b6ba34bf28b1f3c5aca8a0238cd33f3ce410db62d2c071ce34cc3ee",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_diff_2k.jpg"
+        },
+        {
+          "path": "textures/wall_clock_glass_arm_2k.jpg",
+          "sha256": "674521e856529e2f29bac20316648accb9bcf3e513a48ea2d133781df3f23533",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_glass_arm_2k.jpg"
+        },
+        {
+          "path": "textures/wall_clock_nor_gl_2k.jpg",
+          "sha256": "f51a9339cdfdb2d7253a6355e6fcafb1a0cb318f4bdcb3f944e21597182ae31c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_nor_gl_2k.jpg"
+        },
+        {
+          "path": "wall_clock.bin",
+          "sha256": "61d9fe03e871508230160de546ef505f3f4405b1e82c167536945a483a8bb639",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wall_clock/wall_clock.bin"
+        },
+        {
+          "path": "wall_clock_2k.gltf",
+          "sha256": "6c961d2d74dd3d5c175dca01a0b064e4c83bece262c459e730df9120b6ba85ee",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wall_clock/wall_clock_2k.gltf"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/wall_clock",
+      "source": "polyhaven",
+      "source_id": "wall_clock",
+      "target": "game/assets/models/wall_clock",
+      "title": "Wall Clock"
+    },
+    "wall_paint_cracked": {
+      "authors": [
+        "Dimitrios Savva"
+      ],
+      "inputs": [
+        {
+          "path": "peeling_painted_wall_arm_2k.jpg",
+          "sha256": "be7375003fd99dde094bf2448954ddf2220110da7d2f587d2a5241529e5db6b3",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/peeling_painted_wall/peeling_painted_wall_arm_2k.jpg"
+        },
+        {
+          "path": "peeling_painted_wall_diff_2k.jpg",
+          "sha256": "49e438e8a0195c20b1ac73fa2a4763409ec7d6bc005fb48d53f30a1ec5d73d05",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/peeling_painted_wall/peeling_painted_wall_diff_2k.jpg"
+        },
+        {
+          "path": "peeling_painted_wall_nor_gl_2k.jpg",
+          "sha256": "62d09e8db4ef1969f1f50986081af0dbbac64d3784adc0ff09ff020bf1ab9c91",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/peeling_painted_wall/peeling_painted_wall_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/peeling_painted_wall",
+      "source": "polyhaven",
+      "source_id": "peeling_painted_wall",
+      "target": "game/assets/materials/wall_paint_cracked",
+      "title": "Peeling Painted Wall"
+    },
+    "waste_bin": {
+      "authors": [
+        "GurJas Studios"
+      ],
+      "inputs": [
+        {
+          "path": "metal_trash_can.bin",
+          "sha256": "a9b9f526b655bef865933335f2cfc8c8f0bd1a35fda05b290a93e3061f2b6c8a",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin"
+        },
+        {
+          "path": "metal_trash_can_2k.gltf",
+          "sha256": "6d1ebfbbd1fc4bfa59f5c9ab9138981200e67d9dcf30a405045f6e415153b633",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_trash_can/metal_trash_can_2k.gltf"
+        },
+        {
+          "path": "textures/metal_trash_can_arm_2k.jpg",
+          "sha256": "168c3143575152a64c4d5b205a53e0748d76eeb6ea8376e14914b41c9f6fd6a2",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_arm_2k.jpg"
+        },
+        {
+          "path": "textures/metal_trash_can_diff_2k.jpg",
+          "sha256": "2f2cec31a3d8cd2117eb0358e253e53f78181310975441b9e6e45b580d0079e7",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_diff_2k.jpg"
+        },
+        {
+          "path": "textures/metal_trash_can_nor_gl_2k.jpg",
+          "sha256": "7bb12839b501bdb605be02a8ba86c3f283197ec35bbcb5be5a85e8cdfdb7f953",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_nor_gl_2k.jpg"
+        },
+        {
+          "path": "textures/metal_trash_can_rust_arm_2k.jpg",
+          "sha256": "410d2508ed6ef2525f2126979f5a55f0f3d273bcb4ab5231f1a624c47f300488",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_rust_arm_2k.jpg"
+        },
+        {
+          "path": "textures/metal_trash_can_rust_diff_2k.jpg",
+          "sha256": "b927a4eeb7be65eb8f0bb1fd8d4ae19647bf7a86759c09c0de43cdc8256a45d6",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_rust_diff_2k.jpg"
+        },
+        {
+          "path": "textures/metal_trash_can_rust_nor_gl_2k.jpg",
+          "sha256": "48c901b6acd1fa161fc9d0de0f4b6945629315133819f2d5ad5957a67686722c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_rust_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/metal_trash_can",
+      "source": "polyhaven",
+      "source_id": "metal_trash_can",
+      "target": "game/assets/models/waste_bin",
+      "title": "Metal Trash Can"
+    },
+    "wood_dark_varnished": {
+      "authors": [
+        "Jenelle van Heerden",
+        "Rico Cilliers"
+      ],
+      "inputs": [
+        {
+          "path": "lacquered_cherry_wood_arm_2k.jpg",
+          "sha256": "e6110a56a9df252e1d3593862185cff1afd0071ba8014509a6f9c9fa8e056a0b",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_arm_2k.jpg"
+        },
+        {
+          "path": "lacquered_cherry_wood_diff_2k.jpg",
+          "sha256": "15728956eae2ae99a4d23e69f94f9690a063477e253c92d04c7109b7702332b8",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_diff_2k.jpg"
+        },
+        {
+          "path": "lacquered_cherry_wood_nor_gl_2k.jpg",
+          "sha256": "82464d2d317e36ef59c1d1007c5c104868b83a869318dc0a1f0f3d21f65332a5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "notes": "",
+      "page": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "source": "polyhaven",
+      "source_id": "lacquered_cherry_wood",
+      "target": "game/assets/materials/wood_dark_varnished",
+      "title": "Lacquered Cherry Wood"
+    }
+  },
+  "license_allow_list": [
+    "CC0-1.0"
+  ],
+  "schema": 1
+}

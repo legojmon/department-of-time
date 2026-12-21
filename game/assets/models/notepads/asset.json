@@ -1,0 +1,72 @@
+{
+  "authors": [
+    "Ulan Cabanilla"
+  ],
+  "dimensions_mm": [
+    1102.7901768684387,
+    659.8375737667084,
+    21.99999988079071
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "office_notepads"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [
+      "office_notepads"
+    ],
+    "single_sided": []
+  },
+  "id": "notepads",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "office_notepads"
+  ],
+  "nodes": [
+    "office_notepads_yellow_sheet",
+    "office_notepads_yellow_pad",
+    "office_notepads_note_stack",
+    "office_notepads_sticky_stack",
+    "office_notepads_sticky_sheet",
+    "office_notepads_note_sheet",
+    "office_notepads_a4_stack",
+    "office_notepads_a4_a",
+    "office_notepads_a4_b",
+    "office_notepads_a4_c"
+  ],
+  "page": "https://polyhaven.com/a/office_notepads",
+  "polycount": 666,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "office_notepads",
+  "texture_policy": "small",
+  "textures": {
+    "textures/office_notepads_arm_1k.jpg": {
+      "role": "orm",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/office_notepads_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/office_notepads_nor_gl_1k.jpg": {
+      "role": "normal",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "title": "Office Notepads",
+  "triangles": 666,
+  "use": "Paper pads and loose sheets for desks and floors"
+}

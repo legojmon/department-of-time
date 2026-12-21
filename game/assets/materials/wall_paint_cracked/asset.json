@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "Dimitrios Savva"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "wall_paint_cracked",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "wall_paint_cracked_albedo.jpg",
+      "normal": "wall_paint_cracked_normal.jpg",
+      "orm": "wall_paint_cracked_orm.jpg"
+    },
+    "real_size_m": 1.8,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/peeling_painted_wall",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "peeling_painted_wall",
+  "texture_policy": "world",
+  "textures": {
+    "wall_paint_cracked_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "wall_paint_cracked_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "wall_paint_cracked_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Peeling Painted Wall",
+  "use": "Cracked and peeling painted walls in dead zones"
+}

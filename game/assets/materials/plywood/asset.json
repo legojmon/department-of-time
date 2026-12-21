@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "ambientCG (Lennart Demes)"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 4) - do not edit",
+  "id": "plywood",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "plywood_albedo.jpg",
+      "normal": "plywood_normal.jpg",
+      "orm": "plywood_orm.jpg"
+    },
+    "real_size_m": 0.4,
+    "technique": "surface-photometric-stereo"
+  },
+  "page": "https://ambientcg.com/a/Wood057",
+  "registered": false,
+  "source": "ambientcg",
+  "source_id": "Wood057",
+  "texture_policy": "world",
+  "textures": {
+    "plywood_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "plywood_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "plywood_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Wood 057",
+  "use": "Plywood partitions, crates and backing boards (photometric-stereo scan)"
+}
