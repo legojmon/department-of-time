@@ -1,0 +1,56 @@
+<#
+.SYNOPSIS
+    Opens the play-test room (B1-07) in a normal game window to play it.
+
+.DESCRIPTION
+    Click in the window to take the mouse; Esc gives it back. F1 shows the controls, F3 cycles
+    the graphics preset (low, balanced, high). With -Autopilot the room plays itself off-screen,
+    saves screenshots and playtest_report.json to -Out, and exits with 0 when every check
+    passed.
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Quality low
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Autopilot -Out build\playtest\check
+#>
+param(
+    [ValidateSet('low', 'balanced', 'high')]
+    [string] $Quality = 'balanced',
+    [switch] $Autopilot,
+    [string] $Out = ''
+)
+
+$ErrorActionPreference = 'Stop'
+$Root = Split-Path -Parent $PSScriptRoot
+$GameDir = Join-Path $Root 'game'
+$Godot = Join-Path $Root '.tools\godot\Godot_v4.8-stable_win64.exe'
+if ($Autopilot) {
+    # The console build waits for the run and passes its exit code through.
+    $Godot = Join-Path $Root '.tools\godot\Godot_v4.8-stable_win64_console.exe'
+}
+if (-not (Test-Path $Godot)) {
+    throw "Godot not found at $Godot (run tools\dev.ps1 import once)"
+}
+$scene = 'res://stages/playtest/playtest_room.tscn'
+$arguments = @('--path', $GameDir, '--rendering-driver', 'vulkan')
+$userArguments = @("--quality=$Quality")
+if ($Autopilot) {
+    if ($Out -eq '') {
+        $Out = Join-Path $Root 'build\playtest\autopilot'
+    }
+    $Out = [System.IO.Path]::GetFullPath($Out)
+    New-Item -ItemType Directory -Force -Path $Out | Out-Null
+    # Off-screen so the run never covers the desktop; a fixed step keeps it reproducible.
+    $arguments += @('--position', '-20000,200', '--resolution', '1600x900', '--fixed-fps', '60')
+    $userArguments += @('--autopilot', "--out=$($Out -replace '\\', '/')")
+}
+$arguments += @($scene, '--') + $userArguments
+if ($Autopilot) {
+    & $Godot @arguments
+    $code = $LASTEXITCODE
+    Write-Host "autopilot exit $code, report: $(Join-Path $Out 'playtest_report.json')"
+    exit $code
+}
+Start-Process -FilePath $Godot -ArgumentList $arguments

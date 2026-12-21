@@ -1,0 +1,250 @@
+class_name PlaytestHud
+extends CanvasLayer
+## The play-test room's own heads-up display (the full bureau HUD lives on the UI branch):
+## a crosshair that shows what the aim ray found, the coupling with both targets' times,
+## the amount moved while F is held, notices, the objective, the reset hold, the frame rate
+## and a controls card (F1). Built in code; [method bind] connects it to the player.
+
+const PAST_COLOR: Color = Color("67BAFF")
+const FUTURE_COLOR: Color = Color("FFA659")
+const PAPER: Color = Color(0.92, 0.91, 0.87)
+const INK_DIM: Color = Color(0.62, 0.62, 0.6)
+const CONTROLS_TEXT: String = (
+	"WASD 이동   Shift 달리기   Space 점프\n"
+	+ "좌클릭  과거 대상 지정 (파랑)\n"
+	+ "우클릭  미래 대상 지정 (주황)\n"
+	+ "F 길게  시간 이체   Q  대상 바꾸기\n"
+	+ "R 길게  방 되돌리기   Esc  마우스 풀기\n"
+	+ "F1  조작 안내 켜기/끄기   F3  그래픽 품질"
+)
+
+## Shows "click to start" while the mouse is free (off for scripted runs).
+var show_capture_hint: bool = true
+
+var _player: PlayerController
+var _stage: StageRoot
+var _crosshair: Control
+var _focus_label: Label
+var _past_label: Label
+var _future_label: Label
+var _moved_label: Label
+var _notice_label: Label
+var _objective_label: Label
+var _reset_bar: ProgressBar
+var _fps_label: Label
+var _controls: Label
+var _capture_hint: Label
+var _extra_label: Label
+var _notice_left: float = 0.0
+var _moved_ms: int = 0
+
+
+func _ready() -> void:
+	layer = 10
+	var body: Font = load("res://ui/fonts/body.tres") as Font
+	var mono: Font = load("res://ui/fonts/gauge.tres") as Font
+	var root: Control = Control.new()
+	root.name = "Root"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	_crosshair = _Crosshair.new()
+	_crosshair.set_anchors_preset(Control.PRESET_CENTER)
+	root.add_child(_crosshair)
+	_focus_label = _label(root, body, 22, PAPER, Control.PRESET_CENTER)
+	_place(_focus_label, Vector2(-300, 34), Vector2(600, 60))
+	_focus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_past_label = _label(root, mono, 22, PAST_COLOR, Control.PRESET_BOTTOM_RIGHT)
+	_place(_past_label, Vector2(-720, -170), Vector2(690, 40))
+	_past_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_future_label = _label(root, mono, 22, FUTURE_COLOR, Control.PRESET_BOTTOM_RIGHT)
+	_place(_future_label, Vector2(-720, -130), Vector2(690, 40))
+	_future_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_moved_label = _label(root, mono, 30, PAPER, Control.PRESET_BOTTOM_RIGHT)
+	_place(_moved_label, Vector2(-720, -86), Vector2(690, 50))
+	_moved_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_notice_label = _label(root, body, 28, PAPER, Control.PRESET_CENTER_BOTTOM)
+	_place(_notice_label, Vector2(-600, -230), Vector2(1200, 50))
+	_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_objective_label = _label(root, body, 24, PAPER, Control.PRESET_TOP_LEFT)
+	_place(_objective_label, Vector2(40, 36), Vector2(900, 90))
+	_extra_label = _label(root, mono, 20, INK_DIM, Control.PRESET_TOP_LEFT)
+	_place(_extra_label, Vector2(40, 150), Vector2(900, 120))
+	_fps_label = _label(root, mono, 18, INK_DIM, Control.PRESET_TOP_RIGHT)
+	_place(_fps_label, Vector2(-240, 30), Vector2(200, 30))
+	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_controls = _label(root, body, 20, PAPER, Control.PRESET_BOTTOM_LEFT)
+	_place(_controls, Vector2(40, -230), Vector2(620, 200))
+	_controls.text = CONTROLS_TEXT
+	_capture_hint = _label(root, body, 30, PAPER, Control.PRESET_CENTER)
+	_place(_capture_hint, Vector2(-500, -120), Vector2(1000, 60))
+	_capture_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_capture_hint.text = "클릭하면 시작합니다"
+	_reset_bar = ProgressBar.new()
+	_reset_bar.set_anchors_preset(Control.PRESET_CENTER)
+	_place(_reset_bar, Vector2(-120, 90), Vector2(240, 8))
+	_reset_bar.show_percentage = false
+	_reset_bar.max_value = 1.0
+	_reset_bar.visible = false
+	root.add_child(_reset_bar)
+	Events.notice.connect(_on_notice)
+	Events.transfer_progress.connect(_on_transfer_progress)
+	Events.transfer_started.connect(_on_transfer_started)
+
+
+## Connects the display to [param player] in [param stage].
+func bind(player: PlayerController, stage: StageRoot) -> void:
+	_player = player
+	_stage = stage
+	_player.reset_hold_changed.connect(_on_reset_hold)
+
+
+## Shows or hides the controls card.
+func toggle_controls() -> void:
+	_controls.visible = not _controls.visible
+
+
+## Extra lines under the objective (the age readout and debug values).
+func set_extra_text(text: String) -> void:
+	_extra_label.text = text
+
+
+func _process(delta: float) -> void:
+	_fps_label.text = "%d fps" % Engine.get_frames_per_second()
+	_capture_hint.visible = (show_capture_hint and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED)
+	if _notice_left > 0.0:
+		_notice_left -= delta
+		_notice_label.modulate.a = clampf(_notice_left / 0.4, 0.0, 1.0)
+	if _player == null:
+		return
+	_update_focus()
+	_update_coupling()
+	_update_objective()
+
+
+func _update_focus() -> void:
+	var vessel: TimeVessel = _player.probe().focused_vessel
+	var crosshair: _Crosshair = _crosshair as _Crosshair
+	if vessel == null or vessel.state == null:
+		_focus_label.text = ""
+		crosshair.focus = 0.0
+		return
+	crosshair.focus = 1.0
+	var state: VesselState = vessel.state
+	var lines: String = "%s   %s" % [vessel.display_name(), TimeUnits.format_amount(state.age_ms)]
+	var event: LifelineEvent = state.lifeline.event_at(state.age_ms)
+	if vessel.is_struck_off():
+		lines += "\n말소됨"
+	elif event != null and not event.label_key.is_empty():
+		lines += "\n" + tr(event.label_key)
+	_focus_label.text = lines
+
+
+func _update_coupling() -> void:
+	var tool: T01Tool = _player.t01()
+	_past_label.text = _side_text("과거", tool.past_target, true)
+	_future_label.text = _side_text("미래", tool.future_target, false)
+	if tool.is_transferring():
+		_moved_label.text = "이체 중  %s" % TimeUnits.format_amount(_moved_ms)
+	elif _moved_ms > 0:
+		_moved_label.text = "이체 %s" % TimeUnits.format_amount(_moved_ms)
+	else:
+		_moved_label.text = ""
+
+
+func _side_text(title: String, vessel: TimeVessel, past: bool) -> String:
+	if vessel == null or vessel.state == null:
+		return "%s  —" % title
+	var state: VesselState = vessel.state
+	var room: int = state.rewindable_ms() if past else state.headroom_ms()
+	return (
+		"%s  %s  %s   (%s %s)"
+		% [
+			title,
+			vessel.display_name(),
+			TimeUnits.format_amount(state.age_ms),
+			"되감기 가능" if past else "더 받을 수 있음",
+			TimeUnits.format_amount(room),
+		]
+	)
+
+
+func _update_objective() -> void:
+	if _stage == null:
+		return
+	var cleared: bool = _stage.is_objective_done(&"clear_door")
+	var lines: String = (
+		"B1 · 신입교육 시험실\n%s  %s" % ["[완료]" if cleared else "[진행]", tr("objective.edu_01.clear_door")]
+	)
+	if cleared:
+		var left: bool = _stage.is_objective_done(&"exit")
+		lines += "\n%s  %s" % ["[완료]" if left else "[진행]", tr("objective.edu_01.exit")]
+	_objective_label.text = lines
+
+
+func _on_notice(text_key: String, seconds: float) -> void:
+	show_notice(tr(text_key), seconds)
+
+
+## Shows [param text] in the notice line for [param seconds].
+func show_notice(text: String, seconds: float) -> void:
+	_notice_label.text = text
+	_notice_left = seconds
+	_notice_label.modulate.a = 1.0
+
+
+func _on_transfer_started(_past: Node, _future: Node) -> void:
+	_moved_ms = 0
+
+
+func _on_transfer_progress(moved_ms: int) -> void:
+	_moved_ms = moved_ms
+
+
+func _on_reset_hold(progress: float) -> void:
+	_reset_bar.visible = progress > 0.0
+	_reset_bar.value = progress
+
+
+## Places [param control] at [param at] from its anchor point with [param extent].
+static func _place(control: Control, at: Vector2, extent: Vector2) -> void:
+	control.offset_left = at.x
+	control.offset_top = at.y
+	control.offset_right = at.x + extent.x
+	control.offset_bottom = at.y + extent.y
+
+
+func _label(parent: Control, font: Font, size: int, color: Color, preset: int) -> Label:
+	var label: Label = Label.new()
+	label.set_anchors_preset(preset as Control.LayoutPreset)
+	label.add_theme_font_override(&"font", font)
+	label.add_theme_font_size_override(&"font_size", size)
+	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))
+	label.add_theme_constant_override(&"shadow_offset_x", 1)
+	label.add_theme_constant_override(&"shadow_offset_y", 2)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+
+## A thin ring with a centre dot; it closes in when the aim finds a registered object.
+class _Crosshair:
+	extends Control
+
+	var focus: float = 0.0:
+		set(value):
+			focus = value
+			queue_redraw()
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var radius: float = lerpf(13.0, 9.0, focus)
+		var colour: Color = Color(1, 1, 1, lerpf(0.55, 0.95, focus))
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, colour, 1.6, true)
+		draw_circle(Vector2.ZERO, 1.8, colour)
+		if focus > 0.5:
+			draw_line(Vector2(-radius - 7, 0), Vector2(-radius - 2, 0), PAST_COLOR, 2.0)
+			draw_line(Vector2(radius + 2, 0), Vector2(radius + 7, 0), FUTURE_COLOR, 2.0)
