@@ -26,3 +26,10 @@ stage.edu_01.title,"제1교육실 ""값""","Training Room 1 ""The Price"""
 department.new_staff_training,신입교육부,New Staff Training
 objective.edu_01.clear_door,출구를 막은 서류장 치우기,Clear the cabinet blocking the exit
 objective.edu_01.exit,출구로 나가기,Leave through the exit
+object.wearer.name,착용자 (나),Wearer (me)
+event.wearer.printed,찍힌 나이,Print age
+object.seized_shutter.name,녹슨 셔터,Seized shutter
+event.seized_shutter.seized,녹슬어 붙음,Rusted shut
+stage.playtest_wearer.title,"제3교육실 ""직원 부담""","Training Room 3 ""Employee-Borne"""
+objective.playtest_wearer.open_shutter,녹슨 셔터 올리기,Raise the seized shutter
+objective.playtest_wearer.exit,셔터 너머로 나가기,Leave past the shutter

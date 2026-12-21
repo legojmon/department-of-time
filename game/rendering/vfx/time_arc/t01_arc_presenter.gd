@@ -48,6 +48,7 @@ func _process(delta: float) -> void:
 		if arc_node.origin == null:
 			arc_node.origin = _tool
 		_hold_left[side] = maxf(_hold_left[side] - delta, 0.0)
+		# Employee-borne (P33) has one arc: the wearer's side runs through the cable, not the air.
 		var vessel: TimeVessel = _tool.target(side)
 		var to_port: bool = vessel != null and is_instance_valid(vessel) and not _miss[side]
 		if to_port:

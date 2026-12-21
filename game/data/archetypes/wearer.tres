@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://dxk1eq032oiv7"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_line"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_archetype"]
+
+[sub_resource type="Resource" id="Resource_printed"]
+script = ExtResource("1_event")
+at_ms = 977616000000
+id = &"printed"
+label_key = "event.wearer.printed"
+
+[sub_resource type="Resource" id="Resource_expired"]
+script = ExtResource("1_event")
+at_ms = 2838240000000
+id = &"expired"
+label_key = "event.wearer.expired"
+destroys = true
+
+[sub_resource type="Resource" id="Resource_line"]
+script = ExtResource("2_line")
+life_ms = 2838240000000
+events = Array[ExtResource("1_event")]([SubResource("Resource_printed"), SubResource("Resource_expired")])
+
+[resource]
+script = ExtResource("3_archetype")
+id = &"wearer"
+display_name_key = "object.wearer.name"
+kind = 6
+scale = 3
+lifeline = SubResource("Resource_line")
+default_age = "31y"
+scene_path = "res://entities/player/player.tscn"
+dominant_color = Color(0.86, 0.64, 0.52, 1)

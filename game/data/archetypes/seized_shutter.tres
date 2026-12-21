@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://2qp27hx3nekt"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_line"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_archetype"]
+
+[sub_resource type="Resource" id="Resource_seized"]
+script = ExtResource("1_event")
+at_ms = 283824000000
+id = &"seized"
+label_key = "event.seized_shutter.seized"
+
+[sub_resource type="Resource" id="Resource_collapsed"]
+script = ExtResource("1_event")
+at_ms = 1892160000000
+id = &"collapsed"
+label_key = "event.seized_shutter.collapsed"
+destroys = true
+
+[sub_resource type="Resource" id="Resource_line"]
+script = ExtResource("2_line")
+life_ms = 1892160000000
+events = Array[ExtResource("1_event")]([SubResource("Resource_seized"), SubResource("Resource_collapsed")])
+
+[resource]
+script = ExtResource("3_archetype")
+id = &"seized_shutter"
+display_name_key = "object.seized_shutter.name"
+scale = 3
+lifeline = SubResource("Resource_line")
+default_age = "36y"
+scene_path = "res://stages/playtest/playtest_wearer.tscn"
+dominant_color = Color(0.27, 0.47, 0.55, 1)

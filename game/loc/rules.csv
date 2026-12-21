@@ -3,3 +3,5 @@ notice.carried_out,반출 결재.,Carry-out approved.
 notice.struck_off,등록 말소.,Struck off the register.
 exchange.reason.struck_off,말소된 물체 — 고를 수 없음,Struck off — cannot be selected
 event.fallen_cabinet.rotted,삭아 무너짐,Rotted through
+event.wearer.expired,노화사,Died of age
+event.seized_shutter.collapsed,삭아 무너짐,Rusted through

@@ -6,3 +6,5 @@ t01.notice.locked,잠김 — 인적자원부 결재 필요,Locked — Human Reso
 t01.notice.past_empty,과거 잔고 없음 — 더 되돌릴 시간이 없습니다,No past balance — there is no time left to rewind
 t01.notice.future_full,미래 여유 없음 — 더 받을 시간이 없습니다,No future headroom — it cannot take more time
 t01.notice.other_room,다른 방의 물건 — 중계기가 닿지 않습니다,In another room — the relay cannot reach it
+t01.notice.wearer_printed_age,낼 시간이 없습니다 — 찍힌 나이 31년,Nothing to pay — print age 31
+t01.notice.wearer_expired,노화사 — 새 직원이 배정되었습니다,Died of age — a new employee has been assigned

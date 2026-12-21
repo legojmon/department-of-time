@@ -56,6 +56,11 @@ const NOTICE_OTHER_ROOM: String = "t01.notice.other_room"
 const REASON_STRUCK_OFF: int = 7
 ## Value of TransferSession.Stop.STRUCK_OFF where the rules have it.
 const STOP_STRUCK_OFF: int = 5
+## Notice when the wearer would pay but is at the print age: a clone's printed years were
+## never lived and cannot be given (P33).
+const NOTICE_WEARER_PRINTED: String = "t01.notice.wearer_printed_age"
+## Notice when the wearer has died of age and cannot take part (P37).
+const NOTICE_WEARER_EXPIRED: String = "t01.notice.wearer_expired"
 ## Notice for a struck-off object when the rules do not name one (ExchangeCheck.STRUCK_OFF_KEY).
 const STRUCK_OFF_FALLBACK_KEY: String = "exchange.reason.struck_off"
 ## Action held to transfer.
@@ -84,6 +89,9 @@ var future_target: TimeVessel:
 	set(value):
 		future_target = value
 		_future_id = value.get_instance_id() if value != null else 0
+## The wearer's own port (employee-borne, P33): the other side of a transfer when only one
+## side holds a target. Null: the tool needs both targets, as before the wrist port.
+var wearer: TimeVessel
 ## When false the tool ignores commands and the transfer action (menus, cut-scenes).
 var input_enabled: bool = true
 ## Hit-feel hooks: latch, transfer start, pulse and stop, each with a strength.
@@ -168,6 +176,27 @@ func target(side: int) -> TimeVessel:
 ## True while time is moving.
 func is_transferring() -> bool:
 	return _driver != null and _driver.is_running()
+
+
+## The vessel that takes part on [param side] when F is held: that side's target, or the
+## [member wearer] when only the other side holds one (P33). Null when nothing would move.
+func coupled(side: int) -> TimeVessel:
+	var chosen: TimeVessel = target(side)
+	if chosen != null:
+		return chosen
+	var other: TimeVessel = target(SIDE_FUTURE if side == SIDE_PAST else SIDE_PAST)
+	if other != null and is_instance_valid(wearer) and wearer.state != null:
+		return wearer
+	return null
+
+
+## True when F would move time between the one target and the wearer.
+func is_self_payment() -> bool:
+	return (
+		(past_target == null) != (future_target == null)
+		and coupled(SIDE_PAST) != null
+		and (coupled(SIDE_FUTURE) != null)
+	)
 
 
 ## True when at least one side holds a target.
@@ -290,13 +319,15 @@ func stop_transfer() -> void:
 
 ## Translation key of why the current coupling cannot transfer, or "" when it can.
 func refusal_key() -> String:
+	var past: TimeVessel = coupled(SIDE_PAST)
+	var future: TimeVessel = coupled(SIDE_FUTURE)
 	var reason: int = ExchangeCheck.Reason.MISSING
-	if past_target != null and future_target != null:
-		reason = ExchangeCheck.evaluate(past_target.state, future_target.state)
+	if past != null and future != null:
+		reason = ExchangeCheck.evaluate(past.state, future.state)
 	if reason != ExchangeCheck.Reason.OK:
-		return notice_key(reason)
-	var stage: StageRoot = StageRoot.find(past_target)
-	if stage == null or stage != StageRoot.find(future_target):
+		return _wearer_refusal_key(reason, past, future)
+	var stage: StageRoot = StageRoot.find(past)
+	if stage == null or stage != StageRoot.find(future):
 		return NOTICE_OTHER_ROOM
 	return ""
 
@@ -383,7 +414,9 @@ func _start_transfer() -> void:
 		_notify(refusal)
 		feedback.refused.emit(1.0)
 		return
-	var driver: TransferDriver = TransferDriver.new(past_target, future_target)
+	var past: TimeVessel = coupled(SIDE_PAST)
+	var future: TimeVessel = coupled(SIDE_FUTURE)
+	var driver: TransferDriver = TransferDriver.new(past, future)
 	if not driver.is_running():
 		_latched = true
 		Log.warn(&"exchange", "T-01: the room has no transfer rate; nothing moves")
@@ -391,8 +424,19 @@ func _start_transfer() -> void:
 		return
 	_driver = driver
 	_pulse_clock = 0.0
-	transfer_started.emit(past_target, future_target)
+	transfer_started.emit(past, future)
 	feedback.transfer_started.emit(1.0)
+
+
+## The notice for [param reason] when the [member wearer] is one side: the print age and
+## death have their own words; everything else reads as for any object.
+func _wearer_refusal_key(reason: int, past: TimeVessel, future: TimeVessel) -> String:
+	var involved: bool = wearer != null and (past == wearer or future == wearer)
+	if involved and wearer.is_struck_off():
+		return NOTICE_WEARER_EXPIRED
+	if involved and past == wearer and reason == ExchangeCheck.Reason.PAST_EMPTY:
+		return NOTICE_WEARER_PRINTED
+	return notice_key(reason)
 
 
 func _end_driver() -> void:

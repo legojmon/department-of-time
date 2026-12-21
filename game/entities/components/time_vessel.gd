@@ -54,6 +54,7 @@ func _ready() -> void:
 		return
 	state = VesselState.new(&"", archetype.kind, archetype.lifeline, _starting_age_ms())
 	state.locked = state.locked or archetype.locked_by_default
+	_configure_state()
 	state.age_changed.connect(_on_age_changed)
 	state.struck_off_changed.connect(_on_struck_off_changed)
 	_attach()
@@ -108,6 +109,12 @@ func chroma_driver() -> ChromaDriver:
 ## returns its vessel, or null. See [method ComponentLookup.find_on_prop].
 static func find_for(node: Node) -> TimeVessel:
 	return ComponentLookup.find_on_prop(node, TimeVessel) as TimeVessel
+
+
+## Override to adjust the new [member state] before it is registered (and so before the
+## room's baseline records it): the wearer's floor and lock, for example.
+func _configure_state() -> void:
+	pass
 
 
 func _starting_age_ms() -> int:
