@@ -242,7 +242,7 @@ const NOTICE_SECONDS: float = 2.5
 var ledger: TimeLedger
 func definition() -> StageDef
 func rate_ms_per_s() -> int                  # StageDef.rate_override or the scale default
-func reset_room() -> void                    # restores the newest baseline (settling this frame's carry-outs first); emits Events.stage_reset
+func reset_room() -> void                    # restores the newest baseline (settling unconfirmed carry-outs first); emits Events.stage_reset
 func baseline_ms() -> int                    # the total reset_room() returns to; always == ledger.total_ms()
 func set_objective(id: StringName, done: bool) -> void
 func track_objective(objective_id: StringName, vessel: VesselState, event_id: StringName, done_when_reached: bool = false) -> void   # objective follows has_reached(event_id) (P32)
@@ -303,7 +303,9 @@ func end_flow() -> void
 Rules:
 - A prop scene root is a `Node3D` with a script extending `TemporalProp`, a `TimeVessel` child, a `ChromaDriver` child, a `Marker3D` port, a `PortFitting` instance at the port (brass fitting with a pilot light), and a collider on physics layer `interactable`.
 - `TimeVessel._ready` builds its `VesselState` from the archetype, registers it with `StageRoot.find(self).ledger`, and applies the first age. On `state.age_changed` it calls `ChromaDriver.set_chroma(state.chroma())` and emits `age_applied`; on `state.struck_off_changed` it emits `struck_off_changed`, and the prop's colour drains to grey (`ChromaDriver.set_struck_off(struck)` of the rendering module, wired at integration).
-- A prop is in a room exactly while it is inside that room's `StageRoot` subtree, so whatever carries a prop keeps it inside the subtree while the player is in the room and moves it out only at the threshold. Leaving the subtree with a vessel that traded since the room's baseline closes the room's books (P28, ADR 0010): the room takes a fresh baseline of every vessel still in it, the leaving vessel is settled, R returns to the newest baseline, and a vessel that comes back joins with the age it has then. Leaving and coming back within one frame is a move inside the room.
+- A prop is in a room exactly while it is inside that room's `StageRoot` subtree, so whatever carries a prop keeps it inside the subtree while the player is in the room and moves it out only at the threshold. Leaving the subtree with a vessel that traded since the room's baseline closes the room's books (P28, ADR 0010): the room takes a fresh baseline of every vessel still in it, the leaving vessel is settled, R returns to the newest baseline, and a vessel that comes back joins with the age it has then. Leaving and coming back before the departure is confirmed (a reparent inside the room) is a move inside the room.
+- A prop's discrete looks (fallen or standing, whole or mouldy) switch on the `phase` that `_apply_age` receives, never on a raw age: it is the state objectives read through `VesselState.has_reached` (`StageRoot.track_objective`), so look and objective agree at every event boundary (P32). A continuous blend towards an event must not show the event's state before `phase` names it. A struck-off prop shows ash or dust from `_apply_struck_off(true)` and whole again from `false`.
+- A departure is confirmed by a deferred call, at the end of the physics tick or frame the vessel left in: the new baseline is the room as it stands then, so time a held transfer moves later in that same tick or frame is settled with it.
 - Registered geometry uses `chroma_object.gdshader` and render layer `props`. Everything else uses `world_mono.gdshader` and layer `world`.
 - Lights are neutral (white/grey). Colour enters only through chroma-bearing surfaces, conduits and the reservoir.
 

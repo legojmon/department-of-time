@@ -29,6 +29,12 @@ func _ready() -> void:
 ## lifeline lived (0..1) and [param phase] the id of the last lifeline event reached
 ## ([code]&""[/code] before the first). Drive meshes, animation and lights from these; colour
 ## is the [ChromaDriver]'s job. The base prop does nothing.
+## [br][br]
+## Switch every discrete state (fallen or standing, whole or mouldy) on [param phase] alone:
+## it is the state objectives read through [method VesselState.has_reached], so the look and
+## the objective agree at every boundary (docs/DECISIONS.md P32). An event applies from its
+## own age on; a continuous blend towards an event may move with the age but must not show
+## the event's state before [param phase] names it, nor leave it while it still does.
 func _apply_age(_age_ms: int, _level: float, _phase: StringName) -> void:
 	pass
 

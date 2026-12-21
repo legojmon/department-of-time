@@ -71,6 +71,21 @@ differently:
   and the look and the `clear_door` objective are tested to agree on both sides of the fall.
 - docs/design/30-stage-edu-01.md §4 still words `clear_door` as `age ≤ 22년 − 2일`; the rule
   in force is "the cabinet has not reached `fallen`" (`age < 22년 − 2일`).
+- Every consumer of `ExchangeCheck.Reason` must handle the appended `STRUCK_OFF`: a lookup
+  table keyed by reason (the T-01's refusal notices) needs an entry for it, or the lookup
+  fails at run time the first time a struck-off object is aimed at. Selection should ask
+  `evaluate_selection()` rather than repeat its checks.
+- A prop's look switches on the `phase` it is given, the state objectives read; a continuous
+  blend must not show an event's state before the phase names it (CONTRACTS §5).
+- P28 and P30 meet at the closing of the books: a carry-out takes the room as it is, dust
+  included, so after it R no longer un-strikes an object destroyed before the carry-out
+  (`game/tests/integration/room_exit_edge_test.gd`). A room that needs the destroyed object
+  again then has no way back; designers decide whether that may happen
+  (docs/design/30-stage-edu-01.md §4: "막다른 길은 없다").
+- The books close only when a prop leaves the `StageRoot` subtree. A carrier that keeps the
+  held prop in place under the room (as it must, CONTRACTS §5) never triggers P28 by itself:
+  whatever takes the player through the exit has to move the held prop out of the room's
+  subtree at the threshold.
 
 ## Alternatives considered
 
