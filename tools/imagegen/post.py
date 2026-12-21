@@ -296,8 +296,10 @@ def compose_text(plate: Image.Image, layers: Sequence[Mapping[str, Any]], font_d
     ``layers``: ``[{text, font, size, color, box: [x0, y0, x1, y1], align, tracking, line_gap, font_index}]``
     in plate pixels. ``font`` is a path or a file name looked up in ``font_dirs``; it may be omitted
     when ``default_font`` is given. Hangul syllables are precomposed, so Pillow's basic layout is
-    enough (no libraqm). Raises ``TextLayoutError`` when a line does not fit its box or the font
-    lacks a glyph, so a broken syllable can never be baked silently.
+    enough (no libraqm). Raises ``TextLayoutError`` when the drawn ink of a layer (measured glyph by glyph,
+    descenders and accents included) would leave its box, or the font lacks a glyph, so neither a broken
+    syllable nor a clipped line can be baked silently. Lines start at the top of the box and advance by
+    ``size * line_gap``.
     """
     has_alpha = plate.mode in ("RGBA", "LA", "PA") or "transparency" in plate.info
     out = plate.convert("RGBA")
@@ -318,21 +320,34 @@ def compose_text(plate: Image.Image, layers: Sequence[Mapping[str, Any]], font_d
         gap = float(layer.get("line_gap", 1.3))
         color = layer.get("color", "#08171D")
         color = tuple(color) if isinstance(color, list) else color
-        lines = text.split("\n")
-        height = size + int(size * gap) * (len(lines) - 1)
-        if height > y1 - y0:
-            raise TextLayoutError(f"layer {i}: text block is taller than its box ({height} > {y1 - y0}): {text!r}")
+        align = layer.get("align", "left")
+        if align not in ("left", "center", "right"):
+            raise TextLayoutError(f"layer {i}: align must be left, center or right, not {align!r}")
+        glyphs: list[tuple[float, float, str]] = []
+        ink: list[float] | None = None
         y = float(y0)
-        for line in lines:
+        for line in text.split("\n"):
             width = sum(draw.textlength(ch, font=font) + track for ch in line) - (track if line else 0)
             if width > x1 - x0:
                 raise TextLayoutError(f"layer {i}: line does not fit its box ({width:.0f} > {x1 - x0}): {line!r}")
-            align = layer.get("align", "left")
-            x = {"left": x0, "center": x0 + (x1 - x0 - width) / 2, "right": x1 - width}[align]
+            x = {"left": float(x0), "center": x0 + (x1 - x0 - width) / 2, "right": x1 - width}[align]
             for ch in line:
-                draw.text((x, y), ch, font=font, fill=color)
+                glyphs.append((x, y, ch))
+                if not ch.isspace():
+                    bb = draw.textbbox((x, y), ch, font=font)
+                    ink = list(bb) if ink is None else [min(ink[0], bb[0]), min(ink[1], bb[1]),
+                                                        max(ink[2], bb[2]), max(ink[3], bb[3])]
                 x += draw.textlength(ch, font=font) + track
             y += int(size * gap)
+        if ink is not None:
+            if ink[1] < y0 or ink[3] > y1:
+                raise TextLayoutError(f"layer {i}: text is taller than its box (ink spans y {ink[1]:.0f}..{ink[3]:.0f}, "
+                                      f"box {y0}..{y1}): {text!r}")
+            if ink[0] < x0 or ink[2] > x1:
+                raise TextLayoutError(f"layer {i}: text does not fit its box (ink spans x {ink[0]:.0f}..{ink[2]:.0f}, "
+                                      f"box {x0}..{x1}): {text!r}")
+        for x, y, ch in glyphs:
+            draw.text((x, y), ch, font=font, fill=color)
     return out if has_alpha else out.convert("RGB")
 
 

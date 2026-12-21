@@ -197,6 +197,33 @@ def test_compose_text_overflow_and_height(hangul_font: Path) -> None:
         post.compose_text(plate, [{"text": "가\n나\n다", "size": 64, "box": [0, 0, 400, 120]}], default_font=hangul_font)
 
 
+@pytest.mark.parametrize("text, size, gap", [
+    ("시간 관리국", 120, 1.3),
+    ("시간 관리국\n용모 단정", 96, 1.15),
+    ("Jgpq 국 jy", 100, 1.0),
+    ("DEPARTMENT OF TIME", 64, 1.3),
+])
+def test_compose_text_never_draws_outside_its_box(hangul_font: Path, text: str, size: int, gap: float) -> None:
+    """The overflow guard measures real glyph ink (descenders, accents), not the nominal font size.
+
+    A box exactly ``size`` tall per line used to pass the old check while the ink spilled below it.
+    """
+    plate = Image.new("RGB", (1600, 900), "white")
+    lines = text.split("\n")
+    nominal = [200, 200, 1500, 200 + size + int(size * gap) * (len(lines) - 1)]
+    layer = {"text": text, "size": size, "line_gap": gap, "color": "#000000"}
+    font = ImageFont.truetype(str(hangul_font), size)
+    ink_bottom = max(font.getbbox(ch)[3] for ch in text if not ch.isspace()) + int(size * gap) * (len(lines) - 1)
+    if ink_bottom > nominal[3] - nominal[1]:
+        with pytest.raises(post.TextLayoutError, match="taller than its box"):
+            post.compose_text(plate, [{**layer, "box": nominal}], default_font=hangul_font)
+    roomy = [200, 150, 1500, 200 + ink_bottom + 1]
+    out = post.compose_text(plate, [{**layer, "box": roomy}], default_font=hangul_font)
+    ys, xs = np.nonzero(np.asarray(out.convert("L")) < 250)
+    assert ys.size > 0
+    assert roomy[1] <= ys.min() and ys.max() < roomy[3] and roomy[0] <= xs.min() and xs.max() < roomy[2]
+
+
 def test_compose_text_refuses_missing_glyphs(latin_only_font: Path) -> None:
     with pytest.raises(post.TextLayoutError, match="no glyph"):
         post.compose_text(Image.new("RGB", (800, 200)), [{"text": "관리국", "size": 48, "box": [0, 0, 800, 200]}],
