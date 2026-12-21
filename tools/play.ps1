@@ -18,12 +18,14 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Scene wearer
 .EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Scene shaft
+.EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Autopilot -Out build\playtest\check
 #>
 param(
     # room: the B1-07 test room. wearer: the B1-09 room paid with the wearer's own time (P33).
-    # surface: the frozen street at 16:47 (C28).
-    [ValidateSet('room', 'wearer', 'surface')]
+    # surface: the frozen street at 16:47. shaft: the glass lift down the central shaft (C28).
+    [ValidateSet('room', 'wearer', 'surface', 'shaft')]
     [string] $Scene = 'room',
     [ValidateSet('low', 'balanced', 'high')]
     [string] $Quality = 'balanced',
@@ -46,6 +48,7 @@ $scenePath = @{
     room    = 'res://stages/playtest/playtest_room.tscn'
     wearer  = 'res://stages/playtest/playtest_wearer.tscn'
     surface = 'res://stages/playtest/playtest_surface.tscn'
+    shaft   = 'res://stages/playtest/playtest_shaft.tscn'
 }[$Scene]
 $arguments = @('--path', $GameDir, '--rendering-driver', 'vulkan')
 $userArguments = @("--quality=$Quality")
