@@ -1,0 +1,29 @@
+id: T10_character_turnaround
+version: 1
+use: turnaround
+family: reference
+summary: Orthographic character turnaround for 3D modelling (front, side, back, three-quarter). Reference only; never ships.
+style_block: false
+blocks: [reference_sheet]
+slots:
+  character:  {desc: "Who: role, build, height, age range, posture."}
+  clothing:   {desc: "Garments, cut, fastenings, materials, how they wear."}
+  equipment:  {default: "an identity badge clipped to the left chest, nothing in the hands"}
+  face_hair:  {default: "a generic, calm adult face with no distinctive features, short neat dark hair"}
+  pose:       {default: "relaxed A-pose, arms 30 degrees from the body, feet shoulder-width apart, palms facing the thighs"}
+  invariants: {desc: "Details that must match in every view (seams, badge position, buttons, cuffs)."}
+prompt: |
+  Orthographic character turnaround sheet for 3D modelling of an original video game character: {character}.
+  Four full-body views in one row at exactly the same scale, standing on a common ground line: front, right side, back, and front three-quarter.
+  Clothing: {clothing}.
+  Equipment: {equipment}.
+  Face and hair: {face_hair}.
+  Pose: {pose}.
+  Details that must be identical in every view: {invariants}.
+negative:
+  - "The four views do not overlap and are separated by equal gaps."
+  - "The person is fictional and does not resemble any real or famous person."
+  - "No pockets anywhere on the uniform."
+notes: >-
+  Reference for modellers only (R6: characters are made by people). Expect mismatches between views; the modeller
+  resolves them. Natural colours are wanted here: the engine removes colour, not the reference.

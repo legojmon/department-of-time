@@ -1,0 +1,26 @@
+id: T12_t01_tool_sketch
+version: 1
+use: concept
+family: sketch
+summary: Industrial-design sketch sheet of the T-01 portable transfer device. Informs the hand-made design; never ships.
+style_block: false
+blocks: [sketch_design]
+slots:
+  device:      {default: "a handheld portable time-transfer device carried by government clerks: half valve, half metering instrument, held in two hands like a heavy surveying tool, about 45 centimetres long; everyone calls it a gun although it is not a weapon"}
+  components:  {default: "a left emitter nozzle with a pale blue tinted glass lens (#67BAFF) and a right emitter nozzle with an amber orange tinted glass lens (#FFA659); two small vertical glass tubes on top that show flow; a round meter window at the rear facing the user with a blank dial; two triggers under the grip; a release lever on the side; knurled brass couplings like gas fittings"}
+  materials:   {default: "olive-gray enamelled pressed steel body, cast aluminium frame, brass couplings and valve parts, black Bakelite grips, glass tubes with brass end caps"}
+  period:      {default: "industrial design of the 1970s and 1980s: pressed steel, cast aluminium, Bakelite, slotted screws, stencil-free surfaces"}
+  views:       {default: "one large three-quarter view from the user's side, a side elevation, a top view, and two small detail callouts of the emitter nozzle and the rear meter window"}
+prompt: |
+  Industrial design concept sheet for a video game prop: {device}.
+  Components: {components}.
+  Materials: {materials}.
+  Period: {period}.
+  Views on the sheet: {views}.
+  It must read as a sturdy bureaucratic instrument, plausible to build and to hold, with visible fasteners and service panels.
+negative:
+  - "Not a weapon: no barrel, no magazine, no scope, no muzzle flash, no sci-fi glow."
+  - "Callout circles and leader lines carry no letters or numbers; the meter dial is blank."
+notes: >-
+  Concept only (R6: the T-01 design is made by people). The blue and orange lenses are the one place the UI colours
+  appear on an object, by design (docs/design/12-tool-inventory-interaction.md).

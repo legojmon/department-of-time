@@ -1,0 +1,27 @@
+id: T06_calendar_plate
+version: 1
+use: paper
+family: asset
+summary: Blank institutional wall calendar month sheet; dates, month and the countdown line are typeset in the engine.
+style_block: false
+blocks: [asset_flat_scan]
+slots:
+  calendar:     {default: "a single month sheet of an institutional wall calendar, hanging from a wire binding at the top"}
+  grid:         {default: "seven columns and six rows of equal empty cells with hairline rules, a slightly taller header row of seven empty cells, a wide empty band above the grid for the month, and an empty boxed strip at the bottom for a notice line"}
+  illustration: {default: "a small two-color line drawing in the top band showing an orderly row of filing cabinets, no larger than a quarter of the sheet"}
+  era:          {default: "printed in the late 1980s"}
+  inks:         {default: "deep teal (#286064) for the rules and the drawing, stamp red (#B23A2E) for the Sunday column rules"}
+  wear:         {default: "a corner curled from years on the wall, a faint sun-faded rectangle, two pin holes"}
+prompt: |
+  Flat scan of {calendar} from a fictional government office, made as an in-world prop for a video game. Era: {era}.
+  Grid: {grid}.
+  Decoration: {illustration}.
+  Printing: {inks} on off-white paper (#F5F4E9).
+  Every cell and band is empty: no numerals, no day names, no month name, no holidays marked.
+  Condition: {wear}.
+negative:
+  - "Rules are straight and every cell is the same size."
+  - "No crossed-out days, no handwriting, no stickers."
+notes: >-
+  The calendar on every floor shows the same date and the same countdown line; both are typeset with the
+  instrument and bureau fonts, never generated.

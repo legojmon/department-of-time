@@ -1,0 +1,29 @@
+id: T02_prop_concept_selective
+version: 1
+use: concept
+family: look
+summary: Concept of one registered prop in its room, the only thing in natural colour; optional age states side by side.
+style_block: true
+blocks: [look_light, set_time_hardware]
+slots:
+  prop:          {desc: "The object, its period, size and construction."}
+  materials:     {desc: "Materials and finishes per part."}
+  natural_color: {desc: "The object's own colours in words (and hex if known); these are the only colours in the frame."}
+  condition:     {desc: "How much it has lived through: wear, damage, decay, as a physical description."}
+  presentation:  {default: "a single hero view, three-quarter angle from slightly above, the object filling the middle half of the frame"}
+  setting:       {default: "on the waxed terrazzo floor of a monochrome training room, a concrete wall behind it, softly out of focus"}
+  port_position: {default: "on the side panel at waist height, clearly visible"}
+prompt: |
+  Photographic concept image of a single prop for a first-person video game: {prop}.
+  Materials: {materials}.
+  Condition and history: {condition}.
+  Presentation: {presentation}. Setting: {setting}.
+  The brass port and its blank tag sit {port_position}.
+  Selective color: only this object keeps its natural color ({natural_color}); the saturation of that color is strong where the object has lived through much and pale where it is nearly new. The room, the floor reflections, the light and everything else are strictly neutral gray.
+negative:
+  - "Show one object only, physically plausible and buildable: real joints, real thickness, real screws."
+  - "Do not tint the object or its surroundings blue or orange unless those are the object's own colours."
+notes: >-
+  Concept only. For finals generate in colour, paint a mask over the prop and run `post.py grade --mask --level L`
+  so the saturation follows the in-game chroma curve. Use presentation "four age states from left to right on a
+  common floor line: ..." to show how the prop changes along its lifeline.
