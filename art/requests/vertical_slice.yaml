@@ -309,7 +309,7 @@ requests:
     slots: &title_lobby
       location: "the ground-floor lobby of the agency's general affairs section, a long hall 20 metres by 12 metres with a 5-metre ceiling and a row of tall windows high on the street-side wall"
       contents: "rows of identical steel-frame chairs aligned perfectly, facing a wall of collection machines (waist-high steel cabinets with brass ports and small pilot lamps); a large round wall clock above them with its hands at nine o'clock; a reception counter with a brass bell; polished terrazzo floor; through the high windows, raindrops hang motionless in the air outside"
-      composition: "a wide view from the side of the hall, the chairs leading the eye to the collection machines, the high windows in the upper third of the frame, the left third calm and empty for the title lettering added later"
+      composition: "a wide view from the side of the hall, the chairs leading the eye to the collection machines, the high windows in the upper third of the frame, the left third of the frame calm, dim and uncluttered, with nothing in it but floor, wall and soft light"
       zone_state: "a live but empty office zone just after the evening return roll-call: everything is tidy and still, chairs aligned, nobody present"
       lighting: "every fluorescent row is on, soft and even, with long reflections in the waxed floor; flat gray daylight from the high windows"
       mood: "calm, orderly and faintly unsettling, like a waiting room that has waited for forty years"
