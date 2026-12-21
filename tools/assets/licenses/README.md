@@ -19,6 +19,7 @@ Verification section for the full evidence).
 |---|---|---|
 | Poly Haven (https://polyhaven.com/license) | CC0 | All assets are CC0; commercial use and redistribution allowed; no credit required. The site content (logos, renders) is not CC0, so the pipeline uses only the public API (https://github.com/Poly-Haven/Public-API, `ToS.md`: free, no key, identify the client with a User-Agent). |
 | ambientCG (https://docs.ambientcg.com/license/) | CC0 1.0 | "All ambientCG assets are provided under the Creative Commons CC0 1.0 Universal License"; raw files may ship inside a game. Credit optional; we credit "ambientCG (Lennart Demes)". |
+| MakeHuman / MPFB data (https://github.com/makehumancommunity/mpfb2 `LICENSE.md`, https://static.makehumancommunity.org/about/license.html) | CC0 1.0 | MPFB's bundled assets (base mesh, targets, rigs, weights) and the system asset pack are CC0; the team makes no claim over exported characters. MPFB's code is GPL-3.0-or-later and is neither run nor shipped: the pipeline reads only data files from the archive. Only CC0 packs are used (no CC-BY packs). |
 
 Not used, and why (details in the research report): ShareTextures (custom licence forbids redistribution and
 automated downloads), Sketchfab (per-uploader licences, downloads need an account token), Mixamo, Fab/Megascans,

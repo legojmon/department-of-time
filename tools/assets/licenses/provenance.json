@@ -743,6 +743,32 @@
       "target": "game/assets/materials/plaster_painted",
       "title": "Painted Plaster Wall"
     },
+    "player_body": {
+      "authors": [
+        "MakeHuman Community (CC0 base mesh, targets, rig, weights, system assets)",
+        "Department of Time (build script)"
+      ],
+      "inputs": [
+        {
+          "path": "add-on-mpfb-v2.0.18.zip",
+          "sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+          "url": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip"
+        },
+        {
+          "path": "makehuman_system_assets_cc0.zip",
+          "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+          "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+        }
+      ],
+      "kind": "character",
+      "license": "CC0-1.0",
+      "notes": "Built by tools/assets/dot_assets/character.py (numpy, no Blender). The MPFB 2.0.18 archive from extensions.blender.org is read as data only: its base mesh, macro targets, game_engine rig and weights are CC0 (MPFB LICENSE.md); MPFB's GPL code is never executed or shipped. Skin, suit, shoes, hair, eyes, brows and lashes come from the CC0 MakeHuman system asset pack (no CC-BY packs). MakeHuman claims no rights over built characters. Idle and walk are procedural (in place, 30 fps). Rig: 53-bone game_engine skeleton with Unreal-style names for SkeletonProfileHumanoid retargeting.",
+      "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "source": "url",
+      "source_id": null,
+      "target": "game/assets/characters/player_body",
+      "title": "Player body (built from MakeHuman CC0 data)"
+    },
     "plywood": {
       "authors": [
         "ambientCG (Lennart Demes)"

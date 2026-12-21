@@ -56,3 +56,11 @@ authors anyway. The CC0 legal code and the per-source licence statements are in 
 |---|---|---|---|---|---|
 | [Unfinished Office Night](https://polyhaven.com/a/unfinished_office_night) | `hdri_office_night` | Poly Haven | Sergej Majboroda | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Look-dev and fallback reflections; bare office under diffuse ceiling lights |
 | [Empty Warehouse 01](https://polyhaven.com/a/empty_warehouse_01) | `hdri_warehouse` | Poly Haven | Sergej Majboroda | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Look-dev and fallback reflections; cool fluorescent industrial interior |
+
+## Characters
+
+| Asset | Project id | Source | Author(s) | Licence | Used for |
+|---|---|---|---|---|---|
+| [Player body (built from MakeHuman CC0 data)](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | `player_body` | Direct download | MakeHuman Community (CC0 base mesh, targets, rig, weights, system assets), Department of Time (build script) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Protagonist (employee 000001, a 31-year-old Korean clerk in a suit) for mirrors, shadows and first-person arms |
+
+**player_body**: Built by tools/assets/dot_assets/character.py (numpy, no Blender). The MPFB 2.0.18 archive from extensions.blender.org is read as data only: its base mesh, macro targets, game_engine rig and weights are CC0 (MPFB LICENSE.md); MPFB's GPL code is never executed or shipped. Skin, suit, shoes, hair, eyes, brows and lashes come from the CC0 MakeHuman system asset pack (no CC-BY packs). MakeHuman claims no rights over built characters. Idle and walk are procedural (in place, 30 fps). Rig: 53-bone game_engine skeleton with Unreal-style names for SkeletonProfileHumanoid retargeting.
