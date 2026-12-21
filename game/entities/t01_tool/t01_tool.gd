@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 class_name T01Tool
 extends Node3D
 ## The T-01 portable transfer unit ("the gun", docs/design/12 section 1): couples a past

@@ -149,18 +149,21 @@ func report() -> String:
 		if count(channel) == 0:
 			lines.append("%-8s -" % label)
 			continue
-		lines.append(
-			(
-				"%-8s n=%d  last %d f  mean %.2f f  worst %d f  ticks<=%d  %.2f ms"
-				% [
-					label,
-					count(channel),
-					last_frames(channel),
-					mean_frames(channel),
-					worst_frames(channel),
-					worst_ticks(channel),
-					mean_usec(channel) / 1000.0,
-				]
+		(
+			lines
+			. append(
+				(
+					"%-8s n=%d  last %d f  mean %.2f f  worst %d f  ticks<=%d  %.2f ms"
+					% [
+						label,
+						count(channel),
+						last_frames(channel),
+						mean_frames(channel),
+						worst_frames(channel),
+						worst_ticks(channel),
+						mean_usec(channel) / 1000.0,
+					]
+				)
 			)
 		)
 	return "\n".join(lines)

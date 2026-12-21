@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1gxo3qs02sw0"]
 
 [ext_resource type="Script" path="res://entities/t01_tool/fallback/t01_fallback_rig.gd" id="1_rig"]
 

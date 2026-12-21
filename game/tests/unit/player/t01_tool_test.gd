@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 extends GdUnitTestSuite
 ## Tests for the T-01's rules without a player or physics: selection, swap and clear, which
 ## objects can be coupled, the notices it shows, and starting, holding and stopping a
@@ -114,8 +115,9 @@ func test_non_tool_commands_are_not_used() -> void:
 
 func test_fire_without_a_probe_fires_at_nothing() -> void:
 	var fired: Array = []
-	_tool.beam_fired.connect(func(rewind: bool, _at: Vector3, vessel: TimeVessel) -> void:
-		fired.append([rewind, vessel]))
+	_tool.beam_fired.connect(
+		func(rewind: bool, _at: Vector3, vessel: TimeVessel) -> void: fired.append([rewind, vessel])
+	)
 	assert_bool(_tool.handle_command(PlayerInput.Command.SELECT_FUTURE)).is_true()
 	assert_array(fired).is_equal([[false, null]])
 	assert_bool(_tool.has_targets()).is_false()

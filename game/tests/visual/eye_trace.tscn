@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bb5wryrst2k0j"]
+
+[ext_resource type="Script" path="res://tests/visual/eye_trace.gd" id="1"]
+
+[node name="EyeTrace" type="Node3D"]
+script = ExtResource("1")

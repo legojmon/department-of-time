@@ -31,12 +31,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	model.show_state(
-		_levels[0],
-		_levels[1],
-		_glow[0] > 0.01,
-		_glow[1] > 0.01,
-		_needle if _active else 0.0,
-		delta
+		_levels[0], _levels[1], _glow[0] > 0.01, _glow[1] > 0.01, _needle if _active else 0.0, delta
 	)
 
 

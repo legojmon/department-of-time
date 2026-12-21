@@ -47,9 +47,7 @@ static func add_prop(
 
 ## Instances the player under [param parent] (in the tree) standing at [param feet] and
 ## facing [param yaw_degrees] (0 looks along -Z).
-static func spawn_player(
-	parent: Node, feet: Vector3, yaw_degrees: float = 0.0
-) -> PlayerController:
+static func spawn_player(parent: Node, feet: Vector3, yaw_degrees: float = 0.0) -> PlayerController:
 	var spawned: PlayerController = PLAYER_SCENE.instantiate() as PlayerController
 	parent.add_child(spawned)
 	spawned.teleport(Transform3D(Basis(Vector3.UP, deg_to_rad(yaw_degrees)), feet))

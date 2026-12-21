@@ -103,15 +103,18 @@ static func _index_finger() -> ArrayMesh:
 
 static func _thumb() -> ArrayMesh:
 	# Lies along the lower left flank of the receiver, pointing forward.
-	return MeshKit.sweep(
-		[
-			Vector3(-0.02, -0.04, 0.05),
-			Vector3(-0.035, -0.031, 0.037),
-			Vector3(-0.0435, -0.023, 0.019),
-			Vector3(-0.0455, -0.0185, 0.003),
-		],
-		[0.0114, 0.0104, 0.0095, 0.0086],
-		12
+	return (
+		MeshKit
+		. sweep(
+			[
+				Vector3(-0.02, -0.04, 0.05),
+				Vector3(-0.035, -0.031, 0.037),
+				Vector3(-0.0435, -0.023, 0.019),
+				Vector3(-0.0455, -0.0185, 0.003),
+			],
+			[0.0114, 0.0104, 0.0095, 0.0086],
+			12
+		)
 	)
 
 

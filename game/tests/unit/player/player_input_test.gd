@@ -20,9 +20,11 @@ func test_each_action_maps_to_its_command() -> void:
 		&"hint": PlayerInput.Command.HINT,
 	}
 	for action: StringName in expected:
-		assert_int(_input.command_for(_action(action, true))).override_failure_message(
-			"action %s" % action
-		).is_equal(expected[action])
+		(
+			assert_int(_input.command_for(_action(action, true)))
+			. override_failure_message("action %s" % action)
+			. is_equal(expected[action])
+		)
 
 
 func test_releases_and_other_actions_trigger_nothing() -> void:

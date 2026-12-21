@@ -17,14 +17,12 @@ const LAYER_BODY: int = 1 << 3
 const LAYER_SHADOW_PROXY: int = 1 << 4
 ## How far behind the eye the body stands, so the eyes of the head are where the camera is.
 const EYE_SETBACK: float = 0.07
+## World rig scene used when no tool scene is given (the primitive fallback).
+const FALLBACK_DIR: String = "res://entities/t01_tool/fallback/"
+const FALLBACK_TOOL_SCENE_PATH: String = FALLBACK_DIR + "t01_fallback_rig_world.tscn"
 
 var _visible_body: Node3D
 var _shadow_body: Node3D
-## World rig scene; null uses the primitive fallback.
-const FALLBACK_TOOL_SCENE_PATH: String = (
-	"res://entities/t01_tool/fallback/t01_fallback_rig_world.tscn"
-)
-
 var _links: Array[T01RigLink] = []
 var _pivots: Array[Node3D] = []
 var _tool: T01Tool

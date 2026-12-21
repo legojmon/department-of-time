@@ -172,9 +172,7 @@ func test_interactables_are_only_focused_within_reach() -> void:
 
 
 func test_a_carried_prop_stays_a_vessel_and_is_put_down() -> void:
-	var cup: TimeVessel = PlayerRoom.add_prop(
-		_stage, "Cup", &"wall_clock", Vector3(0.0, 0.1, -1.2)
-	)
+	var cup: TimeVessel = PlayerRoom.add_prop(_stage, "Cup", &"wall_clock", Vector3(0.0, 0.1, -1.2))
 	var cup_root: Node3D = cup.get_parent() as Node3D
 	cup_root.set_meta(ItemCarrier.CARRIABLE, true)
 	# A small thing, not the factory's 1 m box: hung on the belt it must not wrap the eye.

@@ -87,23 +87,24 @@ func test_walks_up_and_down_stairs_with_a_smooth_eye() -> void:
 	_player.landed.connect(func(fall_speed: float) -> void: landings.append(fall_speed))
 	Input.action_press(&"move_forward")
 	var highest: float = 0.0
-	var eye_jump: float = 0.0
-	var last_eye: float = _drawn_eye()
-	for _frame: int in 150:
+	# The eye as drawn, sampled after every other node's _process (the camera offsets are set
+	# there), as a speed over each frame's length.
+	var probe: _EyeProbe = _EyeProbe.new(_player)
+	add_child(probe)
+	var first_tick: int = Engine.get_physics_frames()
+	while Engine.get_physics_frames() - first_tick < 150:
 		await _physics_frames(1)
-		# The eye as drawn: the interpolated body plus the offsets set in _process.
-		await get_tree().process_frame
-		var eye: float = _drawn_eye()
-		eye_jump = maxf(eye_jump, absf(eye - last_eye))
-		last_eye = eye
 		highest = maxf(highest, _player.global_position.y)
+	var eye_speed: float = probe.top_speed
+	probe.queue_free()
 	assert_float(highest).is_equal_approx(0.9, 0.02)
 	# Back on the floor beyond the far side, never in the air for long.
 	assert_float(_player.global_position.y).is_equal_approx(0.0, 0.02)
 	assert_bool(_player.is_on_floor()).is_true()
 	assert_array(landings).is_empty()
-	# The feet rise 0.18 m in a tick; the drawn eye follows over several frames.
-	assert_float(eye_jump).is_less(0.09)
+	# The feet rise 0.18 m in a tick (10.8 m/s); the drawn eye follows at a few metres per
+	# second (0.09 m per 60 Hz frame at most), over several frames.
+	assert_float(eye_speed).is_less(0.09 * 60.0)
 
 
 func test_is_stopped_by_a_step_too_high_to_climb() -> void:
@@ -198,3 +199,34 @@ func _drawn_eye() -> float:
 func _physics_frames(count: int) -> void:
 	for _frame: int in count:
 		await get_tree().physics_frame
+
+
+## Records the fastest the drawn eye moves, frame by frame, after every other node's
+## _process has run (a sample at [signal SceneTree.process_frame] would read the new
+## interpolated body with the previous frame's camera offsets). The eye is composed as the
+## renderer composes it: the body's interpolated position, then the head and the camera,
+## which are not interpolated themselves. Camera3D.get_global_transform_interpolated() is
+## no help here: during _process it returns what the last frame drew.
+## tests/visual/eye_trace.tscn checks the same thing on rendered frames.
+class _EyeProbe:
+	extends Node
+
+	var top_speed: float = 0.0
+	var _player: PlayerController
+	var _last_eye: float = NAN
+
+	func _init(player: PlayerController) -> void:
+		_player = player
+		process_priority = 1000
+
+	func _process(delta: float) -> void:
+		var camera: Camera3D = _player.camera()
+		var head: Node3D = camera.get_parent() as Node3D
+		var eye: float = (
+			_player.get_global_transform_interpolated().origin.y
+			+ head.position.y
+			+ camera.position.y
+		)
+		if not is_nan(_last_eye):
+			top_speed = maxf(top_speed, absf(eye - _last_eye) / maxf(delta, 1.0 / 480.0))
+		_last_eye = eye

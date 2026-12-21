@@ -329,20 +329,20 @@ func run_command(command: PlayerInput.Command) -> bool:
 			return false
 		_mark_tool_press(command)
 		return _tool.handle_command(command)
+	var used: bool = true
 	match command:
 		PlayerInput.Command.JUMP:
 			latency.press(InputLatencyProbe.Channel.JUMP)
 			_jump.press()
-			return true
 		PlayerInput.Command.INTERACT:
 			_interact()
-			return true
 		PlayerInput.Command.DROP:
-			return _carrier.drop()
+			used = _carrier.drop()
 		PlayerInput.Command.HINT:
 			hint_requested.emit()
-			return true
-	return false
+		_:
+			used = false
+	return used
 
 
 func _handle_look(motion: InputEventMouseMotion) -> bool:
@@ -410,6 +410,7 @@ func _move(delta: float) -> void:
 		velocity.y -= gravity * delta * 0.5
 		_fall_speed = maxf(_fall_speed, -velocity.y)
 	var height_before: float = global_position.y
+	var vertical_before: float = velocity.y
 	if on_floor and not jump_now:
 		StairStepper.step_up(self, horizontal * delta, feel.max_step_height)
 	move_and_slide()
@@ -420,7 +421,12 @@ func _move(delta: float) -> void:
 	var grounded: bool = is_on_floor()
 	# A step up or a snap down a step moves the feet much faster than walking a ramp does:
 	# the eye follows such jumps smoothly instead.
-	if grounded and _was_on_floor and absf(global_position.y - height_before) > 0.05:
+	# Either side of the tick on the floor is enough: a step up can end the tick before the
+	# floor is found again, and a snap down starts it in the air. Jumps and landings come
+	# with real vertical speed and keep their crisp motion.
+	var stepped: bool = absf(global_position.y - height_before) > 0.05
+	var level: bool = absf(vertical_before) < 2.0 and not jump_now
+	if stepped and level and (grounded or _was_on_floor):
 		_smoothing_step = true
 	if grounded and not _was_on_floor:
 		_camera_feel.land(_fall_speed)
@@ -486,7 +492,13 @@ func _update_view(delta: float) -> void:
 		var gap: float = drawn_height - _view_height
 		var rate: float = maxf(absf(gap) * feel.step_smoothing, 1.2)
 		_view_height = move_toward(_view_height, drawn_height, rate * delta)
-		_smoothing_step = not is_equal_approx(_view_height, drawn_height)
+		# Done only once the drawn body has reached the physics position too: on the first
+		# frame after a step the interpolated body has not moved yet, and stopping there
+		# would let the rest of the step through unsmoothed.
+		_smoothing_step = not (
+			is_equal_approx(_view_height, drawn_height)
+			and is_equal_approx(drawn_height, global_position.y)
+		)
 	else:
 		_view_height = drawn_height
 	if _takeoff_unseen and drawn_height > _takeoff_height + 0.0005:

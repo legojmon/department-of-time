@@ -333,8 +333,12 @@ func _pose() -> void:
 	turn += feel.lowered_rotation_degrees * (PI / 180.0) * lowered
 	# Kicks and leans turn the tool about the wrist; the sway turns it about the eye.
 	var lean: Basis = Basis.from_euler(turn)
-	var about_wrist: Transform3D = Transform3D(lean, feel.viewmodel_pivot - lean * feel.viewmodel_pivot)
-	_mount.transform = Transform3D(Basis.IDENTITY, offset) * Transform3D(sway, Vector3.ZERO) * about_wrist
+	var about_wrist: Transform3D = Transform3D(
+		lean, feel.viewmodel_pivot - lean * feel.viewmodel_pivot
+	)
+	_mount.transform = (
+		Transform3D(Basis.IDENTITY, offset) * Transform3D(sway, Vector3.ZERO) * about_wrist
+	)
 	if _rig != null:
 		_rig.visible = lowered < 0.995
 
@@ -443,4 +447,6 @@ func _on_landed(fall_speed: float) -> void:
 	if fall_speed < feel.landing_min_fall_speed:
 		return
 	_air.frequency_hz = feel.air_spring_hz
-	_air.kick_to_peak(Vector3(0.0, -minf(fall_speed * feel.land_shove, feel.air_trail_max * 1.5), 0))
+	_air.kick_to_peak(
+		Vector3(0.0, -minf(fall_speed * feel.land_shove, feel.air_trail_max * 1.5), 0)
+	)
