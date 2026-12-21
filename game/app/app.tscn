@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://dosmmxh5f1kgh"]
+
+[ext_resource type="Script" path="res://app/app.gd" id="1_app"]
+
+[node name="App" type="Node"]
+process_mode = 3
+script = ExtResource("1_app")
+
+[node name="World" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="Session" type="Node" parent="."]
+process_mode = 1
+
+[node name="Interface" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 10
