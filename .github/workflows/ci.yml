@@ -1,0 +1,81 @@
+# Lint, import, compile check, data check, smoke test and gdUnit4 suites on every push to
+# main and every pull request. Based on docs/tech/research/architecture.md section 6.2.
+# Godot exits 0 after script errors and can hang on them, so every Godot step runs under
+# `timeout` and decides success from its own exit code or from its log.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8.0"
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements-dev.txt
+      - run: pip install -r tools/requirements-dev.txt
+      - name: Format check
+        run: gdformat --check game
+      - name: Lint
+        run: gdlint game
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          use-dotnet: false
+          include-templates: false
+      - uses: actions/cache@v6
+        with:
+          path: game/.godot
+          key: godot-cache-${{ env.GODOT_VERSION }}-${{ hashFiles('game/**/*.import', 'game/project.godot') }}
+      - run: mkdir -p build/logs build/reports
+      - name: Import
+        run: |
+          timeout 600 godot --headless --path game --import 2>&1 | tee build/logs/import.log
+          if grep -E '^(SCRIPT ERROR|ERROR):' build/logs/import.log; then exit 1; fi
+      - name: Compile every script with warnings as errors
+        run: timeout 300 godot --headless --path game -s res://tools/ci/check_scripts.gd
+      - name: Validate data
+        run: timeout 300 godot --headless --path game -s res://tools/ci/validate_data.gd
+      - name: Every scene and resource has a UID
+        run: timeout 300 godot --headless --path game -s res://tools/ci/assign_uids.gd -- --check
+      - name: Smoke test
+        run: timeout 300 godot --headless --fixed-fps 60 --path game res://tests/smoke/skeleton_smoke.tscn
+      - name: Unit and integration tests
+        run: >
+          timeout 900 godot --headless --path game -s -d --remote-debug tcp://127.0.0.1:0
+          res://addons/gdUnit4/bin/GdUnitCmdTool.gd
+          --ignoreHeadlessMode -c -a res://tests/unit -a res://tests/integration
+          -rd "$GITHUB_WORKSPACE/build/reports/gdunit"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            build/reports/
+            build/logs/
+          if-no-files-found: ignore

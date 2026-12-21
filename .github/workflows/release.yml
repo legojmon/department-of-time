@@ -1,0 +1,43 @@
+# Windows release build on a version tag (v*). Export templates come from setup-godot.
+# Based on docs/tech/research/architecture.md section 6.2; every Godot step has a timeout,
+# and the export is checked by the files it writes because the exit code is not enough.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: "4.8.0"
+          use-dotnet: false
+          include-templates: true
+      - run: mkdir -p build/windows build/logs
+      - name: Import
+        run: |
+          timeout 600 godot --headless --path game --import 2>&1 | tee build/logs/import.log
+          if grep -E '^(SCRIPT ERROR|ERROR):' build/logs/import.log; then exit 1; fi
+      - name: Export
+        run: >
+          timeout 1800 godot --headless --path game
+          --export-release "Windows Desktop" ../build/windows/DepartmentOfTime.exe
+      - name: Check the build
+        run: test -s build/windows/DepartmentOfTime.exe && test -s build/windows/DepartmentOfTime.pck
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DepartmentOfTime-windows-${{ github.ref_name }}
+          path: build/windows/
