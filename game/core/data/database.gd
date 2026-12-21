@@ -2,52 +2,85 @@ class_name DatabaseService
 extends Node
 ## Autoload [code]Database[/code]: read-only registry of designer-authored definitions.
 ##
-## At start-up it loads every resource in [constant ARCHETYPE_DIR] and [constant STAGE_DIR]
-## (subfolders included, when the folders exist) and indexes each by its [code]id[/code]
-## property; problems reported by a definition's own [code]validate()[/code] are pushed as
-## engine errors. Definitions are typed as [Resource] and read through [method Object.get] so
-## this file compiles before the data classes exist; the data module narrows the return
-## types to ObjectArchetype and StageDef. Nothing writes to the registry at run time except
-## [method reload], which the debug tools call after a definition was edited on disk.
+## At start-up it loads every resource under [member archetype_dir] ([ObjectArchetype]) and
+## [member stage_dir] ([StageDef]), subfolders included, and indexes each by its id. Loading
+## also validates: each definition's own [code]validate()[/code], the resource type, unique
+## ids and links between stages. Every problem is logged with [method LogService.error] and
+## kept in [method problems]; a definition with problems is left out of the index, so a
+## lookup returns null rather than something half-defined. Scene files that do not exist
+## yet are logged as warnings only: content is built after its definition.
+## [br][br]
+## Nothing writes to the registry at run time except [method reload], which the debug tools
+## call after a definition was edited on disk.
 
 const ARCHETYPE_DIR: String = "res://data/archetypes"
 const STAGE_DIR: String = "res://data/stages"
 const _RESOURCE_EXTENSIONS: PackedStringArray = ["tres", "res"]
 
-var _archetypes: Dictionary[StringName, Resource] = {}
-var _stages: Dictionary[StringName, Resource] = {}
+## Folder of [ObjectArchetype] files. Tests point it at fixtures before [method reload].
+var archetype_dir: String = ARCHETYPE_DIR
+## Folder of [StageDef] files. Tests point it at fixtures before [method reload].
+var stage_dir: String = STAGE_DIR
+
+var _archetypes: Dictionary[StringName, ObjectArchetype] = {}
+var _stages: Dictionary[StringName, StageDef] = {}
+var _problems: PackedStringArray = []
 
 
 func _ready() -> void:
 	reload()
 
 
-## Re-reads every definition from disk. Instances already held by the game are updated
-## in place (cache mode REPLACE), so open references see the new values.
+## Re-reads and re-validates every definition from disk. Instances already held by the game
+## are updated in place (cache mode REPLACE), so open references see the new values.
 func reload() -> void:
-	_archetypes = _index(ARCHETYPE_DIR)
-	_stages = _index(STAGE_DIR)
-	Log.info(&"data", "%d archetypes, %d stages" % [_archetypes.size(), _stages.size()])
+	_problems.clear()
+	_archetypes.clear()
+	_stages.clear()
+	for resource: Resource in _load_all(archetype_dir, ObjectArchetype):
+		var archetype_def: ObjectArchetype = resource as ObjectArchetype
+		if _accept(resource.resource_path, archetype_def.id, archetype_def.validate(), _archetypes):
+			_archetypes[archetype_def.id] = archetype_def
+			_warn_missing_scene(resource.resource_path, archetype_def.scene_path)
+	for resource: Resource in _load_all(stage_dir, StageDef):
+		var stage_def: StageDef = resource as StageDef
+		if _accept(resource.resource_path, stage_def.id, stage_def.validate(), _stages):
+			_stages[stage_def.id] = stage_def
+			_warn_missing_scene(resource.resource_path, stage_def.scene_path)
+	_check_stage_links()
+	Log.info(
+		&"data",
+		(
+			"%d archetypes, %d stages, %d problems"
+			% [_archetypes.size(), _stages.size(), _problems.size()]
+		)
+	)
 
 
 ## Returns the object archetype with this id, or null.
-func archetype(id: StringName) -> Resource:
+func archetype(id: StringName) -> ObjectArchetype:
 	return _archetypes.get(id, null)
 
 
 ## Returns the stage definition with this id, or null.
-func stage(id: StringName) -> Resource:
+func stage(id: StringName) -> StageDef:
 	return _stages.get(id, null)
 
 
 ## Ids of every object archetype, sorted.
 func archetype_ids() -> Array[StringName]:
-	return _sorted_keys(_archetypes)
+	return _sorted_ids(_archetypes.keys())
 
 
 ## Ids of every stage definition, sorted.
 func stage_ids() -> Array[StringName]:
-	return _sorted_keys(_stages)
+	return _sorted_ids(_stages.keys())
+
+
+## Problems found by the last [method reload], one line each ("<path>: <problem>").
+## Empty when all data is valid.
+func problems() -> PackedStringArray:
+	return _problems.duplicate()
 
 
 ## Returns the resource paths under [param dir_path], recursively. Works in exported builds,
@@ -64,41 +97,56 @@ static func list_resource_paths(dir_path: String) -> PackedStringArray:
 	return found
 
 
-func _index(dir_path: String) -> Dictionary[StringName, Resource]:
-	var table: Dictionary[StringName, Resource] = {}
+## Loads every resource under [param dir_path] and returns those of class [param type];
+## files that fail to load or have another class are recorded as problems.
+func _load_all(dir_path: String, type: Script) -> Array[Resource]:
+	var loaded: Array[Resource] = []
 	for path: String in list_resource_paths(dir_path):
 		var resource: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
 		if resource == null:
-			push_error("Database: cannot load %s" % path)
-			continue
-		var raw_id: Variant = resource.get(&"id")
-		if raw_id is not StringName and raw_id is not String:
-			push_error("Database: %s has no id property" % path)
-			continue
-		var id: StringName = StringName(str(raw_id))
-		_report_problems(path, resource)
-		if id == &"":
-			push_error("Database: %s has an empty id" % path)
-		elif table.has(id):
-			push_error(
-				"Database: duplicate id '%s' in %s and %s" % [id, table[id].resource_path, path]
-			)
+			_add_problem(path, "cannot be loaded")
+		elif not is_instance_of(resource, type):
+			_add_problem(path, "is not a resource of class %s" % type.get_global_name())
 		else:
-			table[id] = resource
-	return table
+			loaded.append(resource)
+	return loaded
 
 
-## Pushes an engine error for every problem the definition's own validate() reports, so
-## tests and smoke runs fail on bad data. The definition is still indexed.
-func _report_problems(path: String, resource: Resource) -> void:
-	if not resource.has_method(&"validate"):
-		return
-	var problems: PackedStringArray = resource.call(&"validate")
-	for problem: String in problems:
-		push_error("Database: %s: %s" % [path, problem])
+## Records the definition's own problems and an id already in [param index]. True when the
+## definition is valid and may be indexed.
+func _accept(
+	path: String, id: StringName, own_problems: PackedStringArray, index: Dictionary
+) -> bool:
+	for problem: String in own_problems:
+		_add_problem(path, problem)
+	var taken: bool = index.has(id)
+	if taken:
+		_add_problem(path, "id '%s' is already used by another definition" % id)
+	return own_problems.is_empty() and not taken
 
 
-static func _sorted_keys(table: Dictionary[StringName, Resource]) -> Array[StringName]:
-	var keys: Array[StringName] = table.keys()
-	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	return keys
+func _check_stage_links() -> void:
+	for stage_def: StageDef in _stages.values():
+		if stage_def.next_stage_id != &"" and not _stages.has(stage_def.next_stage_id):
+			_add_problem(
+				stage_def.resource_path,
+				"next_stage_id '%s' is not a known stage" % stage_def.next_stage_id
+			)
+
+
+func _add_problem(path: String, problem: String) -> void:
+	var line: String = "%s: %s" % [path, problem]
+	_problems.append(line)
+	Log.error(&"data", line)
+
+
+func _warn_missing_scene(path: String, scene_path: String) -> void:
+	if not ResourceLoader.exists(scene_path, "PackedScene"):
+		Log.warn(&"data", "%s: scene %s does not exist yet" % [path, scene_path])
+
+
+static func _sorted_ids(ids: Array) -> Array[StringName]:
+	var sorted: Array[StringName] = []
+	sorted.assign(ids)
+	sorted.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return sorted
