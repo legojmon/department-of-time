@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://6dmw054yaye2"]
+
+[ext_resource type="Script" path="res://tests/visual/scenes/ui_menus_demo.gd" id="1_demo"]
+
+[node name="UiMenusDemo" type="Node"]
+script = ExtResource("1_demo")
