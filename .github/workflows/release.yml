@@ -28,10 +28,12 @@ jobs:
           include-templates: true
       - run: mkdir -p build/windows build/logs
       - name: Import
-        # A fresh project's first import logs load errors for the .translation files it is
-        # about to generate, so a fresh checkout imports twice and the second log must be clean.
+        # An import that starts without the generated .translation files (a fresh checkout,
+        # with or without a restored game/.godot cache) logs load errors for the files it is
+        # about to generate, so it imports twice and the second log must be clean.
         run: |
-          fresh=false; [ -d game/.godot ] || fresh=true
+          fresh=false
+          { [ -d game/.godot ] && ls game/loc/*.translation >/dev/null 2>&1; } || fresh=true
           timeout 600 godot --headless --path game --import 2>&1 | tee build/logs/import.log
           if $fresh; then
             timeout 600 godot --headless --path game --import 2>&1 | tee build/logs/import.log
