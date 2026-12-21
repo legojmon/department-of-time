@@ -15,6 +15,8 @@ extends RefCounted
 signal transferred(past_id: StringName, future_id: StringName, moved_ms: int)
 ## A remittance moved [param amount_ms] (>= 0) out of the room's vessels.
 signal remitted(amount_ms: int)
+## [param state] joined the book through [method register].
+signal registered(state: VesselState)
 
 ## Keys of the plain-data form written by [method snapshot].
 const SNAPSHOT_REMITTED: String = "remitted_ms"
@@ -24,6 +26,7 @@ const SNAPSHOT_FLOOR: String = "rewind_floor_ms"
 
 ## Floats at or beyond this magnitude do not convert to [int] safely.
 const _FLOAT_INT_LIMIT: float = 9.0e18
+const _INT_MAX: int = 9_223_372_036_854_775_807
 
 ## Time remitted out of this room so far. Part of [method total_ms].
 var remitted_ms: int = 0
@@ -31,8 +34,9 @@ var remitted_ms: int = 0
 var _states: Dictionary[StringName, VesselState] = {}
 
 
-## Adds [param state] to the book. Its id must be non-empty and not registered yet; a
-## rejected state is reported with an engine error and left out.
+## Adds [param state] to the book and emits [signal registered]. Its id must be non-empty
+## and not registered yet, and its age must keep [method total_ms] inside an [int] (about
+## 292 million years); a rejected state is reported with an engine error and left out.
 func register(state: VesselState) -> void:
 	if state == null:
 		push_error("TimeLedger: cannot register a null vessel")
@@ -43,7 +47,13 @@ func register(state: VesselState) -> void:
 	if _states.has(state.id):
 		push_error("TimeLedger: vessel '%s' is already registered" % state.id)
 		return
+	if state.age_ms > _INT_MAX - total_ms():
+		push_error(
+			"TimeLedger: vessel '%s' would take the room total past the int range" % state.id
+		)
+		return
 	_states[state.id] = state
+	registered.emit(state)
 
 
 ## Removes the vessel [param id] from the book, with its age. Unknown ids are ignored.
