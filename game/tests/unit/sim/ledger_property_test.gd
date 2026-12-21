@@ -5,9 +5,11 @@ extends GdUnitTestSuite
 ##
 ## After every mutation it checks: the ledger total never changes; every age stays within
 ## [rewind_floor_ms, life_ms]; floors are never negative; an irreversible vessel's floor
-## never falls and it never gives time back; each transfer moves exactly what it reports,
-## never more than requested; and restore(snapshot()) is the identity. Violations are
-## collected and asserted once at the end so the run stays fast.
+## never falls and it never gives time back; a struck-off vessel's age only changes through
+## a restore; each transfer moves exactly what it reports, never more than requested; and
+## restore(snapshot()) is the identity. Remittance takes exactly the remittable vessels
+## (not people, exempt, unregistered or struck-off ones; docs/DECISIONS.md P29, P30).
+## Violations are collected and asserted once at the end so the run stays fast.
 
 const Fixtures := preload("res://tests/unit/sim/sim_fixtures.gd")
 const SECOND: int = TimeUnits.MS_PER_SECOND
@@ -24,6 +26,10 @@ var _ledger: TimeLedger
 var _ids: Array[StringName] = []
 var _expected_total: int = 0
 var _floors: Dictionary[StringName, int] = {}
+## The book as it was set up, for the occasional return to the start.
+var _entry: Dictionary = {}
+## Age of every vessel that was struck off after the last check.
+var _ash: Dictionary[StringName, int] = {}
 var _violations: PackedStringArray = []
 var _operations: Dictionary[String, int] = {}
 
@@ -47,10 +53,16 @@ func before_test() -> void:
 	_add(&"beam", ObjectClass.Kind.BREAKABLE, Fixtures.lifeline(300 * YEAR), 0)
 	_add(&"tag", ObjectClass.Kind.BREAKABLE, Fixtures.lifeline(DAY), 12 * HOUR)
 	_add(&"watch", ObjectClass.Kind.STORAGE, Fixtures.lifeline(9 * HOUR), 3 * HOUR)
+	var bread: Lifeline = Fixtures.lifeline(10 * DAY, [DAY, 6 * DAY, 8 * DAY], false, [1])
+	_add(&"bread", ObjectClass.Kind.CONSUMABLE, bread, 2 * DAY)
+	var paper_ash: Lifeline = Fixtures.lifeline(2 * YEAR, [YEAR], true, [0])
+	_add(&"letter", ObjectClass.Kind.IRREVERSIBLE, paper_ash, 0)
 	_ledger.get_state(&"tag").registered = false
 	_ledger.get_state(&"watch").exempt_from_remit = true
 	_expected_total = _ledger.total_ms()
+	_entry = _ledger.snapshot()
 	_remember_floors()
+	_remember_ash()
 
 
 func test_random_exchanges_keep_every_invariant() -> void:
@@ -60,17 +72,20 @@ func test_random_exchanges_keep_every_invariant() -> void:
 			_random_transfer(iteration)
 		elif roll < 85:
 			_random_session(iteration)
-		elif roll < 93:
+		elif roll < 92:
 			_toggle_lock(iteration)
-		elif roll < 99:
+		elif roll < 98:
 			_snapshot_round_trip(iteration)
-		else:
+		elif roll < 99:
 			_remit_and_refill(iteration)
+		else:
+			_return_to_entry(iteration)
 	var exchanges: int = _operations.get("transfer", 0) + _operations.get("session", 0)
 	assert_int(exchanges).is_greater_equal(5000)
 	assert_int(_operations.get("moved", 0)).is_greater(1000)
 	assert_int(_operations.get("session_steps", 0)).is_greater(10_000)
 	assert_int(_operations.get("remit", 0)).is_greater(10)
+	assert_int(_operations.get("struck_off", 0)).is_greater(10)
 	assert_int(_ids.size()).is_greater_equal(8)
 	(
 		assert_array(_violations.slice(0, 20))
@@ -178,6 +193,12 @@ func _random_session(iteration: int) -> void:
 		_violations.append("%s: PAST_EMPTY with %d left" % [label, past.rewindable_ms()])
 	if stop_reason == TransferSession.Stop.FUTURE_FULL and future.headroom_ms() != 0:
 		_violations.append("%s: FUTURE_FULL with %d room" % [label, future.headroom_ms()])
+	if stop_reason == TransferSession.Stop.STRUCK_OFF:
+		if not (past.is_struck_off() or future.is_struck_off()):
+			_violations.append("%s: STRUCK_OFF with neither side struck off" % label)
+		elif future.is_struck_off() and future.age_ms != future.lifeline.destruction_ms():
+			if session.moved_ms > 0:
+				_violations.append("%s: future passed its destruction" % label)
 
 
 func _toggle_lock(iteration: int) -> void:
@@ -196,6 +217,7 @@ func _snapshot_round_trip(iteration: int) -> void:
 	var label: String = "#%d snapshot" % iteration
 	if _ledger.snapshot() != saved:
 		_violations.append("%s: restore(snapshot()) changed the book" % label)
+	_remember_ash()
 	for _index: int in _random.randi_range(1, 5):
 		_ledger.transfer(_random_id(), _random_id(), _random_request())
 	var from_json: Dictionary = JSON.parse_string(JSON.stringify(saved))
@@ -203,23 +225,44 @@ func _snapshot_round_trip(iteration: int) -> void:
 	if _ledger.snapshot() != saved:
 		_violations.append("%s: restore of the JSON form differs" % label)
 	_remember_floors()
+	_remember_ash()
 	_check_invariants(label)
 
 
 func _remit_and_refill(iteration: int) -> void:
 	_count("remit")
 	var saved: Dictionary = _ledger.snapshot()
+	var remittable_before: Dictionary[VesselState, int] = {}
+	for state: VesselState in _ledger.states():
+		if state.is_remittable():
+			remittable_before[state] = state.rewindable_ms()
 	var amount: int = _ledger.remit()
 	var label: String = "#%d remit %d" % [iteration, amount]
 	if amount < 0:
 		_violations.append("%s: negative amount" % label)
+	var expected: int = 0
 	for state: VesselState in _ledger.states():
-		if state.registered and not state.exempt_from_remit and state.rewindable_ms() != 0:
+		if state.is_remittable() and state.rewindable_ms() != 0:
 			_violations.append("%s: %s kept %d" % [label, state.id, state.rewindable_ms()])
+	for state: VesselState in remittable_before.keys():
+		expected += remittable_before[state]
+	if amount != expected:
+		_violations.append("%s: expected %d" % [label, expected])
 	_check_invariants(label)
 	_ledger.restore(saved)
 	_remember_floors()
+	_remember_ash()
 	_check_invariants("%s refill" % label)
+
+
+## Restores the book of the start: struck-off vessels are whole again and can be struck off
+## once more.
+func _return_to_entry(iteration: int) -> void:
+	_count("entry")
+	_ledger.restore(_entry)
+	_remember_floors()
+	_remember_ash()
+	_check_invariants("#%d entry" % iteration)
 
 
 func _check_invariants(label: String) -> void:
@@ -240,12 +283,28 @@ func _check_invariants(label: String) -> void:
 				_violations.append("%s: %s floor fell" % [label, state.id])
 			if state.rewindable_ms() != 0:
 				_violations.append("%s: %s can give time back" % [label, state.id])
+		if _ash.has(state.id) and state.age_ms != _ash[state.id]:
+			_violations.append("%s: struck-off %s changed age" % [label, state.id])
+		if state.is_struck_off() and state.age_ms > state.lifeline.destruction_ms():
+			if not _ash.has(state.id):
+				_violations.append("%s: %s went past its destruction" % [label, state.id])
 	_remember_floors()
+	_remember_ash()
 
 
 func _remember_floors() -> void:
 	for state: VesselState in _ledger.states():
 		_floors[state.id] = state.rewind_floor_ms
+
+
+func _remember_ash() -> void:
+	for state: VesselState in _ledger.states():
+		if state.is_struck_off():
+			if not _ash.has(state.id):
+				_count("struck_off")
+			_ash[state.id] = state.age_ms
+		else:
+			_ash.erase(state.id)
 
 
 func _age(id: StringName) -> int:
