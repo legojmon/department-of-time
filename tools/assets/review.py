@@ -4,8 +4,9 @@
     python tools/assets/review.py import  --project DIR [--write-back]
         mirror game/assets into DIR/assets, run `godot --headless --import`, list every import warning/error,
         then run review/inspect_assets.gd (GPU formats, mipmaps, meshes, UV2, materials, glass).
-        --write-back copies the completed .import sidecars (with Godot's uid) back into game/assets so the
-        committed sidecars are stable and the real project does not rewrite them.
+        --write-back copies the completed .import sidecars (with Godot's uid) and the lightmap UV2
+        `.unwrap_cache` files back into game/assets so the committed files are stable and the real project
+        neither rewrites them nor re-unwraps UV2 differently on another machine.
 
     python tools/assets/review.py capture --project DIR --out SHOTS [--resolution 1600x900]
         render review/review_scene.gd in a window with Vulkan and save PNG captures to SHOTS.
@@ -115,22 +116,34 @@ def issues(text: str) -> list[str]:
     out: list[str] = []
     for i, line in enumerate(lines):
         if ISSUE_RE.match(line):
-            detail = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].startswith("   at:") else ""
+            detail = lines[i + 1].strip() if i + 1 < len(lines) and lines[i + 1].lstrip().startswith("at:") else ""
             out.append(f"{line.strip()} {detail}".strip())
     return out
 
 
+WRITE_BACK_SUFFIXES = (".import", ".unwrap_cache")
+
+
 def write_back(project: Path, game_assets: Path) -> int:
-    """Copy completed .import files from the review project back into game/assets."""
+    """Copy Godot's completed .import sidecars and lightmap .unwrap_cache files back into game/assets.
+
+    Sidecars carry the `uid` Godot assigned. `<scene>.unwrap_cache` holds the lightmap UV2 unwrap; Godot's docs
+    (Using LightmapGI) say not to ignore these files in version control because they keep UV2 identical across
+    machines and engine versions, which baked lightmaps depend on. Only files whose source exists are copied.
+    """
     n = 0
-    for imp in (project / "assets").rglob("*.import"):
-        rel = imp.relative_to(project / "assets")
-        target = game_assets / rel
-        if not (game_assets / rel.with_suffix("")).exists():
+    src_root = project / "assets"
+    for p in sorted(src_root.rglob("*")):
+        if not p.is_file() or not p.name.endswith(WRITE_BACK_SUFFIXES):
             continue
-        text = imp.read_text(encoding="utf-8")
-        if not target.exists() or target.read_text(encoding="utf-8") != text:
-            target.write_text(text, encoding="utf-8", newline="\n")
+        rel = p.relative_to(src_root)
+        source = game_assets / rel.with_suffix("")
+        if not source.exists():
+            continue
+        target = game_assets / rel
+        data = p.read_bytes()
+        if not target.exists() or target.read_bytes() != data:
+            target.write_bytes(data)
             n += 1
     return n
 
@@ -163,7 +176,8 @@ def cmd_import(args: argparse.Namespace, godot: Path, game_assets: Path) -> int:
         log.error("inspection script did not finish")
         return 1
     if args.write_back and not found and not bad:
-        log.info("write-back: %d completed sidecars copied into %s", write_back(project, game_assets), game_assets)
+        log.info("write-back: %d sidecars / unwrap caches copied into %s", write_back(project, game_assets),
+                 game_assets)
     return 1 if (found or bad or found2 or code or code2) else 0
 
 
@@ -223,7 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--columns", type=int, default=3, help="sheet columns (default 3)")
     p.add_argument("--out", type=Path, help="capture output directory (capture)")
     p.add_argument("--resolution", default="1600x900", help="window size for capture (default 1600x900)")
-    p.add_argument("--write-back", action="store_true", help="copy completed sidecars back into game/assets")
+    p.add_argument("--write-back", action="store_true",
+                   help="copy completed sidecars and unwrap caches back into game/assets")
     p.add_argument("--assets", type=Path, help="assets folder to review (default game/assets)")
     p.add_argument("--timeout", type=int, default=900, help="seconds per Godot run (default 900)")
     p.add_argument("-v", "--verbose", action="count", default=0)
