@@ -27,6 +27,7 @@ script = ExtResource("1_okuok")
 at_ms = 1036800000
 id = &"dust"
 label_key = "event.birthday_cake.dust"
+destroys = true
 
 [sub_resource type="Resource" id="Resource_eedc8"]
 script = ExtResource("2_icpvc")

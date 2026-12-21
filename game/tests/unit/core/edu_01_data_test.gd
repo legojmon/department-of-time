@@ -41,12 +41,19 @@ func test_fallen_cabinet() -> void:
 	assert_int(cabinet.lifeline.life_ms).is_equal(40 * YEAR)
 	assert_int(cabinet.default_age_ms()).is_equal(22 * YEAR)
 	assert_bool(cabinet.lifeline.irreversible).is_false()
-	assert_int(cabinet.lifeline.events.size()).is_equal(1)
+	assert_int(cabinet.lifeline.events.size()).is_equal(2)
 	var fallen: LifelineEvent = cabinet.lifeline.events[0]
 	assert_str(fallen.id).is_equal("fallen")
 	assert_str(fallen.label_key).is_equal("event.fallen_cabinet.fallen")
+	assert_bool(fallen.destroys).is_false()
 	# "넘어짐 — 2일 전": the cabinet fell two days before its starting age.
 	assert_int(cabinet.default_age_ms() - fallen.at_ms).is_equal(2 * DAY)
+	# The wood rots through at the end of its forty years (docs/DECISIONS.md P30).
+	var rotted: LifelineEvent = cabinet.lifeline.events[1]
+	assert_str(rotted.id).is_equal("rotted")
+	assert_str(rotted.label_key).is_equal("event.fallen_cabinet.rotted")
+	assert_int(rotted.at_ms).is_equal(40 * YEAR)
+	assert_bool(rotted.destroys).is_true()
 	assert_str(cabinet.scene_path).is_equal(
 		"res://entities/objects/fallen_cabinet/fallen_cabinet.tscn"
 	)
@@ -68,6 +75,8 @@ func test_birthday_cake() -> void:
 		assert_int(event.at_ms).is_equal(entry[0])
 		assert_str(event.id).is_equal(entry[1])
 		assert_str(event.label_key).is_equal("event.birthday_cake.%s" % entry[1])
+		# Only dust destroys the cake (docs/DECISIONS.md P30).
+		assert_bool(event.destroys).is_equal(entry[1] == &"dust")
 	assert_str(cake.scene_path).is_equal("res://entities/objects/birthday_cake/birthday_cake.tscn")
 
 
@@ -111,8 +120,10 @@ func test_puzzle_numbers_fit_the_design() -> void:
 	assert_int(2 * DAY).is_equal(4 * rate)
 	# Two days in the cake: dried and cracked, not yet mouldy.
 	assert_str(cake.lifeline.phase_at(cake.default_age_ms() + 2 * DAY)).is_equal("cracked")
-	# Rewinding two days stands the cabinet up: before the "fallen" event.
+	# Rewinding just over two days stands the cabinet up: before the "fallen" event, which
+	# applies from its own age on (docs/DECISIONS.md P32).
 	assert_str(cabinet.lifeline.phase_at(cabinet.default_age_ms())).is_equal("fallen")
+	assert_str(cabinet.lifeline.phase_at(cabinet.default_age_ms() - 2 * DAY)).is_equal("fallen")
 	assert_str(cabinet.lifeline.phase_at(cabinet.default_age_ms() - 2 * DAY - 1)).is_empty()
 
 

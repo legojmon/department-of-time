@@ -10,10 +10,17 @@ at_ms = 693619200000
 id = &"fallen"
 label_key = "event.fallen_cabinet.fallen"
 
+[sub_resource type="Resource" id="Resource_r7t4d"]
+script = ExtResource("1_jmuoe")
+at_ms = 1261440000000
+id = &"rotted"
+label_key = "event.fallen_cabinet.rotted"
+destroys = true
+
 [sub_resource type="Resource" id="Resource_pjh8v"]
 script = ExtResource("2_pcrwl")
 life_ms = 1261440000000
-events = Array[ExtResource("1_jmuoe")]([SubResource("Resource_nn0hv")])
+events = Array[ExtResource("1_jmuoe")]([SubResource("Resource_nn0hv"), SubResource("Resource_r7t4d")])
 
 [resource]
 script = ExtResource("3_ltb7m")

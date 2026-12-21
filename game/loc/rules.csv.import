@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dmpdib62mtniy"
+
+[deps]
+
+files=["res://loc/rules.ko.translation", "res://loc/rules.en.translation"]
+
+source_file="res://loc/rules.csv"
+dest_files=["res://loc/rules.ko.translation", "res://loc/rules.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
