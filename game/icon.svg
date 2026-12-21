@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Department of Time</title>
+  <rect x="4" y="4" width="120" height="120" rx="22" fill="#08171d"/>
+  <rect x="6" y="6" width="116" height="116" rx="20" fill="none" stroke="#286064" stroke-width="3"/>
+  <path d="M 43.71 20.5 A 48 48 0 0 0 43.71 107.5" fill="none" stroke="#67baff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 84.29 20.5 A 48 48 0 0 1 84.29 107.5" fill="none" stroke="#ffa659" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 10 64 L 21 57 L 21 71 Z" fill="#67baff"/>
+  <path d="M 118 64 L 107 57 L 107 71 Z" fill="#ffa659"/>
+  <circle cx="64" cy="64" r="34" fill="#f5f4e9"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#c79755" stroke-width="5"/>
+  <g stroke="#a2b3b9" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="35" x2="64" y2="41"/>
+    <line x1="93" y1="64" x2="87" y2="64"/>
+    <line x1="64" y1="93" x2="64" y2="87"/>
+    <line x1="35" y1="64" x2="41" y2="64"/>
+  </g>
+  <g stroke="#08171d" stroke-linecap="round">
+    <line x1="64" y1="64" x2="64" y2="40" stroke-width="3.5"/>
+    <line x1="64" y1="64" x2="46" y2="64" stroke-width="5"/>
+  </g>
+  <circle cx="64" cy="64" r="4.5" fill="#c79755"/>
+</svg>

@@ -1,0 +1,10 @@
+keys,ko,en
+app.title.heading,시간 관리국,Department of Time
+app.title.subtitle,DEPARTMENT OF TIME,시간 관리국
+app.title.prompt,Enter 키를 눌러 출근,Press Enter to clock in
+app.loading.heading,불러오는 중,Loading
+app.stage_missing.heading,준비되지 않은 구역,Stage not ready
+app.stage_missing.body,구역 '{id}'은(는) 아직 만들어지지 않았습니다.,Stage '{id}' has not been built yet.
+app.stage_missing.hint,Esc 일시 정지,Esc to pause
+app.paused.heading,일시 정지,Paused
+app.paused.hint,Esc 계속,Esc to resume
