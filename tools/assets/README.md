@@ -19,8 +19,8 @@ py -3.12 -m venv .venv
 .venv\Scripts\python tools\assets\process.py --all
 ```
 
-`--sync` reads only the lock, so it downloads exactly the bytes that were reviewed (about 312 MB for the first
-batch) and checks size, upstream md5 (Poly Haven) and our sha256 for every file. Interrupted downloads resume with
+`--sync` reads only the lock, so it downloads exactly the bytes that were reviewed (about 640 MB for the first
+batch, of which 327 MB are the two character input archives) and checks size, upstream md5 (Poly Haven) and our sha256 for every file. Interrupted downloads resume with
 HTTP Range requests. `process.py` is incremental (stamps in the cache); `--force` rebuilds.
 
 ## Layout
@@ -33,7 +33,7 @@ HTTP Range requests. `process.py` is incremental (stamps in the cache); `--force
 | `process.py` | `--all` / `--only <glob>` / `--credits`; `--jobs N` worker processes, `--force`, `--prune`, `--out DIR` |
 | `review.py` | Imports `game/assets` into a throwaway Godot project, checks it, renders review captures |
 | `review/` | `inspect_assets.gd` (headless checks) and `review_scene.gd` (look-dev captures) |
-| `dot_assets/` | The library: `manifest`, `lock`, `sources/` (Poly Haven, ambientCG, direct URL), `download`, `textures`, `sidecars`, `gltf`, `pipeline`, `credits`, `config` |
+| `dot_assets/` | The library: `manifest`, `lock`, `sources/` (Poly Haven, ambientCG, direct URL), `download`, `textures`, `sidecars`, `gltf`, `pipeline`, `character`, `credits`, `config` |
 | `licenses/` | CC0 legal code, source licence statements, generated `provenance.json` |
 | `tests/` | pytest suite (synthetic fixtures, no network) |
 
@@ -44,6 +44,7 @@ Output under `game/assets/` (only third-party CC0 files placed by this pipeline,
 materials/<id>/<id>_albedo.jpg  <id>_normal.jpg  <id>_orm.jpg  <id>.tres  asset.json   (+ .import sidecars)
 models/<id>/<id>.gltf  <id>.bin  textures/*.jpg  asset.json                            (+ .import sidecars)
 hdri/<id>/<id>.hdr  asset.json                                                          (+ .import sidecar)
+characters/<id>/<id>.gltf  <id>.bin  textures/*  asset.json                            (+ .import sidecars)
 ```
 
 `asset.json` records the source, authors, licence, texture roles and sizes, real-world size (materials), node and
@@ -61,6 +62,7 @@ material names, triangle count and what the glTF patch changed. Read it instead 
 | `scene_sidecar` | models | Scene import options: tangents, LODs, shadow meshes, `light_baking` (static lightmaps = UV2 for world props, dynamic for registered props) |
 | `material_tres` | materials | An `ORMMaterial3D` with world triplanar mapping at the real-world tile size, for look-dev and greyboxing |
 | `clean_header` | HDRIs | Drops `GAMMA=`/`PRIMARIES=` lines from the Radiance header (Godot warns on them); pixel data untouched |
+| `build_character` | characters | Builds the skinned glTF with `dot_assets/character.py` (see below); then `resize`, `gltf_patch`, `sidecars`, `scene_sidecar` as for models. `import.loop_animations` writes Godot `_subresources` so the listed animations import looping |
 
 Texture policy (`texture_policy` in the manifest):
 
@@ -85,6 +87,28 @@ RGTC_R, which samples G as zero, and Poly Haven glTFs read roughness from G.
 Re-running the pipeline never churns committed sidecars: a sidecar that already has our params is left untouched
 (including the `uid` Godot added), and a rewritten one keeps its `uid`. Godot's `<scene>.gltf.unwrap_cache`
 companions are never deleted.
+
+## Player body (`characters/player_body`)
+
+Built by `dot_assets/character.py` with numpy only, deterministically (a forced rebuild is byte-identical):
+
+| Step | Source (all CC0) |
+|---|---|
+| Base mesh hm08, macro targets (male, 31 years, Asian, average muscle/weight, height slider 0.56 -> 1.72 m) | `data/` of the MPFB 2.0.18 archive, read as data |
+| Suit `male_elegantsuit01`, shoes `shoes04`, hair `short04`, eyes `high-poly` (brown), brows `eyebrow001`, lashes `eyelashes01`, skin `young_asian_male` | MakeHuman system asset pack |
+| 53-bone `game_engine` rig (Unreal-style names: `pelvis`, `spine_01..03`, `upperarm_l`, `thigh_l`, ...), joints at the joint-cube centres, MakeHuman weights; proxies inherit weights through their `.mhclo` bindings | MPFB `data/rigs/standard/` |
+| `idle` (4 s) and `walk` (1 s, in place, about 1.4 m/s stride), 30 fps, looping | procedural, authored in `character.py` |
+
+Output: Y-up metres, facing +Z, feet at y = 0; seven skinned meshes sharing one skin: `body`, `suit`, `shoes`,
+`hair`, `eyes`, `eyebrows`, `eyelashes` (37k triangles). Body faces hidden by clothes are removed. For first-person
+arms, hide the head-related meshes or cull by bone in the player module; for retargeting, set a `BoneMap` with
+`SkeletonProfileHumanoid` in the scene import (the names auto-map).
+
+Why this route: the research plan (MPFB2 in Blender 5.3) needs the MPFB add-on installed and run, which this
+environment does not allow, and Quaternius' CC0 characters and animations are only downloadable through itch.io's
+purchase flow, which cannot be pinned in a lock. MakeHuman's CC0 data gives the same body without running any
+third-party code. Animation quality is procedural; replace `idle`/`walk` with mocap-quality CC0 clips when a
+reproducible source exists (same bone names, so retargeting is a manifest change).
 
 ## Godot import check and review captures
 
@@ -173,7 +197,6 @@ where the cores pay off), but `capture` needs a GPU and a window.
 |---|---|---|
 | `DOT_ASSET_CACHE` | `<repo>/.cache/assets` | raw download cache (share it between worktrees) |
 | `DOT_GODOT` | `.tools/godot/Godot_v4.8-stable_win64_console.exe` in this or the main checkout | Godot for `review.py` |
-| `DOT_BLENDER` | `blender` on PATH, then the standard install folder | Blender (not needed by the current batch) |
 
 ## Tests
 
@@ -182,13 +205,16 @@ python -m pytest tools\assets\tests -q
 ```
 
 Covers manifest validation, lock round-trip and checksum logic, resumable downloads (fake HTTP session),
-sidecar presets and merging, glTF patching, texture policy and ORM packing, and end-to-end processing of synthetic
-materials, a model and an HDRI. No test touches the network.
+sidecar presets and merging (including looping `_subresources`), glTF patching, texture policy and ORM packing,
+end-to-end processing of synthetic materials, a model and an HDRI, and the character builder (macro weights, MHCLO
+fitting, quaternions, skinned glTF writer). One test builds the real character twice and checks determinism; it
+runs only when the inputs are in the cache. No test touches the network.
 
 ## Known gaps
 
 - No CC0 source has a metal filing cabinet, an interior office door, a swivel task chair or a mug: the drawer
   cabinet (re-skin with `metal_enamel_green`), the steel-tube chair and the tea cups stand in; doors must be modelled.
 - `potted_plant` (70k triangles) and `books_encyclopedia` (62k) rely on Godot's generated LODs; no decimation pass.
+- The player body's face is MakeHuman quality: convincing at mirror distance, plainly synthetic in a close-up.
 - Godot writes `<scene>.gltf.unwrap_cache` (lightmap UV2 cache, 6.9 MB binary for this batch) next to world models.
   Whether to commit it (stable UV2 across machines for baked lightmaps) is a decision for the lighting/bake module.
