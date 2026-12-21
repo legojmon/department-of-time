@@ -103,6 +103,11 @@ class RepoPaths:
     def style_bible(self) -> Path:
         return self.root / "docs" / "art" / "style-bible.md"
 
+    @property
+    def disclosure(self) -> Path:
+        """Shipped-asset list for the Steam AI disclosure (rule R11), written by ``imagegen.py disclosure``."""
+        return self.root / "docs" / "legal" / "ai-disclosure.md"
+
     def font_dirs(self, extra: list[Path] | None = None) -> list[Path]:
         """Font search order: explicit dirs, ``$DOT_FONT_DIRS`` (os.pathsep list), ``game/ui/fonts``."""
         dirs = list(extra or [])

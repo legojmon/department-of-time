@@ -10,6 +10,9 @@ Checks, for every file under ``game/assets/generated/``:
 4. its master in ``art/`` still exists with the recorded hash;
 5. it has a Godot ``.import`` sidecar (promotion writes one with explicit compression);
 
+6. AI-generated files are listed in ``docs/legal/ai-disclosure.md`` (rule R11, the source of the
+   Steam "Pre-Generated" disclosure; regenerate it with ``imagegen.py disclosure --write``);
+
 plus: no orphan sidecars or ``.import`` files, and every export preset in
 ``game/export_presets.cfg`` (when the file exists) has ``*.prov.json`` in its ``exclude_filter``,
 because Godot treats sidecars as resources and would otherwise pack them (research L10).
@@ -80,17 +83,18 @@ def audit_export_presets(paths: RepoPaths) -> tuple[list[Finding], int]:
     return findings, len(presets)
 
 
-def _audit_file(paths: RepoPaths, f: Path) -> list[str]:
+def _audit_file(paths: RepoPaths, f: Path) -> tuple[list[str], bool]:
+    """Problems of one shipped file, and whether its sidecar says it is AI-generated."""
     sp = f.with_name(f.name + SIDECAR_SUFFIX)
     if not sp.is_file():
-        return ["no provenance sidecar (only `imagegen.py promote` or `texture` may put files here)"]
+        return ["no provenance sidecar (only `imagegen.py promote` or `texture` may put files here)"], False
     try:
         side = read_sidecar(sp)
     except (OSError, ValueError) as exc:
-        return [f"sidecar is not valid JSON: {exc}"]
+        return [f"sidecar is not valid JSON: {exc}"], False
     problems = [f"invalid sidecar: {p}" for p in validate(side)]
     if problems:
-        return problems
+        return problems, False
     if side["role"] != "shipped":
         problems.append(f"sidecar role is {side['role']!r}, expected 'shipped'")
     if side["file"] != f.name:
@@ -108,14 +112,20 @@ def _audit_file(paths: RepoPaths, f: Path) -> list[str]:
         problems.append(f"master {master['path']} no longer matches its recorded hash")
     if not f.with_name(f.name + ".import").is_file():
         problems.append("no Godot .import sidecar (promote writes one with explicit compression)")
-    return problems
+    return problems, bool(side["ai_generated"])
 
 
 def audit_ship_root(paths: RepoPaths) -> tuple[list[Finding], int]:
+    findings, count, _ai = _scan_ship_root(paths)
+    return findings, count
+
+
+def _scan_ship_root(paths: RepoPaths) -> tuple[list[Finding], int, list[str]]:
     root = paths.ship_root
     if not root.exists():
-        return [], 0
+        return [], 0, []
     findings: list[Finding] = []
+    ai_files: list[str] = []
     count = 0
     for f in sorted(p for p in root.rglob("*") if p.is_file()):
         rel = paths.rel(f)
@@ -130,14 +140,30 @@ def audit_ship_root(paths: RepoPaths) -> tuple[list[Finding], int]:
                 findings.append(Finding(rel, "orphan .import: the file it imports is missing"))
             continue
         count += 1
-        findings += [Finding(rel, p) for p in _audit_file(paths, f)]
-    return findings, count
+        problems, ai_generated = _audit_file(paths, f)
+        findings += [Finding(rel, p) for p in problems]
+        if ai_generated:
+            ai_files.append(rel)
+    return findings, count, ai_files
+
+
+def audit_disclosure(paths: RepoPaths, ai_files: list[str]) -> list[Finding]:
+    """Rule R11: every shipped AI-generated file is listed in the disclosure document."""
+    if not ai_files:
+        return []
+    doc = paths.disclosure
+    fix = "run `python tools/imagegen/imagegen.py disclosure --write` and commit the result"
+    if not doc.is_file():
+        return [Finding(paths.rel(doc), f"missing while {len(ai_files)} AI-generated file(s) ship (R11); {fix}")]
+    text = doc.read_text(encoding="utf-8")
+    return [Finding(rel, f"not listed in {paths.rel(doc)} (R11); {fix}") for rel in ai_files if f"`{rel}`" not in text]
 
 
 def run_audit(paths: RepoPaths) -> tuple[list[Finding], dict[str, int]]:
-    ship_findings, files = audit_ship_root(paths)
+    ship_findings, files, ai_files = _scan_ship_root(paths)
     preset_findings, presets = audit_export_presets(paths)
-    return ship_findings + preset_findings, {"shipped_files": files, "export_presets": presets}
+    findings = ship_findings + audit_disclosure(paths, ai_files) + preset_findings
+    return findings, {"shipped_files": files, "export_presets": presets}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -15,7 +15,7 @@ import pytest
 from conftest import QueueFn, poster_request, texture_request
 from dot_imagegen.paths import RepoPaths
 from dot_imagegen.promote import promote, texture
-from dot_imagegen.review import approve
+from dot_imagegen.review import approve, human_edit
 
 pytestmark = pytest.mark.godot
 
@@ -58,6 +58,7 @@ def test_promoted_files_import_with_expected_formats(repo: RepoPaths, queue_api:
     [pst] = queue_api([poster_request(params={"n": 1})], name="pst")
     for img in (tex, dec, pst):
         approve(repo, img.stem, by="test", all_checks=True)
+    human_edit(repo, pst.stem, by="test", what="plate quad with Label3D text")
     texture(repo, tex.stem, "game/assets/generated/textures/t/t", size=512)
     promote(repo, dec.stem, "game/assets/generated/decals/d.png")
     promote(repo, pst.stem, "game/assets/generated/paper/p.png")

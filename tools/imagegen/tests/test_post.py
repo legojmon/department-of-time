@@ -141,6 +141,19 @@ def test_mono_without_mask(colour_frame: tuple[np.ndarray, np.ndarray]) -> None:
     assert post.chroma(out).max() == 0
 
 
+def test_bake_luminance_keeps_alpha_and_removes_all_colour(colour_frame: tuple[np.ndarray, np.ndarray]) -> None:
+    rgb = colour_frame[0]
+    rgba = np.dstack([rgb, np.linspace(0, 255, rgb.shape[1], dtype=np.uint8)[None, :].repeat(rgb.shape[0], 0)])
+    out = post.bake_luminance(rgba)
+    assert out.shape == rgba.shape and np.array_equal(out[..., 3], rgba[..., 3])
+    assert post.chroma(out).max() == 0
+    expected = np.clip(np.rint(rgb.astype(np.float32) @ post.REC709), 0, 255).astype(np.uint8)
+    assert np.array_equal(out[..., 0], expected)
+    assert post.bake_luminance(rgb).shape == rgb.shape
+    with pytest.raises(ValueError):
+        post.bake_luminance(rgb[..., 0])
+
+
 def test_alpha_report_tells_real_cutouts_from_fakes() -> None:
     real = np.zeros((64, 64, 4), np.uint8)
     real[16:48, 16:48] = (90, 80, 70, 255)

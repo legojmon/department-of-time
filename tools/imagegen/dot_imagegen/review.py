@@ -23,6 +23,7 @@ from . import SIDECAR_SUFFIX
 from .paths import RepoPaths
 from .provenance import (
     CHECKLIST,
+    file_sha256,
     find_sidecar,
     image_info,
     now_utc,
@@ -92,6 +93,10 @@ def approve(
     if side["ship"].get("clearance") == "cleared":
         raise ReviewError(f"{aid} has already shipped; its review can no longer change")
     image = _locate_image(paths, sp, side)
+    if file_sha256(image) != side["sha256"]:
+        raise ReviewError(f"{paths.rel(image)} no longer matches the sha256 in its sidecar: the bytes under review "
+                          "are not the ones recorded. Provider bytes stay untouched (R9); register an edited file "
+                          "with `imagegen.py human-edit --file` instead")
     _history(side)
     ticked = set(CHECKLIST) if all_checks else set(checks)
     side["review"].update({"status": "approved", "by": by, "date": now_utc(),

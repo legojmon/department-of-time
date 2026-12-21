@@ -258,10 +258,11 @@ def cmd_audit(paths: RepoPaths, a: argparse.Namespace) -> int:
 
 def cmd_disclosure(paths: RepoPaths, a: argparse.Namespace) -> int:
     text = render_markdown(paths)
-    if a.out:
-        a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(text, encoding="utf-8", newline="\n")
-        print(a.out)
+    out = paths.disclosure if a.write else a.out
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8", newline="\n")
+        print(out)
     else:
         print(text)
     return EXIT_OK
@@ -387,7 +388,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_audit)
 
     s = sub.add_parser("disclosure", help="markdown list of shipped generated assets for the Steam AI disclosure")
-    s.add_argument("--out", type=Path)
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--write", action="store_true", help="write docs/legal/ai-disclosure.md (checked by the audit, R11)")
+    g.add_argument("--out", type=Path, help="write to this file instead of printing")
     s.set_defaults(func=cmd_disclosure)
     return ap
 

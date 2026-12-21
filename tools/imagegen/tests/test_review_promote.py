@@ -58,6 +58,15 @@ def test_reapproval_after_rejection_restores_the_image(repo: RepoPaths, queue_ap
     assert side["review"]["history"][0]["status"] == "rejected"
 
 
+def test_approve_refuses_bytes_changed_in_the_queue(repo: RepoPaths, queue_api: QueueFn) -> None:
+    """R9: provider bytes stay untouched; an edit made in place must not be approved as the original."""
+    [img] = queue_api([poster_request(params={"n": 1})])
+    Image.new("RGB", (1024, 1456), (10, 20, 30)).save(img)
+    with pytest.raises(ReviewError, match="no longer matches the sha256"):
+        approve(repo, _aid(img), by="a", all_checks=True)
+    assert read_sidecar(find_sidecar(repo, _aid(img)))["review"]["status"] == "pending"
+
+
 def test_unknown_checklist_item(repo: RepoPaths, queue_api: QueueFn) -> None:
     [img] = queue_api([texture_request(params={"n": 1})])
     with pytest.raises(ReviewError, match="unknown checklist"):
@@ -75,6 +84,9 @@ def test_promote_refusals(repo: RepoPaths, queue_api: QueueFn) -> None:
     with pytest.raises(PromoteError, match="checklist incomplete"):
         promote(repo, aid, dest)
     approve(repo, aid, by="a", all_checks=True)
+    with pytest.raises(PromoteError, match=r"no human pass logged \(R5\)"):
+        promote(repo, aid, dest)
+    human_edit(repo, aid, by="a", what="set on the poster prop with Label3D text")
     with pytest.raises(PromoteError, match="must be a file under game/assets/generated"):
         promote(repo, aid, "game/assets/poster.png")
     with pytest.raises(PromoteError, match="keep the extension"):
@@ -93,6 +105,7 @@ def test_promote_ships_file_sidecar_and_import(repo: RepoPaths, queue_api: Queue
     [img] = queue_api([poster_request(params={"n": 1})])
     aid = _aid(img)
     approve(repo, aid, by="a", all_checks=True)
+    human_edit(repo, aid, by="a", what="dress-check prop scene: plate quad plus Label3D slogan")
     [target] = promote(repo, aid, "game/assets/generated/paper/dress_check.png")
     master_sp = find_sidecar(repo, aid)
     master = read_sidecar(master_sp)
@@ -102,6 +115,7 @@ def test_promote_ships_file_sidecar_and_import(repo: RepoPaths, queue_api: Queue
     assert shipped["role"] == "shipped" and shipped["file"] == "dress_check.png"
     assert shipped["sha256"] == file_sha256(target)
     assert shipped["master"]["asset_id"] == aid and shipped["ship"]["clearance"] == "cleared"
+    assert shipped["human_edits"][0]["what"].startswith("dress-check prop scene")
     assert master["ship"]["clearance"] == "cleared"
     assert master["ship"]["shipped_as"][0]["path"] == "game/assets/generated/paper/dress_check.png"
     imp = target.with_name(target.name + ".import").read_text(encoding="utf-8")
@@ -125,6 +139,7 @@ def test_connector_output_needs_terms_note(repo: RepoPaths, style, tmp_path: Pat
     with pytest.raises(PromoteError, match="terms not reviewed"):
         promote(repo, _aid(img), "game/assets/generated/paper/c.png")
     approve(repo, _aid(img), by="a", all_checks=True, terms_note="read Higgsfield ToS: commercial use allowed")
+    human_edit(repo, _aid(img), by="a", what="plate quad with Label3D text")
     assert promote(repo, _aid(img), "game/assets/generated/paper/c.png")
 
 
@@ -145,6 +160,38 @@ def test_texture_ships_tileable_set_with_imports(repo: RepoPaths, queue_api: Que
     assert master["post"][0]["step"] == "texture_set" and len(master["ship"]["shipped_as"]) == 3
     for p in outs:
         assert validate(read_sidecar(p.with_name(p.name + ".prov.json"))) == []
+
+
+def test_texture_refuses_a_master_changed_after_review(repo: RepoPaths, queue_api: QueueFn) -> None:
+    [img] = queue_api([texture_request(params={"n": 1})])
+    sp = approve(repo, _aid(img), by="a", all_checks=True)
+    master = sp.parent / read_sidecar(sp)["file"]
+    Image.new("RGB", (1024, 1024), (128, 128, 128)).save(master)
+    with pytest.raises(PromoteError, match="no longer matches its sidecar hash"):
+        texture(repo, _aid(img), "game/assets/generated/textures/c/c", size=512)
+    assert not (repo.ship_root / "textures").exists(), "nothing shipped from tampered bytes"
+
+
+def test_decals_ship_baked_to_luminance_with_alpha(repo: RepoPaths, queue_api: QueueFn) -> None:
+    """Research 3.2: grime is never a registered object, so decals ship gray whatever the shader does."""
+    req = {"id": "dc001", "use": "decal", "subject": "stain", "template": "T08_grime_decal", "params": {"n": 1},
+           "ship_intent": "candidate", "slots": {"decal_type": "water stain", "shape": "round", "story": "a leak"}}
+    [img] = queue_api([req], alpha=True)
+    sp = approve(repo, _aid(img), by="a", all_checks=True)
+    source = np.asarray(Image.open(sp.parent / read_sidecar(sp)["file"]))
+    assert post.chroma(source).max() > 0.2, "the generated master is coloured"
+    with pytest.raises(PromoteError, match="written as PNG"):
+        promote(repo, _aid(img), "game/assets/generated/decals/stain.webp")
+    [target] = promote(repo, _aid(img), "game/assets/generated/decals/stain.png")
+    shipped = np.asarray(Image.open(target))
+    assert shipped.shape == source.shape and post.chroma(shipped).max() == 0
+    assert np.array_equal(shipped[..., 3], source[..., 3]), "alpha is kept"
+    expected = np.clip(np.rint(source[..., :3].astype(np.float32) @ post.REC709), 0, 255)
+    assert np.abs(shipped[..., 0].astype(int) - expected.astype(int)).max() <= 1, "Rec. 709 luma"
+    side = read_sidecar(target.with_name(target.name + ".prov.json"))
+    assert validate(side) == [] and side["post"][-1]["step"] == "bake_luminance" and side["human_edits"] == []
+    assert side["sha256"] == file_sha256(target) and side["master"]["sha256"] != side["sha256"]
+    assert "process/fix_alpha_border=true" in target.with_name(target.name + ".import").read_text(encoding="utf-8")
 
 
 def test_texture_refuses_non_texture(repo: RepoPaths, queue_api: QueueFn) -> None:

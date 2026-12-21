@@ -74,12 +74,20 @@ def test_record_review_sheet_disclosure_flow(repo: RepoPaths, queue_api: QueueFn
     aid = "pst_test-poster__ps001-01"
     assert cli.main([*root, "review", "approve", aid, "--by", "lead", "--all-checks",
                      "--terms-note", "OpenAI Terms of Use: user owns output"]) == 0
+    assert cli.main([*root, "promote", aid, "--to", "game/assets/generated/paper/p.png"]) == 1, "R5: no human pass yet"
+    assert "no human pass logged (R5)" in capsys.readouterr().err
+    assert cli.main([*root, "human-edit", aid, "--by", "lead", "--what", "plate quad with Label3D text"]) == 0
     assert cli.main([*root, "promote", aid, "--to", "game/assets/generated/paper/p.png"]) == 0
-    assert cli.main([*root, "audit"]) == 0
     capsys.readouterr()
+    assert cli.main([*root, "audit"]) == 1, "R11: the disclosure list is missing"
+    assert "docs/legal/ai-disclosure.md: missing" in capsys.readouterr().out
     assert cli.main([*root, "disclosure"]) == 0
     out = capsys.readouterr().out
     assert "Pre-Generated" in out and "`game/assets/generated/paper/p.png`" in out
+    assert "plate quad with Label3D text" in out, "the human pass is listed"
+    assert cli.main([*root, "disclosure", "--write"]) == 0
+    assert repo.disclosure.read_text(encoding="utf-8") + "\n" == out, "--write stores what is printed"
+    assert cli.main([*root, "audit"]) == 0
 
 
 def test_errors_exit_nonzero(repo: RepoPaths, capsys: pytest.CaptureFixture[str]) -> None:
@@ -119,4 +127,5 @@ def test_texture_command(repo: RepoPaths, queue_api: QueueFn) -> None:
     approve(repo, img.stem, by="a", all_checks=True)
     assert cli.main(["--root", str(repo.root), "texture", img.stem, "--to",
                      "game/assets/generated/textures/c/c", "--size", "512"]) == 0
+    assert cli.main(["--root", str(repo.root), "disclosure", "--write"]) == 0
     assert cli.main(["--root", str(repo.root), "audit"]) == 0

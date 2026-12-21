@@ -7,7 +7,8 @@ Library functions (importable as ``post`` once ``tools/imagegen`` is on ``sys.pa
 - tileable albedo: ``flatten_lighting``, ``make_tileable`` (variance-preserving cross-fade)
 - heuristic PBR maps: ``height_from_albedo``, ``normal_from_height`` (OpenGL Y+), ``roughness_from_albedo``,
   ``ao_from_height``, ``pack_orm`` (R = AO, G = roughness, B = metallic), ``texture_set``
-- the game's look offline: ``chroma_for_level``, ``grade_selective`` (monochrome plus one colour)
+- the game's look offline: ``chroma_for_level``, ``grade_selective`` (monochrome plus one colour),
+  ``bake_luminance`` (decals)
 - real type on text-free plates: ``compose_text`` with real font files (OFL fonts from
   ``game/ui/fonts`` once they exist; pass ``--font`` / ``--font-dir`` meanwhile)
 
@@ -242,6 +243,19 @@ def grade_selective(img: np.ndarray, mask: np.ndarray | None = None, *, level: f
     if grain:
         out = out + np.random.default_rng(seed).normal(0.0, grain, luma.shape).astype(np.float32)
     return (np.clip(out, 0, 1) * 255.0 + 0.5).astype(np.uint8)
+
+
+def bake_luminance(img: np.ndarray) -> np.ndarray:
+    """Rec. 709 luminance in every colour channel; an alpha channel is kept as it is.
+
+    Decals ship this way (research 3.2): grime is never a registered object, so it must stay gray however
+    the selective-colour effect is implemented.
+    """
+    if img.ndim != 3 or img.shape[2] not in (3, 4):
+        raise ValueError("expected an RGB or RGBA image")
+    luma = np.clip(np.rint(luminance(img)), 0, 255).astype(np.uint8)
+    out = np.repeat(luma[..., None], 3, axis=2)
+    return np.dstack([out, img[..., 3]]) if img.shape[2] == 4 else out
 
 
 # ------------------------------------------------------------------- real type on text-free plates

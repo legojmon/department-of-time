@@ -9,10 +9,11 @@ import pytest
 
 import audit
 from conftest import QueueFn, png_bytes, poster_request
+from dot_imagegen.disclosure import render_markdown
 from dot_imagegen.paths import RepoPaths
 from dot_imagegen.promote import promote
 from dot_imagegen.provenance import read_sidecar, write_sidecar
-from dot_imagegen.review import approve
+from dot_imagegen.review import approve, human_edit
 
 GOOD_PRESETS = """[preset.0]
 
@@ -28,11 +29,18 @@ binary_format/embed_pck=false
 """
 
 
+def write_disclosure(repo: RepoPaths) -> None:
+    repo.disclosure.parent.mkdir(parents=True, exist_ok=True)
+    repo.disclosure.write_text(render_markdown(repo), encoding="utf-8")
+
+
 @pytest.fixture
 def shipped(repo: RepoPaths, queue_api: QueueFn) -> Path:
     [img] = queue_api([poster_request(params={"n": 1})])
     approve(repo, img.stem, by="lead", all_checks=True)
+    human_edit(repo, img.stem, by="lead", what="placed in the dress-check prop scene with Label3D text")
     [target] = promote(repo, img.stem, "game/assets/generated/paper/poster.png")
+    write_disclosure(repo)
     return target
 
 
@@ -91,6 +99,7 @@ def test_changed_file_fails(repo: RepoPaths, shipped: Path) -> None:
     ({"license__contains_third_party_ip": True}, "IP flag"),
     ({"license__terms_reviewed": False}, "terms not reviewed"),
     ({"review__checklist": {"matches_style_bible": True}}, "checklist incomplete"),
+    ({"human_edits": [], "post": []}, "no human pass logged (R5)"),
     ({"ai_generated": "yes"}, "invalid sidecar: ai_generated"),
     ({"schema": "x/0"}, "invalid sidecar: schema"),
     ({"role": "master"}, "expected 'shipped'"),
@@ -100,6 +109,25 @@ def test_policy_and_schema_failures(repo: RepoPaths, shipped: Path, changes: dic
     _edit_sidecar(shipped, **changes)
     problems = _problems(repo)
     assert any(message in p for p in problems), problems
+
+
+def test_shipped_ai_files_must_be_in_the_disclosure(repo: RepoPaths, shipped: Path) -> None:
+    """Rule R11: the Steam disclosure list is updated in the same change that ships a generated file."""
+    repo.disclosure.write_text("# AI content disclosure\n\nnothing listed\n", encoding="utf-8")
+    problems = _problems(repo)
+    assert problems == ["game/assets/generated/paper/poster.png: not listed in docs/legal/ai-disclosure.md (R11); "
+                        "run `python tools/imagegen/imagegen.py disclosure --write` and commit the result"]
+    repo.disclosure.unlink()
+    assert any(p.startswith("docs/legal/ai-disclosure.md: missing while 1 AI-generated file(s) ship (R11)")
+               for p in _problems(repo))
+    write_disclosure(repo)
+    assert _problems(repo) == []
+
+
+def test_human_made_files_need_no_disclosure_entry(repo: RepoPaths, shipped: Path) -> None:
+    repo.disclosure.unlink()
+    _edit_sidecar(shipped, ai_generated=False, license__status="human-made")
+    assert _problems(repo) == []
 
 
 def test_unparseable_sidecar(repo: RepoPaths, shipped: Path) -> None:

@@ -45,6 +45,12 @@ SOURCE_KINDS = ("api", "chatgpt", "codex", "connector", "human", "other", "deriv
 ADAPTERS = ("openai", "record", "derived")
 STEAM = ("pre-generated", "none")
 SHIP_INTENTS = ("concept-only", "candidate")
+# Post steps that are themselves the human pass of rule R5 ("edit, tiling, grading, composition"): a person
+# decides to tile a master into a texture set, bake a decal to luminance or typeset a plate.
+TEXTURE_STEP = "texture_set"
+BAKE_STEP = "bake_luminance"
+COMPOSE_STEP = "compose_text"
+PASS_STEPS = frozenset({TEXTURE_STEP, BAKE_STEP, COMPOSE_STEP})
 
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 _UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
@@ -300,8 +306,21 @@ def validate(side: Any) -> list[str]:
     return p
 
 
-def ship_blockers(side: Mapping[str, Any]) -> list[str]:
-    """Policy reasons an asset may not ship (R1-R8), or an empty list."""
+def human_pass_logged(side: Mapping[str, Any], pending_step: str | None = None) -> bool:
+    """Rule R5: a person's edit is logged, or a tiling / grading / composition step was (or is being) applied."""
+    if side.get("human_edits"):
+        return True
+    steps = {str(step.get("step")) for step in side.get("post", []) if isinstance(step, Mapping)}
+    if pending_step:
+        steps.add(pending_step)
+    return bool(steps & PASS_STEPS)
+
+
+def ship_blockers(side: Mapping[str, Any], *, pending_step: str | None = None) -> list[str]:
+    """Policy reasons an asset may not ship (R1-R8), or an empty list.
+
+    ``pending_step`` names the post step the caller is about to apply while shipping (for R5).
+    """
     problems: list[str] = []
     review = side.get("review", {})
     lic = side.get("license", {})
@@ -321,4 +340,7 @@ def ship_blockers(side: Mapping[str, Any]) -> list[str]:
         problems.append("real person or third-party IP flag set (R3)")
     if not lic.get("terms_reviewed"):
         problems.append("source terms not reviewed and noted (R8); approve with --terms-note")
+    if side.get("ai_generated") is not False and not human_pass_logged(side, pending_step):
+        problems.append("no human pass logged (R5): log it with `imagegen.py human-edit ASSET --by NAME --what ...` "
+                        "(or ship through `texture`, a decal bake, or `compose`)")
     return problems
