@@ -1,0 +1,10 @@
+[gd_resource type="FontVariation" format=3 uid="uid://dcolemghbggam"]
+
+[ext_resource type="FontFile" path="res://ui/fonts/pretendard/Pretendard-SemiBold.otf" id="1_tyxcc"]
+[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_mono/IBMPlexMono-Medium.ttf" id="2_faxkk"]
+[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_sans_kr/IBMPlexSansKR-Medium.otf" id="3_q664q"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_faxkk"), ExtResource("3_q664q")])
+base_font = ExtResource("1_tyxcc")
+spacing_glyph = 2
