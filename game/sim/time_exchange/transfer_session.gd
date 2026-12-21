@@ -26,6 +26,8 @@ const _US_PER_S: int = 1_000_000
 const _RAMP_UP_US: int = 400_000
 ## After the ramp the integral trails a full-rate start by half the ramp time.
 const _HALF_RAMP_US: int = 200_000
+## 2 x ramp time x microseconds per second: the ramp integral is R t^2 / this, t in us.
+const _RAMP_DENOMINATOR: int = 800_000_000_000
 ## Elapsed time is capped at 30 days so the integral stays inside an [int].
 const _MAX_ELAPSED_S: float = 2_592_000.0
 ## Cap of the integral, far beyond any lifeline.
@@ -95,15 +97,7 @@ func rate_factor() -> float:
 ## Milliseconds the rate moves in [param elapsed_us] microseconds from the start.
 func _integral_ms(elapsed_us: int) -> int:
 	if elapsed_us <= _RAMP_UP_US:
-		# rate(t) = R t / T, so the integral is R t^2 / 2T. Float is exact enough: the result
-		# is floored afresh from the total elapsed time each step, so no error accumulates.
-		var ramp_ms: float = (
-			float(_rate_ms_per_s)
-			* float(elapsed_us)
-			* float(elapsed_us)
-			/ (2.0 * _RAMP_UP_US * _US_PER_S)
-		)
-		return floori(minf(ramp_ms, float(_MAX_INTEGRAL_MS)))
+		return _ramp_integral_ms(elapsed_us)
 	# Full rate: R (t - T/2), in exact integers with the rate split into whole milliseconds
 	# per microsecond and the rest.
 	var steady_us: int = elapsed_us - _HALF_RAMP_US
@@ -117,6 +111,21 @@ func _integral_ms(elapsed_us: int) -> int:
 	@warning_ignore("integer_division")
 	var integral: int = whole_rate * steady_us + part_rate * steady_us / _US_PER_S
 	return mini(integral, _MAX_INTEGRAL_MS)
+
+
+## Milliseconds moved during the ramp, rate(t) = R t / T: floor(R t^2 / D) with
+## D = [constant _RAMP_DENOMINATOR], exact in integers for every positive rate. Splitting R
+## by D keeps every product inside an [int] (t^2 and the remainder are below D, t is at
+## most T). A float evaluation misses by a millisecond at the year and century rates.
+func _ramp_integral_ms(elapsed_us: int) -> int:
+	@warning_ignore("integer_division")
+	var whole: int = _rate_ms_per_s / _RAMP_DENOMINATOR
+	var rest_scaled: int = (_rate_ms_per_s % _RAMP_DENOMINATOR) * elapsed_us
+	@warning_ignore("integer_division")
+	var carried: int = rest_scaled / _RAMP_DENOMINATOR * elapsed_us
+	@warning_ignore("integer_division")
+	var tail: int = (rest_scaled % _RAMP_DENOMINATOR) * elapsed_us / _RAMP_DENOMINATOR
+	return whole * elapsed_us * elapsed_us + carried + tail
 
 
 func _evaluate() -> ExchangeCheck.Reason:
