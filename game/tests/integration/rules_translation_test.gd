@@ -1,8 +1,15 @@
 extends GdUnitTestSuite
 ## Every player-facing text of the exchange rules (docs/DECISIONS.md P28, P30) has a key in
-## game/loc/rules.csv with Korean and English text, and the code uses those keys.
+## game/loc/rules.csv with Korean and English text, and the code uses those keys. The tables
+## the import generates are checked on their own, so a missing project registration fails
+## only the registration test, with the setting to add in its message.
 
 const CSV_PATH: String = "res://loc/rules.csv"
+const TRANSLATIONS_SETTING: String = "internationalization/locale/translations"
+const TABLES: Dictionary[String, String] = {
+	"ko": "res://loc/rules.ko.translation",
+	"en": "res://loc/rules.en.translation",
+}
 
 var _locale_before: String
 
@@ -33,19 +40,40 @@ func test_rules_csv_has_the_project_columns() -> void:
 		assert_bool(keys.has(key)).override_failure_message(key).is_true()
 
 
-func test_every_rules_key_is_translated_in_both_languages() -> void:
-	for locale: String in ["ko", "en"]:
+func test_generated_tables_translate_every_rules_key() -> void:
+	for locale: String in TABLES:
+		var table: Translation = load(TABLES[locale]) as Translation
+		assert_object(table).override_failure_message(TABLES[locale]).is_not_null()
+		if table == null:
+			continue
+		assert_str(table.locale).is_equal(locale)
+		for key: String in _code_keys():
+			var text: String = table.get_message(StringName(key))
+			var label: String = "%s: %s" % [locale, key]
+			assert_str(text).override_failure_message(label).is_not_empty()
+			assert_str(text).override_failure_message(label).is_not_equal(key)
+	var korean: Translation = load(TABLES["ko"]) as Translation
+	if korean != null:
+		assert_str(korean.get_message(StringName(StageRoot.CARRY_OUT_NOTICE_KEY))).is_equal(
+			"반출 결재."
+		)
+
+
+func test_the_project_registers_the_rules_tables() -> void:
+	var registered: PackedStringArray = ProjectSettings.get_setting(
+		TRANSLATIONS_SETTING, PackedStringArray()
+	)
+	for path: String in TABLES.values():
+		(
+			assert_bool(registered.has(path))
+			. override_failure_message("add %s to %s" % [path, TRANSLATIONS_SETTING])
+			. is_true()
+		)
+	for locale: String in TABLES:
 		TranslationServer.set_locale(locale)
 		for key: String in _code_keys():
 			var text: String = TranslationServer.translate(StringName(key))
 			assert_str(text).override_failure_message("%s: %s" % [locale, key]).is_not_equal(key)
-
-
-func test_korean_carry_out_notice() -> void:
-	TranslationServer.set_locale("ko")
-	assert_str(TranslationServer.translate(StringName(StageRoot.CARRY_OUT_NOTICE_KEY))).is_equal(
-		"반출 결재."
-	)
 
 
 func _code_keys() -> PackedStringArray:
