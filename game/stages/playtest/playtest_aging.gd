@@ -4,9 +4,10 @@ extends Node
 ## stature and age into the eye height, the head's tip, walking and jumping, the hand's
 ## tremble and the age vision on the player's camera, applied to the player every frame.
 ##
-## Keys for trying it: PageUp / PageDown age the wearer ten years or take ten back (31 to
-## 90); Home / End change the stature by 5 cm. The self-payment of the T-01 (P33) will
-## drive the age in the game; these keys stand in for it here.
+## In a room where the wearer is a registered vessel ([method follow]) the ledger drives the
+## age: the T-01's self-payment (P33) ages the body and gives the years back. Elsewhere keys
+## stand in for it: PageUp / PageDown age the wearer ten years or take ten back (31 to 90).
+## Home / End change the stature by 5 cm.
 
 const AGE_STEP_YEARS: float = 10.0
 const STATURE_STEP_M: float = 0.05
@@ -16,6 +17,8 @@ const BASE_FOV_DEGREES: float = 70.0
 var senescence: SenescenceController
 
 var _player: PlayerController
+## The wearer's vessel when the ledger drives the age; the age keys are off then.
+var _wearer: WearerVessel
 var _head: Node3D
 ## Walking, sprinting and jump values of the player's feel at full strength.
 var _base_walk_speed: float = 0.0
@@ -49,6 +52,14 @@ func set_age(years: float, at_once: bool = false) -> void:
 		_apply(senescence)
 
 
+## Lets the ledger drive the age: the body follows every age [param wearer] applies, easing
+## into it as it does with the keys, so a transfer ages the view smoothly.
+func follow(wearer: WearerVessel) -> void:
+	_wearer = wearer
+	wearer.age_applied.connect(_on_wearer_age)
+	set_age(wearer.age_years(), true)
+
+
 func age_years() -> float:
 	return senescence.age_years
 
@@ -60,6 +71,8 @@ func set_stature(metres: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if _wearer != null and key.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		return
 	match key.keycode:
 		KEY_PAGEUP:
@@ -73,6 +86,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_:
 			return
 	get_viewport().set_input_as_handled()
+
+
+func _on_wearer_age(_age_ms: int, _level: float, _phase: StringName) -> void:
+	set_age(_wearer.age_years())
 
 
 func _apply(body: SenescenceController) -> void:

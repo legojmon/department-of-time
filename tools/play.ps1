@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-    Opens the play-test room (B1-07) or the frozen street in a normal game window to play it.
+    Opens a play-test room (B1-07, or B1-09 for the employee-borne lesson) or the frozen street
+    in a normal game window to play it.
 
 .DESCRIPTION
     Click in the window to take the mouse; Esc gives it back. F1 shows the controls, F3 cycles
@@ -15,11 +16,14 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Scene surface
 .EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Scene wearer
+.EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Autopilot -Out build\playtest\check
 #>
 param(
-    # room: the B1-07 test room. surface: the frozen street at 16:47 (C28).
-    [ValidateSet('room', 'surface')]
+    # room: the B1-07 test room. wearer: the B1-09 room paid with the wearer's own time (P33).
+    # surface: the frozen street at 16:47 (C28).
+    [ValidateSet('room', 'wearer', 'surface')]
     [string] $Scene = 'room',
     [ValidateSet('low', 'balanced', 'high')]
     [string] $Quality = 'balanced',
@@ -40,6 +44,7 @@ if (-not (Test-Path $Godot)) {
 }
 $scenePath = @{
     room    = 'res://stages/playtest/playtest_room.tscn'
+    wearer  = 'res://stages/playtest/playtest_wearer.tscn'
     surface = 'res://stages/playtest/playtest_surface.tscn'
 }[$Scene]
 $arguments = @('--path', $GameDir, '--rendering-driver', 'vulkan')

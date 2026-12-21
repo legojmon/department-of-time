@@ -56,10 +56,10 @@ func _ready() -> void:
 	_place(_focus_label, Vector2(-300, 34), Vector2(600, 60))
 	_focus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_past_label = _label(root, mono, 22, PAST_COLOR, Control.PRESET_BOTTOM_RIGHT)
-	_place(_past_label, Vector2(-720, -170), Vector2(690, 40))
+	_place(_past_label, Vector2(-1020, -170), Vector2(990, 40))
 	_past_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_future_label = _label(root, mono, 22, FUTURE_COLOR, Control.PRESET_BOTTOM_RIGHT)
-	_place(_future_label, Vector2(-720, -130), Vector2(690, 40))
+	_place(_future_label, Vector2(-1020, -130), Vector2(990, 40))
 	_future_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_moved_label = _label(root, mono, 30, PAPER, Control.PRESET_BOTTOM_RIGHT)
 	_place(_moved_label, Vector2(-720, -86), Vector2(690, 50))
@@ -143,8 +143,17 @@ func _update_focus() -> void:
 
 func _update_coupling() -> void:
 	var tool: T01Tool = _player.t01()
-	_past_label.text = _side_text("과거", tool.past_target, true)
-	_future_label.text = _side_text("미래", tool.future_target, false)
+	# With one target the wearer is the other side (P33): show what F would take from them.
+	var self_paying: bool = tool.is_self_payment()
+	var past: TimeVessel = tool.coupled(T01Tool.SIDE_PAST) if self_paying else tool.past_target
+	var future: TimeVessel = (
+		tool.coupled(T01Tool.SIDE_FUTURE) if self_paying else tool.future_target
+	)
+	_past_label.text = _side_text("과거", past, true)
+	_future_label.text = _side_text("미래", future, false)
+	if self_paying:
+		var mine: Label = _past_label if tool.past_target == null else _future_label
+		mine.text = "[직원 부담]  " + mine.text
 	if tool.is_transferring():
 		_moved_label.text = "이체 중  %s" % TimeUnits.format_amount(_moved_ms)
 	elif _moved_ms > 0:
@@ -173,13 +182,16 @@ func _side_text(title: String, vessel: TimeVessel, past: bool) -> String:
 func _update_objective() -> void:
 	if _stage == null:
 		return
-	var cleared: bool = _stage.is_objective_done(&"clear_door")
-	var lines: String = (
-		"B1 · 신입교육 시험실\n%s  %s" % ["[완료]" if cleared else "[진행]", tr("objective.edu_01.clear_door")]
-	)
-	if cleared:
-		var left: bool = _stage.is_objective_done(&"exit")
-		lines += "\n%s  %s" % ["[완료]" if left else "[진행]", tr("objective.edu_01.exit")]
+	var definition: StageDef = _stage.definition()
+	if definition == null:
+		return
+	# Each objective shows once the one before it is done.
+	var lines: String = "%s · %s" % [definition.floor_label, tr(definition.title_key)]
+	for objective: ObjectiveDef in definition.objectives:
+		var done: bool = _stage.is_objective_done(objective.id)
+		lines += "\n%s  %s" % ["[완료]" if done else "[진행]", tr(objective.text_key)]
+		if not done:
+			break
 	_objective_label.text = lines
 
 
