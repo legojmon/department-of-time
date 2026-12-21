@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dnnospmsy30wx"]
+
+[ext_resource type="Script" path="res://tests/smoke/skeleton_smoke.gd" id="1_smoke"]
+
+[node name="SkeletonSmoke" type="Node"]
+process_mode = 3
+script = ExtResource("1_smoke")
