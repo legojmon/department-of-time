@@ -152,6 +152,13 @@ func _play() -> void:
 	var high_landed: bool = high_jump["landed_on_top"]
 	_check("the 1.4 m block is out of reach", not high_landed)
 
+	# Coyote time (C20): a jump pressed 5 ticks (83 ms) after walking off a ledge still
+	# takes off; one pressed 10 ticks (167 ms) after does not.
+	var late_ok: bool = await _coyote_try(5)
+	var too_late: bool = await _coyote_try(10)
+	_check("a jump 83 ms after walking off an edge still takes off", late_ok)
+	_check("a jump 167 ms after walking off an edge does not", not too_late)
+
 	# Hold R: the room returns to its baseline, the cabinet falls, the door shuts.
 	player.teleport(Transform3D(Basis.IDENTITY, Vector3(0.6, 0.0, -5.0)))
 	_look_at(_room.cabinet_centre())
@@ -247,6 +254,34 @@ func _let_go(action: StringName) -> void:
 	Input.action_release(action)
 
 
+## Walks east off the 0.6 m block, presses jump [param wait_ticks] physics ticks after the
+## feet leave it, and reports whether the body took off in the air near the ledge's height
+## (a late jump). A press too late for that is buffered and takes off on touchdown instead,
+## from the floor, which does not count here.
+func _coyote_try(wait_ticks: int) -> bool:
+	var player: PlayerController = _room.player
+	var top: Vector3 = _room.jump_tops[1]
+	player.teleport(Transform3D(Basis.IDENTITY, top + Vector3(0.2, 0.0, 0.0)))
+	player.set_look(-90.0, 0.0)
+	await _seconds(0.3)
+	_hold(&"move_forward")
+	var waited: int = 0
+	while player.is_on_floor() and waited < 120:
+		await _physics_frames(1)
+		waited += 1
+	await _physics_frames(wait_ticks)
+	player.run_command(PlayerInput.Command.JUMP)
+	var takeoff_height: float = -1.0
+	for _tick: int in 30:
+		await _physics_frames(1)
+		if player.vertical_speed() > 0.5:
+			takeoff_height = player.global_position.y
+			break
+	_let_go(&"move_forward")
+	await _seconds(0.8)
+	return takeoff_height > top.y - 0.3
+
+
 func _look_at(point: Vector3) -> void:
 	var eye: Vector3 = _room.player.camera().global_position
 	var direction: Vector3 = point - eye
@@ -296,6 +331,7 @@ func _finish() -> void:
 		"failed": failed,
 		"values": _values,
 		"fps_at_shots": _fps,
+		"input_latency": _room.player.latency.report(),
 		"arguments": OS.get_cmdline_user_args(),
 		"screenshots": _shots,
 	}
