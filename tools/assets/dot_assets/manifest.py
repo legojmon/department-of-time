@@ -46,12 +46,12 @@ STEPS: dict[str, tuple[str, ...]] = {
     "material": ("extract_zip", "pack_orm", "resize", "sidecars", "material_tres"),
     "model": ("resize", "gltf_patch", "sidecars", "scene_sidecar"),
     "hdri": ("clean_header", "sidecars"),
-    "character": ("blender_character", "resize", "gltf_patch", "sidecars", "scene_sidecar"),
+    "character": ("build_character", "resize", "gltf_patch", "sidecars", "scene_sidecar"),
 }
 
 # Scene import parameters a manifest may set (Godot 4.8 scene importer option names, see sidecars.py).
 SCENE_IMPORT_KEYS = ("light_baking", "lightmap_texel_size", "generate_lods", "create_shadow_meshes",
-                     "ensure_tangents", "import_animation", "animation_fps")
+                     "ensure_tangents", "import_animation", "animation_fps", "loop_animations")
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 ENTRY_KEYS = {"id", "source", "api_id", "kind", "title", "use", "authors", "page", "urls", "license", "variant",

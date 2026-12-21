@@ -74,6 +74,12 @@ _SCENE_KEY = {
 }
 
 
+def subresources_for_loops(names: list[str]) -> str:
+    """Godot `_subresources` value that imports the named animations with linear looping."""
+    inner = ", ".join(f'"{n}": {{"settings/loop_mode": 1}}' for n in sorted(names))
+    return '{"animations": {' + inner + "}}"
+
+
 def _godot_value(value: Any) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -92,10 +98,13 @@ def scene_params(overrides: Mapping[str, Any] | None = None) -> dict[str, str]:
     merged = dict(SCENE_DEFAULTS)
     merged.update(overrides or {})
     out: dict[str, str] = {}
+    loops = merged.pop("loop_animations", None)
     for key, value in merged.items():
         if key == "light_baking":
             value = LIGHT_BAKING[value]
         out[_SCENE_KEY[key]] = _godot_value(value)
+    if loops:
+        out["_subresources"] = subresources_for_loops(list(loops))
     return out
 
 
@@ -189,7 +198,16 @@ def matches(existing_text: str, desired_text: str) -> bool:
     if _unquote(have.get("remap", {}).get("importer", "")) != _unquote(want["remap"]["importer"]):
         return False
     have_params = have.get("params", {})
-    return all(have_params.get(k, "").strip() == v.strip() for k, v in want.get("params", {}).items())
+    for k, v in want.get("params", {}).items():
+        if k.startswith("_"):
+            # Godot expands sub-resource dictionaries on import; require every name we set to be present.
+            names = re.findall(r'"([^"]+)": \{"settings/', v)
+            if k not in have_params or not all(f'"{n}"' in have_params[k] for n in names) or \
+                    (names and "loop_mode" not in have_params[k]):
+                return False
+        elif have_params.get(k, "").strip() != v.strip():
+            return False
+    return True
 
 
 def existing_uid(text: str) -> str | None:

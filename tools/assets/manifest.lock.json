@@ -1356,6 +1356,36 @@
       "source": "polyhaven",
       "title": "Painted Plaster Wall"
     },
+    "player_body": {
+      "api_id": null,
+      "authors": [
+        "MakeHuman Community (CC0 base mesh, targets, rig, weights, system assets)",
+        "Department of Time (build script)"
+      ],
+      "fetch_digest": "6f5cc8dc7498473d0995de638e5e09db1c7a1bd1a295b6b332c0d7fdba7138a9",
+      "files": [
+        {
+          "path": "add-on-mpfb-v2.0.18.zip",
+          "role": "archive",
+          "sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+          "size": 45956992,
+          "url": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip"
+        },
+        {
+          "path": "makehuman_system_assets_cc0.zip",
+          "role": "archive",
+          "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+          "size": 280737770,
+          "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+        }
+      ],
+      "kind": "character",
+      "license": "CC0-1.0",
+      "meta": {},
+      "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "source": "url",
+      "title": "Player body (built from MakeHuman CC0 data)"
+    },
     "plywood": {
       "api_id": "Wood057",
       "authors": [

@@ -177,3 +177,15 @@ def test_patch_is_idempotent() -> None:
 ])
 def test_has_word(name: str, words: tuple[str, ...], expected: bool) -> None:
     assert gltf.has_word(name, words) is expected
+
+
+def test_loop_animations_become_subresources_and_match_godot_expansion() -> None:
+    params = sidecars.scene_params({"light_baking": "dynamic", "loop_animations": ["walk", "idle"]})
+    assert params["_subresources"] == ('{"animations": {"idle": {"settings/loop_mode": 1}, '
+                                       '"walk": {"settings/loop_mode": 1}}}')
+    expanded = sidecars.render("scene", "PackedScene", {**params, "_subresources": (
+        '{\n"animations": {\n"idle": {\n"save_to_file/enabled": false,\n"settings/loop_mode": 1\n},\n'
+        '"walk": {\n"settings/loop_mode": 1\n}\n}\n}')}, uid="uid://abc", importer_version=1)
+    assert sidecars.merge_sidecar(expanded, "scene", "PackedScene", params, 1) is None
+    fewer = sidecars.render("scene", "PackedScene", {**params, "_subresources": '{"animations": {"idle": {}}}'})
+    assert sidecars.merge_sidecar(fewer, "scene", "PackedScene", params, 1) is not None

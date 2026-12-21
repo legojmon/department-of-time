@@ -391,3 +391,33 @@ assets:
     variant: {resolution: 2k, format: hdr}
     process: [clean_header, sidecars]
 
+  # ------------------------------------------------------------------------------------------ characters
+  - id: player_body
+    source: url
+    kind: character
+    title: Player body (built from MakeHuman CC0 data)
+    authors: ["MakeHuman Community (CC0 base mesh, targets, rig, weights, system assets)",
+              "Department of Time (build script)"]
+    page: https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+    use: Protagonist (employee 000001, a 31-year-old Korean clerk in a suit) for mirrors, shadows and first-person arms
+    texture_policy: registered
+    urls:
+      - url: https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip
+        path: add-on-mpfb-v2.0.18.zip
+        sha256: c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad
+        size: 45956992
+        role: archive
+      - url: https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+        path: makehuman_system_assets_cc0.zip
+        role: archive
+    process: [build_character, resize, gltf_patch, sidecars, scene_sidecar]
+    import: {light_baking: dynamic, import_animation: true, animation_fps: 30, loop_animations: [idle, walk]}
+    params:
+      texture_roles: {"_normal": normal}
+    notes: >
+      Built by tools/assets/dot_assets/character.py (numpy, no Blender). The MPFB 2.0.18 archive from
+      extensions.blender.org is read as data only: its base mesh, macro targets, game_engine rig and weights are CC0
+      (MPFB LICENSE.md); MPFB's GPL code is never executed or shipped. Skin, suit, shoes, hair, eyes, brows and
+      lashes come from the CC0 MakeHuman system asset pack (no CC-BY packs). MakeHuman claims no rights over built
+      characters. Idle and walk are procedural (in place, 30 fps). Rig: 53-bone game_engine skeleton with
+      Unreal-style names for SkeletonProfileHumanoid retargeting.

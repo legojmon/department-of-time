@@ -10,6 +10,7 @@ Modules:
     sidecars   Godot .import sidecar generation and merging
     gltf       glTF JSON patching
     pipeline   per-asset processing into game/assets
+    character  player body built from MakeHuman CC0 data (numpy), written as a skinned glTF
     credits    CREDITS.md and licence provenance generation
 """
 

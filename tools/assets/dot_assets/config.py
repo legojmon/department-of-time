@@ -6,14 +6,12 @@ from an environment variable:
     DOT_ASSET_CACHE   raw download cache (default: <repo>/.cache/assets, git-ignored)
     DOT_GODOT         Godot 4.8 console binary (default: <repo>/.tools/godot/Godot_v4.8-stable_win64_console.exe,
                       also looked up in the main checkout when running from a git worktree)
-    DOT_BLENDER       Blender 5.3 binary (default: `blender` on PATH, then the standard install location)
 """
 
 from __future__ import annotations
 
 import logging
 import os
-import platform
 import shutil
 import subprocess
 from dataclasses import dataclass
@@ -31,7 +29,6 @@ USER_AGENT = f"department-of-time-asset-fetcher/{__version__}"
 
 ENV_CACHE = "DOT_ASSET_CACHE"
 ENV_GODOT = "DOT_GODOT"
-ENV_BLENDER = "DOT_BLENDER"
 
 GODOT_RELATIVE = Path(".tools/godot/Godot_v4.8-stable_win64_console.exe")
 
@@ -115,24 +112,6 @@ def find_godot(repo_root: Path | None = None) -> Path | None:
             return candidate
     found = shutil.which("godot")
     return Path(found) if found else None
-
-
-def find_blender() -> Path | None:
-    """Locate Blender (DOT_BLENDER, then PATH, then the standard Windows install location)."""
-    env = os.environ.get(ENV_BLENDER)
-    if env:
-        return Path(env) if Path(env).exists() else None
-    found = shutil.which("blender")
-    if found:
-        return Path(found)
-    if platform.system() == "Windows":
-        program_files = Path(os.environ.get("ProgramFiles", "C:/Program Files"))
-        base = program_files / "Blender Foundation"
-        if base.exists():
-            versions = sorted(base.glob("Blender */blender.exe"), reverse=True)
-            if versions:
-                return versions[0]
-    return None
 
 
 def setup_logging(verbose: int = 0) -> None:

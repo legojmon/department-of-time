@@ -32,7 +32,7 @@ from .manifest import TEXTURE_ROLES, AssetEntry
 
 log = logging.getLogger(__name__)
 
-PIPELINE_VERSION = "4"
+PIPELINE_VERSION = "5"
 RES_ROOT = "res://assets"
 # Files Godot writes next to imported sources; the pipeline never deletes them (`<scene>.unwrap_cache` holds the
 # lightmap UV2 unwrap and makes re-imports fast and the UV2 stable).
@@ -351,23 +351,23 @@ def stage_hdri(entry: AssetEntry, locked: LockedAsset, paths: Paths, root: Path)
 # --------------------------------------------------------------------------------------------- character
 
 def stage_character(entry: AssetEntry, locked: LockedAsset, paths: Paths, root: Path) -> Staged:
-    from .character import build_character  # Blender-dependent, imported lazily
+    from .character import build_character
 
     inputs = {f.path: _cache_file(locked, paths, entry.id, f) for f in locked.files}
-    build_dir = root.parent / (root.name + "_blender")
+    build_dir = root.parent / (root.name + "_build")
     shutil.rmtree(build_dir, ignore_errors=True)
     build_dir.mkdir(parents=True)
-    gltf_path, report = build_character(entry, inputs, build_dir, paths)
-    doc = gltf_mod.load(gltf_path)
-    tex: list[tuple[str, Path, str]] = []
-    roles = entry.params.get("texture_roles", {})
-    for uri in gltf_mod.image_uris(doc):
-        role = next((r for pat, r in roles.items() if re.search(pat, uri, re.IGNORECASE)), "albedo")
-        tex.append((uri, build_dir / uri, role))
-    bins = [b["uri"] for b in doc.get("buffers", []) if "uri" in b]
-    staged = _stage_gltf_bundle(entry, root, gltf_path, build_dir / bins[0] if bins else None, tex)
-    staged.info["build"] = report
-    shutil.rmtree(build_dir, ignore_errors=True)
+    try:
+        gltf_path, report = build_character(entry, inputs, build_dir)
+        doc = gltf_mod.load(gltf_path)
+        roles = entry.params.get("texture_roles", {})
+        tex = [(uri, build_dir / uri, next((r for pat, r in roles.items() if re.search(pat, uri)), "albedo"))
+               for uri in gltf_mod.image_uris(doc)]
+        bins = [b["uri"] for b in doc.get("buffers", []) if "uri" in b]
+        staged = _stage_gltf_bundle(entry, root, gltf_path, build_dir / bins[0] if bins else None, tex)
+        staged.info["build"] = report
+    finally:
+        shutil.rmtree(build_dir, ignore_errors=True)
     return staged
 
 
