@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Opens the play-test room (B1-07) in a normal game window to play it.
+    Opens the play-test room (B1-07) or the frozen street in a normal game window to play it.
 
 .DESCRIPTION
     Click in the window to take the mouse; Esc gives it back. F1 shows the controls, F3 cycles
@@ -13,9 +13,14 @@
 .EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Quality low
 .EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Scene surface
+.EXAMPLE
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Autopilot -Out build\playtest\check
 #>
 param(
+    # room: the B1-07 test room. surface: the frozen street at 16:47 (C28).
+    [ValidateSet('room', 'surface')]
+    [string] $Scene = 'room',
     [ValidateSet('low', 'balanced', 'high')]
     [string] $Quality = 'balanced',
     [switch] $Autopilot,
@@ -33,7 +38,10 @@ if ($Autopilot) {
 if (-not (Test-Path $Godot)) {
     throw "Godot not found at $Godot (run tools\dev.ps1 import once)"
 }
-$scene = 'res://stages/playtest/playtest_room.tscn'
+$scenePath = @{
+    room    = 'res://stages/playtest/playtest_room.tscn'
+    surface = 'res://stages/playtest/playtest_surface.tscn'
+}[$Scene]
 $arguments = @('--path', $GameDir, '--rendering-driver', 'vulkan')
 $userArguments = @("--quality=$Quality")
 if ($Autopilot) {
@@ -46,11 +54,11 @@ if ($Autopilot) {
     $arguments += @('--position', '-20000,200', '--resolution', '1600x900', '--fixed-fps', '60')
     $userArguments += @('--autopilot', "--out=$($Out -replace '\\', '/')")
 }
-$arguments += @($scene, '--') + $userArguments
+$arguments += @($scenePath, '--') + $userArguments
 if ($Autopilot) {
     & $Godot @arguments
     $code = $LASTEXITCODE
-    Write-Host "autopilot exit $code, report: $(Join-Path $Out 'playtest_report.json')"
+    Write-Host "autopilot exit $code, report in $Out"
     exit $code
 }
 Start-Process -FilePath $Godot -ArgumentList $arguments
