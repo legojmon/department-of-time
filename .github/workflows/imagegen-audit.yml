@@ -31,24 +31,23 @@ concurrency:
 
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      # LFS objects are not downloaded: the audit reads sha256 from the LFS pointers (no LFS bandwidth).
-      - uses: actions/checkout@v4
+      # Same action versions and runner as ci.yml. LFS objects are not downloaded: the audit reads sha256
+      # from the LFS pointers (no LFS bandwidth).
+      - uses: actions/checkout@v7
         with:
           lfs: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: tools/imagegen/requirements-dev.txt
 
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r tools/imagegen/requirements-dev.txt
+      - name: Install dependencies (pinned)
+        run: python -m pip install -r tools/imagegen/requirements-dev.txt
 
       - name: Install a Hangul font for the compose_text test (OFL Noto CJK)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
