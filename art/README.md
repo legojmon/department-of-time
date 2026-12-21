@@ -34,4 +34,7 @@ Rules that matter here:
   with the project fonts.
 - Provider bytes are stored unmodified (they carry C2PA metadata). Edits become derived assets.
 - Commit approved images only; rejected images stay local (Git LFS quota).
+- Shipping needs a logged human pass (rule R5): `imagegen.py human-edit` for plates, or the tiling, decal
+  luminance bake or typesetting step that `texture`, `promote` (decals) and `compose` record themselves.
+- Reference images in request manifests must be committed images under `art/` (see `style/anchors/README.md`).
 - Folders under `concept/` and `reference/` are created by the tool when the first image is approved.

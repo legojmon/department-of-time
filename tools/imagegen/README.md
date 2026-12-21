@@ -48,6 +48,9 @@ python -m pytest tools\imagegen\tests -q
 python tools\imagegen\audit.py
 ```
 
+`requirements.txt` and `requirements-dev.txt` pin every package (CI installs the same set); `pyproject.toml`
+keeps the version ranges.
+
 Generating for real needs `OPENAI_API_KEY` in your environment and `--send`; see the user guide.
 
 ## Environment variables
@@ -56,7 +59,7 @@ Generating for real needs `OPENAI_API_KEY` in your environment and `--send`; see
 | --- | --- |
 | `OPENAI_API_KEY` | API key, read only by `run --send`; never written to a file |
 | `OPENAI_PROJECT_ID`, `OPENAI_ORG_ID` | optional OpenAI headers |
-| `OPENAI_BASE_URL` | optional API base (default `https://api.openai.com`) |
+| `OPENAI_BASE_URL` | optional API base (default `https://api.openai.com`); the key is sent there, and the dry run prints it |
 | `DOT_REPO_ROOT` | repository root override |
 | `DOT_FONT_DIRS` | extra font folders for `compose` (os.pathsep-separated); `game/ui/fonts` is always searched |
 | `DOT_TEST_HANGUL_FONT` | tests: font file with Hangul (otherwise found on the system) |
@@ -68,8 +71,11 @@ Generating for real needs `OPENAI_API_KEY` in your environment and `--send`; see
 
 ## Tests
 
-`pytest tools/imagegen/tests` covers manifest and size validation, cost estimation against the verified price
-points, sidecar schema, the OpenAI adapter through a fake transport (dry run never calls it; no key means
-nothing is sent), the record adapter, review and promotion refusals, tileability (seam error below 1.2 after
-`make_tileable` on a synthetic image), PBR maps, grading, `compose_text` with a real Hangul font, the audit's
-failure cases, and `--help` for every command. Nothing calls a paid endpoint.
+`pytest tools/imagegen/tests` covers manifest and size validation, reference confinement, cost estimation
+against the verified price points, sidecar schema, the OpenAI adapter through a fake transport (dry run never
+calls it; no key means nothing is sent; preflight refusals happen before the first request), the record
+adapter, review and promotion refusals (changed bytes, R5, R7, R8), decal luminance baking, tileability (seam
+error below 1.2 after `make_tileable` on a synthetic image), PBR maps, grading, `compose_text` with a real
+Hangul font (ink stays inside its box), the audit's failure cases (including R5 and the R11 disclosure list),
+and `--help` for every command. Nothing calls a paid endpoint. `DOT_GODOT` enables one more test that imports
+promoted files with the real Godot binary in a throwaway project.

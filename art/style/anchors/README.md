@@ -10,6 +10,10 @@ Rules:
    deliberately promoted into a new anchor set version.
 3. A set is replaced only by a reviewed change of version, never automatically by a newer output.
 4. At most three references per request (enforced by the manifest validator).
+5. A reference is a repository-relative image (`.png`, `.jpg`, `.jpeg`, `.webp`) under `art/`, never in
+   `art/review/`, `art/_inbox/` or `art/_sheets/`, and never a file outside the repository: references are
+   uploaded to the provider. Copy an engine capture into `art/` (for example `art/style/anchors/vN/`) and
+   commit it before a request uses it. `run --send` also refuses a reference that is a Git LFS pointer.
 
 Planned v1 set: a monochrome corridor (tone, grain, light), a frame with one coloured object, a material
 board (concrete, terrazzo, brass, painted steel), a close-up of the port and tag (a render of the real
