@@ -1,0 +1,112 @@
+class_name T01RigLink
+extends RefCounted
+## Drives any T-01 art rig through the rig API, without knowing its class. A rig is a
+## [Node3D] scene that implements these methods (sides: 0 past, 1 future):
+## [codeblock]
+## set_level(side: int, fill: float)         # 0..1 of the target's lifeline on that side
+## set_needle(value: float)                  # 0..1, the transfer rate
+## set_tip_glow(side: int, amount: float)    # 0..1, the side holds a target
+## set_transfer_active(active: bool)         # time is flowing
+## play_latch(side: int)                     # a target latched on that side
+## play_recoil()                             # a transfer started
+## [/codeblock]
+## and contains [Marker3D] nodes named [constant MUZZLE_PAST], [constant MUZZLE_FUTURE],
+## [constant VENT_LEFT] and [constant VENT_RIGHT]. A rig may leave methods or markers out:
+## missing ones are skipped, and [method missing] lists them so the gap is logged once
+## instead of failing every frame.
+
+const METHODS: Array[StringName] = [
+	&"set_level",
+	&"set_needle",
+	&"set_tip_glow",
+	&"set_transfer_active",
+	&"play_latch",
+	&"play_recoil",
+]
+const MUZZLE_PAST: String = "Muzzle_Past"
+const MUZZLE_FUTURE: String = "Muzzle_Future"
+const VENT_LEFT: String = "Vent_L"
+const VENT_RIGHT: String = "Vent_R"
+const MARKERS: Array[String] = [MUZZLE_PAST, MUZZLE_FUTURE, VENT_LEFT, VENT_RIGHT]
+## Level shown for a side without a target.
+const NO_TARGET_LEVEL: float = 0.0
+
+## The rig being driven. May be freed by its owner; every call checks.
+var rig: Node3D
+
+var _has: Dictionary[StringName, bool] = {}
+var _markers: Dictionary[String, Node3D] = {}
+var _active: bool = false
+
+
+func _init(rig_node: Node3D) -> void:
+	rig = rig_node
+	for method: StringName in METHODS:
+		_has[method] = rig != null and rig.has_method(method)
+	if rig == null:
+		return
+	for marker_name: String in MARKERS:
+		var found: Node3D = rig.find_child(marker_name, true, false) as Node3D
+		if found == null and rig.name == marker_name:
+			found = rig
+		if found != null:
+			_markers[marker_name] = found
+
+
+## Shows the state of [param tool] on the rig: both levels, the tip glows, the needle and
+## whether time is flowing. Call once per rendered frame.
+func sync(tool: T01Tool) -> void:
+	if not is_valid() or tool == null:
+		return
+	for side: int in 2:
+		var level: float = tool.target_level(side == T01Tool.SIDE_PAST)
+		_call(&"set_level", [side, level if level >= 0.0 else NO_TARGET_LEVEL])
+		_call(&"set_tip_glow", [side, 1.0 if level >= 0.0 else 0.0])
+	_call(&"set_needle", [tool.flow_rate()])
+	var active: bool = tool.is_transferring()
+	if active != _active:
+		_active = active
+		_call(&"set_transfer_active", [active])
+
+
+## Plays the latch motion of [param side].
+func latch(side: int) -> void:
+	_call(&"play_latch", [side])
+
+
+## Plays the recoil of a transfer start.
+func recoil() -> void:
+	_call(&"play_recoil", [])
+
+
+## The marker named [param marker_name] (one of [constant MARKERS]) in the rig, or null.
+func marker(marker_name: String) -> Node3D:
+	var found: Node3D = _markers.get(marker_name, null)
+	return found if is_instance_valid(found) else null
+
+
+## The muzzle marker of [param side] (0 past, 1 future), or null.
+func muzzle(side: int) -> Node3D:
+	return marker(MUZZLE_PAST if side == T01Tool.SIDE_PAST else MUZZLE_FUTURE)
+
+
+## True while the rig exists.
+func is_valid() -> bool:
+	return is_instance_valid(rig)
+
+
+## Names of the API methods and markers the rig does not have.
+func missing() -> PackedStringArray:
+	var names: PackedStringArray = []
+	for method: StringName in METHODS:
+		if not _has[method]:
+			names.append("%s()" % method)
+	for marker_name: String in MARKERS:
+		if not _markers.has(marker_name):
+			names.append(marker_name)
+	return names
+
+
+func _call(method: StringName, arguments: Array) -> void:
+	if _has[method] and is_instance_valid(rig):
+		rig.callv(method, arguments)

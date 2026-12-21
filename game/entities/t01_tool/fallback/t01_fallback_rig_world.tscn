@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/t01_tool/fallback/t01_fallback_rig.gd" id="1_rig"]
+
+[node name="T01FallbackRigWorld" type="Node3D"]
+script = ExtResource("1_rig")
+view_model = false
+
+[node name="Muzzle_Past" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0245, -0.003, -0.35)
+
+[node name="Muzzle_Future" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0245, -0.003, -0.35)
+
+[node name="Vent_L" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.034, 0.012, -0.07)
+
+[node name="Vent_R" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.034, 0.012, -0.07)

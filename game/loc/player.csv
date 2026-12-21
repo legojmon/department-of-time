@@ -1,0 +1,8 @@
+keys,ko,en
+t01.notice.missing,과거와 미래 대상을 모두 지정하십시오,Set both a past and a future target
+t01.notice.same_object,같은 물건끼리는 이체할 수 없습니다,An object cannot transfer to itself
+t01.notice.not_registered,접속구 없음,No port
+t01.notice.locked,잠김 — 인적자원부 결재 필요,Locked — Human Resources approval required
+t01.notice.past_empty,과거 잔고 없음 — 더 되돌릴 시간이 없습니다,No past balance — there is no time left to rewind
+t01.notice.future_full,미래 여유 없음 — 더 받을 시간이 없습니다,No future headroom — it cannot take more time
+t01.notice.other_room,다른 방의 물건 — 중계기가 닿지 않습니다,In another room — the relay cannot reach it

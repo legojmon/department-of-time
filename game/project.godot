@@ -515,7 +515,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://loc/ui.ko.translation", "res://loc/ui.en.translation")
+locale/translations=PackedStringArray("res://loc/ui.ko.translation", "res://loc/ui.en.translation", "res://loc/rules.ko.translation", "res://loc/rules.en.translation", "res://loc/player.ko.translation", "res://loc/player.en.translation")
 locale/fallback="ko"
 
 [layer_names]
