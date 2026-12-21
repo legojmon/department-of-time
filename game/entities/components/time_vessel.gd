@@ -14,6 +14,11 @@ extends Node
 
 ## The prop now shows [param age_ms]: emitted from [method _ready] and after every change.
 signal age_applied(age_ms: int, level: float, phase: StringName)
+## The object was struck off the register ([param struck] true: it crossed a destroying
+## lifeline event) or brought back by a reset (false), docs/DECISIONS.md P30. Emitted
+## after the [signal age_applied] of the same change, and from [method _ready] when the
+## prop enters already destroyed.
+signal struck_off_changed(struck: bool)
 
 ## Group every vessel is in.
 const GROUP: StringName = &"time_vessels"
@@ -50,8 +55,11 @@ func _ready() -> void:
 	state = VesselState.new(&"", archetype.kind, archetype.lifeline, _starting_age_ms())
 	state.locked = state.locked or archetype.locked_by_default
 	state.age_changed.connect(_on_age_changed)
+	state.struck_off_changed.connect(_on_struck_off_changed)
 	_attach()
 	_apply()
+	if state.is_struck_off():
+		struck_off_changed.emit(true)
 
 
 func _exit_tree() -> void:
@@ -72,6 +80,12 @@ func port_global_position() -> Vector3:
 ## The object's name in the current locale.
 func display_name() -> String:
 	return tr(archetype.display_name_key) if archetype != null else String(archetype_id)
+
+
+## True when the object is destroyed and struck off: the T-01 cannot select it and its
+## colour drains to grey. False without a state.
+func is_struck_off() -> bool:
+	return state != null and state.is_struck_off()
 
 
 ## Colour of the flow particles when time leaves this object.
@@ -145,6 +159,10 @@ func _detach() -> void:
 
 func _on_age_changed(_old_ms: int, _new_ms: int) -> void:
 	_apply()
+
+
+func _on_struck_off_changed(struck: bool) -> void:
+	struck_off_changed.emit(struck)
 
 
 func _apply() -> void:

@@ -42,15 +42,58 @@ func chroma(age_ms: int) -> float:
 
 
 ## Id of the last event at or before [param age_ms], or [code]&""[/code] before the first.
-## When two events share an age, the later one in [member events] wins.
+## An event applies from its own age on (half-open: [code]at_ms <= age[/code]). When two
+## events share an age, the later one in [member events] wins.
 func phase_at(age_ms: int) -> StringName:
-	var phase: StringName = &""
-	var phase_start: int = -1
+	var event: LifelineEvent = event_at(age_ms)
+	return event.id if event != null else &""
+
+
+## The event whose phase the object is in at [param age_ms] (the one [method phase_at]
+## names), or null before the first.
+func event_at(age_ms: int) -> LifelineEvent:
+	var current: LifelineEvent = null
 	for event: LifelineEvent in events:
-		if event != null and event.at_ms <= age_ms and event.at_ms >= phase_start:
-			phase = event.id
-			phase_start = event.at_ms
-	return phase
+		if event == null or event.at_ms > age_ms:
+			continue
+		if current == null or event.at_ms >= current.at_ms:
+			current = event
+	return current
+
+
+## The event with [param event_id], or null.
+func find_event(event_id: StringName) -> LifelineEvent:
+	if event_id == &"":
+		return null
+	for event: LifelineEvent in events:
+		if event != null and event.id == event_id:
+			return event
+	return null
+
+
+## True when an object of [param age_ms] has reached event [param event_id]:
+## [code]age_ms >= at_ms[/code], the same state [method phase_at] shows. Objectives read
+## this rather than raw ages (docs/DECISIONS.md P32). False for an unknown event.
+func has_reached(event_id: StringName, age_ms: int) -> bool:
+	var event: LifelineEvent = find_event(event_id)
+	return event != null and age_ms >= event.at_ms
+
+
+## Age at which the object is destroyed: the earliest event that
+## [member LifelineEvent.destroys], or -1 when nothing on the line destroys it.
+func destruction_ms() -> int:
+	var earliest: int = -1
+	for event: LifelineEvent in events:
+		if event != null and event.destroys and (earliest < 0 or event.at_ms < earliest):
+			earliest = event.at_ms
+	return earliest
+
+
+## True when an object of [param age_ms] is destroyed and so struck off the register:
+## it is at or past [method destruction_ms] (docs/DECISIONS.md P30).
+func is_struck_off_at(age_ms: int) -> bool:
+	var destroyed_at: int = destruction_ms()
+	return destroyed_at >= 0 and age_ms >= destroyed_at
 
 
 ## Returns human-readable problems; empty when the lifeline is valid.

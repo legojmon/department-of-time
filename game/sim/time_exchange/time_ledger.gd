@@ -17,6 +17,8 @@ signal transferred(past_id: StringName, future_id: StringName, moved_ms: int)
 signal remitted(amount_ms: int)
 ## [param state] joined the book through [method register].
 signal registered(state: VesselState)
+## [param state] left the book through [method unregister], with its age.
+signal unregistered(state: VesselState)
 
 ## Keys of the plain-data form written by [method snapshot].
 const SNAPSHOT_REMITTED: String = "remitted_ms"
@@ -26,7 +28,6 @@ const SNAPSHOT_FLOOR: String = "rewind_floor_ms"
 
 ## Floats at or beyond this magnitude do not convert to [int] safely.
 const _FLOAT_INT_LIMIT: float = 9.0e18
-const _INT_MAX: int = 9_223_372_036_854_775_807
 
 ## Time remitted out of this room so far. Part of [method total_ms].
 var remitted_ms: int = 0
@@ -35,8 +36,9 @@ var _states: Dictionary[StringName, VesselState] = {}
 
 
 ## Adds [param state] to the book and emits [signal registered]. Its id must be non-empty
-## and not registered yet, and its age must keep [method total_ms] inside an [int] (about
-## 292 million years); a rejected state is reported with an engine error and left out.
+## and not registered yet, and its age must keep [method total_ms] at or below
+## [constant TimeUnits.MAX_VESSEL_MS] (about 292 million years); a rejected state is
+## reported with an engine error and left out.
 func register(state: VesselState) -> void:
 	if state == null:
 		push_error("TimeLedger: cannot register a null vessel")
@@ -47,7 +49,7 @@ func register(state: VesselState) -> void:
 	if _states.has(state.id):
 		push_error("TimeLedger: vessel '%s' is already registered" % state.id)
 		return
-	if state.age_ms > _INT_MAX - total_ms():
+	if state.age_ms > TimeUnits.MAX_VESSEL_MS - total_ms():
 		push_error(
 			"TimeLedger: vessel '%s' would take the room total past the int range" % state.id
 		)
@@ -56,9 +58,14 @@ func register(state: VesselState) -> void:
 	registered.emit(state)
 
 
-## Removes the vessel [param id] from the book, with its age. Unknown ids are ignored.
+## Removes the vessel [param id] from the book, with its age, and emits
+## [signal unregistered]. Unknown ids are ignored.
 func unregister(id: StringName) -> void:
+	var state: VesselState = get_state(id)
+	if state == null:
+		return
 	_states.erase(id)
+	unregistered.emit(state)
 
 
 ## True when a vessel with [param id] is registered.
@@ -81,7 +88,9 @@ func states() -> Array[VesselState]:
 ## Rewinds [param past_id] and advances [param future_id] by the same amount: the smaller of
 ## [param request_ms] and [method ExchangeCheck.max_transfer_ms]. Returns the milliseconds
 ## actually moved, 0 when the pair is not valid or the request is not positive. Time an
-## irreversible vessel receives raises its floor by the same amount.
+## irreversible vessel receives raises its floor by the same amount. A transfer never
+## carries the future vessel past its destruction: it stops there, and the vessel's
+## [signal VesselState.struck_off_changed] follows its [signal VesselState.age_changed].
 func transfer(past_id: StringName, future_id: StringName, request_ms: int) -> int:
 	if request_ms <= 0:
 		return 0
@@ -98,6 +107,7 @@ func transfer(past_id: StringName, future_id: StringName, request_ms: int) -> in
 		future.rewind_floor_ms += moved
 	past.age_changed.emit(past_old, past.age_ms)
 	future.age_changed.emit(future_old, future.age_ms)
+	_emit_struck_off_change(future, future_old)
 	transferred.emit(past_id, future_id, moved)
 	return moved
 
@@ -111,15 +121,18 @@ func total_ms() -> int:
 	return total
 
 
-## Rewinds every registered vessel that is not exempt to its floor and adds what came out to
-## [member remitted_ms]. Unregistered and exempt vessels keep their age; irreversible ones
-## have nothing to give. Returns the amount remitted and emits [signal remitted] with it.
+## Rewinds every remittable vessel ([method VesselState.is_remittable]) to its floor and
+## adds what came out to [member remitted_ms]. People, the exempt pocket watch and
+## unregistered objects keep their age (docs/DECISIONS.md P29); a struck-off object keeps
+## its whole age as ash, so the room total stays the same but the bureau gets none of it
+## (P30); irreversible ones have nothing to give. Returns the amount remitted and emits
+## [signal remitted] with it.
 func remit() -> int:
 	var changed: Array[VesselState] = []
 	var old_ages: PackedInt64Array = []
 	var amount: int = 0
 	for state: VesselState in _states.values():
-		if not state.registered or state.exempt_from_remit or state.rewindable_ms() <= 0:
+		if not state.is_remittable() or state.rewindable_ms() <= 0:
 			continue
 		changed.append(state)
 		old_ages.append(state.age_ms)
@@ -147,7 +160,9 @@ func snapshot() -> Dictionary:
 ## in [param saved], a [method snapshot] result. Numbers may be floats (as JSON gives them
 ## back); values are clamped onto each lifeline. Vessels the snapshot does not list keep
 ## their state, and listed ids that are not registered are ignored. Emits
-## [signal VesselState.age_changed] for every vessel whose age changed, after all are set.
+## [signal VesselState.age_changed] for every vessel whose age changed, after all are set,
+## each followed by [signal VesselState.struck_off_changed] when the change crossed its
+## destruction age: restoring an earlier age un-strikes a vessel.
 func restore(saved: Dictionary) -> void:
 	remitted_ms = _to_int(saved.get(SNAPSHOT_REMITTED), remitted_ms)
 	var raw_vessels: Variant = saved.get(SNAPSHOT_VESSELS)
@@ -175,6 +190,15 @@ func restore(saved: Dictionary) -> void:
 static func _emit_age_changes(changed: Array[VesselState], old_ages: PackedInt64Array) -> void:
 	for index: int in changed.size():
 		changed[index].age_changed.emit(old_ages[index], changed[index].age_ms)
+		_emit_struck_off_change(changed[index], old_ages[index])
+
+
+## Emits [signal VesselState.struck_off_changed] when [param state] was struck off at
+## [param old_ms] and is not now, or the other way round.
+static func _emit_struck_off_change(state: VesselState, old_ms: int) -> void:
+	var struck: bool = state.is_struck_off()
+	if struck != state.lifeline.is_struck_off_at(old_ms):
+		state.struck_off_changed.emit(struck)
 
 
 ## [param value] as an [int] when it is an int or a whole float within the [int] range,

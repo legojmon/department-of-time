@@ -18,6 +18,11 @@ const MS_PER_SHIFT: int = 32_400_000
 const MS_PER_DAY: int = 86_400_000
 ## A year is 365 days; the bureau does not use months.
 const MS_PER_YEAR: int = 31_536_000_000
+## Most time one vessel can hold, and the most one room's ledger can total: the largest
+## [int], 9 223 372 036 854 775 807 ms, about 292 471 208 years (docs/DECISIONS.md P31).
+## Facility-scale figures (the debt of 410 000 years, the 320 million sealed years of the
+## people above ground) are year-valued ledger numbers kept apart, never vessel ages.
+const MAX_VESSEL_MS: int = 9_223_372_036_854_775_807
 
 ## Prefix of a rewinding (negative) amount: U+2212 MINUS SIGN.
 const MINUS_SIGN: String = "\u2212"
@@ -35,7 +40,6 @@ const UNIT_KEYS: PackedStringArray = [
 
 ## Amounts under this many seconds are shown with tenths of a second.
 const _TENTHS_BELOW_SECONDS: int = 10
-const _INT_MAX: int = 9_223_372_036_854_775_807
 ## Digits accepted by [method parse] before and after the decimal point.
 const _MAX_WHOLE_DIGITS: int = 15
 const _MAX_FRACTION_DIGITS: int = 6
@@ -131,7 +135,7 @@ static func parse(text: String) -> int:
 			return -1
 		previous_unit = unit
 		var amount: int = _group_ms(whole_digits, fraction_digits, unit)
-		if amount < 0 or amount > _INT_MAX - total:
+		if amount < 0 or amount > MAX_VESSEL_MS - total:
 			return -1
 		total += amount
 	return total
@@ -161,7 +165,7 @@ static func _group_ms(whole_digits: String, fraction_digits: String, unit: int) 
 		return -1
 	var whole: int = whole_digits.to_int()
 	@warning_ignore("integer_division")
-	var whole_limit: int = _INT_MAX / unit
+	var whole_limit: int = MAX_VESSEL_MS / unit
 	if whole > whole_limit:
 		return -1
 	var amount: int = whole * unit
@@ -173,7 +177,7 @@ static func _group_ms(whole_digits: String, fraction_digits: String, unit: int) 
 		return -1
 	@warning_ignore("integer_division")
 	var fraction: int = numerator / denominator
-	if fraction > _INT_MAX - amount:
+	if fraction > MAX_VESSEL_MS - amount:
 		return -1
 	return amount + fraction
 

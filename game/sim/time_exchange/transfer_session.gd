@@ -10,6 +10,8 @@ extends RefCounted
 ## drifts: after any sequence of steps the moved total is the floored integral of the total
 ## elapsed time, until a bound stops the session. The ledger keeps both ages within bounds;
 ## the session stops on the step that reaches one, with the reason in [member stop].
+## A future vessel pushed across a destroying lifeline event stops exactly at that event:
+## the time moved stays moved and the object is struck off ([constant Stop.STRUCK_OFF]).
 ## Release is immediate: the pair stops on the same tick.
 
 ## Why the session is no longer moving time. [constant Stop.RUNNING] while it still is.
@@ -17,7 +19,10 @@ extends RefCounted
 ## vessel has nothing left to give. [constant Stop.FUTURE_FULL]: the future vessel reached the
 ## end of its lifeline. [constant Stop.INVALID]: the pair cannot be coupled (missing,
 ## same object, unregistered, locked) or the ledger or rate is unusable.
-enum Stop { RUNNING, RELEASED, PAST_EMPTY, FUTURE_FULL, INVALID }
+## [constant Stop.STRUCK_OFF]: a side is struck off, typically the future vessel that this
+## session just pushed to its destruction (docs/DECISIONS.md P30). Appended last, so the
+## values of the others stay stable.
+enum Stop { RUNNING, RELEASED, PAST_EMPTY, FUTURE_FULL, INVALID, STRUCK_OFF }
 
 ## Seconds the rate takes to rise from zero to full.
 const RAMP_UP_S: float = 0.4
@@ -140,4 +145,6 @@ static func _stop_for(reason: ExchangeCheck.Reason) -> Stop:
 			return Stop.PAST_EMPTY
 		ExchangeCheck.Reason.FUTURE_FULL:
 			return Stop.FUTURE_FULL
+		ExchangeCheck.Reason.STRUCK_OFF:
+			return Stop.STRUCK_OFF
 	return Stop.INVALID

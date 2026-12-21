@@ -2,7 +2,9 @@ extends GdUnitTestSuite
 ## Integration test of the first room's one lesson (docs/design/30-stage-edu-01.md §3-4):
 ## rewinding the fallen cabinet by two days makes the birthday cake live two days, and the
 ## room's total time never changes. Runs a scene with a StageRoot and the two edu_01 props,
-## driven at 60 physics ticks per second through TransferDriver.
+## driven at 60 physics ticks per second through TransferDriver. The door is clear once the
+## cabinet is younger than its "fallen" event (docs/DECISIONS.md P32: an event applies from
+## its own age on), so the player lets go on the first tick past exactly two days.
 
 const PropFactory := preload("res://tests/integration/fixtures/prop_factory.gd")
 const ROOM: String = "res://tests/integration/fixtures/edu_01_exchange_room.tscn"
@@ -62,16 +64,22 @@ func test_rewinding_the_cabinet_two_days_ages_the_cake_two_days() -> void:
 	var frames: int = _hold(driver, func() -> bool: return _door_is_clear())
 	driver.release()
 
-	# 2 days at 12 hours per second: 4 s at full rate plus half the 0.4 s ramp.
-	assert_int(frames).is_equal(252)
-	assert_int(cabinet_start - _cabinet.state.age_ms).is_equal(2 * DAY)
-	assert_int(_cake.state.age_ms - cake_start).is_equal(2 * DAY)
+	# 2 days at 12 hours per second take 4 s at full rate plus half the 0.4 s ramp: 252
+	# ticks. At exactly two days the cabinet is at the moment it fell, so it still lies
+	# there; the next tick stands it up.
+	assert_int(frames).is_equal(253)
+	var moved: int = driver.session.moved_ms
+	assert_int(moved - 2 * DAY).is_between(1, _one_tick_ms())
+	assert_int(cabinet_start - _cabinet.state.age_ms).is_equal(moved)
+	assert_int(_cake.state.age_ms - cake_start).is_equal(moved)
 	assert_int(_room.ledger.total_ms()).is_equal(total)
 	assert_array(Array(_total_mismatches)).is_empty()
 
-	# Back at the moment it fell: one millisecond earlier it was still standing.
-	assert_int(_cabinet.state.age_ms).is_equal(_cabinet.state.lifeline.events[0].at_ms)
-	assert_str(_cabinet.state.lifeline.phase_at(_cabinet.state.age_ms - 1)).is_empty()
+	# Just before the moment it fell: standing, and the fall is still ahead.
+	var fallen: LifelineEvent = _cabinet.state.lifeline.find_event(&"fallen")
+	assert_int(_cabinet.state.age_ms).is_less(fallen.at_ms)
+	assert_str(_cabinet.state.phase()).is_empty()
+	assert_str(_cabinet.state.lifeline.phase_at(fallen.at_ms)).is_equal("fallen")
 	assert_str(_cake.state.phase()).is_equal("cracked")
 	assert_float(_chroma(_cabinet)).is_less(cabinet_chroma)
 	assert_float(_chroma(_cake)).is_greater(cake_chroma)
@@ -81,18 +89,20 @@ func test_rewinding_the_cabinet_two_days_ages_the_cake_two_days() -> void:
 	assert_object(_events[0][1]).is_same(_cabinet)
 	assert_object(_events[0][2]).is_same(_cake)
 	assert_int(_count("progress")).is_equal(frames)
-	assert_array(_last("progress")).is_equal(["progress", 2 * DAY])
+	assert_array(_last("progress")).is_equal(["progress", moved])
 	assert_int(_count("stopped")).is_equal(1)
-	assert_array(_last("stopped")).is_equal(["stopped", 2 * DAY, TransferSession.Stop.RELEASED])
+	assert_array(_last("stopped")).is_equal(["stopped", moved, TransferSession.Stop.RELEASED])
 
 
 func test_clearing_the_door_completes_the_first_objective() -> void:
 	add_child(_room)
+	_room.track_objective(&"clear_door", _cabinet.state, &"fallen")
+	assert_bool(_room.is_objective_done(&"clear_door")).is_false()
 	var driver: TransferDriver = TransferDriver.new(_cabinet, _cake)
-	_hold(driver, func() -> bool: return _door_is_clear())
+	_hold(driver, func() -> bool: return _room.is_objective_done(&"clear_door"))
 	driver.release()
-	_room.set_objective(&"clear_door", _door_is_clear())
-	assert_bool(_room.is_objective_done(&"clear_door")).is_true()
+	assert_bool(_door_is_clear()).is_true()
+	assert_int(_count("objective")).is_equal(1)
 	assert_array(_last("objective")).is_equal(["objective", &"edu_01", &"clear_door", true])
 
 
@@ -155,16 +165,24 @@ func test_twelve_hours_in_the_clock_and_thirty_six_in_the_cake_also_clear_the_do
 	var to_cake: TransferDriver = TransferDriver.new(_cabinet, _cake)
 	_hold(to_cake, func() -> bool: return _door_is_clear())
 	to_cake.release()
-	assert_int(_cake.state.age_ms - 2 * HOUR).is_equal(36 * HOUR)
+	assert_int(_cake.state.age_ms - 2 * HOUR - 36 * HOUR).is_between(1, _one_tick_ms())
 	assert_int(clock.state.headroom_ms()).is_equal(0)
+	assert_bool(clock.state.is_struck_off()).is_false()
 	assert_bool(_door_is_clear()).is_true()
 	assert_int(_room.ledger.total_ms()).is_equal(total)
 	assert_array(Array(_total_mismatches)).is_empty()
 
 
-## The clear_door condition of docs/design/30-stage-edu-01.md §4.
+## The clear_door condition of docs/design/30-stage-edu-01.md §4, read from the cabinet's
+## lifeline state: it has not reached its "fallen" event.
 func _door_is_clear() -> bool:
-	return _cabinet.state.age_ms <= 22 * YEAR - 2 * DAY
+	return not _cabinet.state.has_reached(&"fallen")
+
+
+## Most one tick at full rate can move, with the rounding of elapsed time to microseconds.
+func _one_tick_ms() -> int:
+	@warning_ignore("integer_division")
+	return _room.rate_ms_per_s() / 60 + 100
 
 
 ## Steps [param driver] at 60 Hz until it stops, [param done] returns true or

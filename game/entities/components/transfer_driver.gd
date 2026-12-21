@@ -8,9 +8,17 @@ extends RefCounted
 ## every physics tick while it is held and [method release] when it is let go. Events:
 ## [signal EventBus.transfer_started] when the session starts running,
 ## [signal EventBus.transfer_progress] after every step that moved time and
-## [signal EventBus.transfer_stopped] once when it ends, whatever the reason. A pair that
-## cannot transfer (different stages, missing, locked, empty, full) gives a driver that is
-## stopped from the start and emits nothing.
+## [signal EventBus.transfer_stopped] once when it ends, whatever the reason, followed by
+## [signal EventBus.notice] with [constant STRUCK_OFF_NOTICE_KEY] when the transfer stopped
+## because it turned the future object to ash or dust (docs/DECISIONS.md P30). A pair that
+## cannot transfer (different stages, missing, locked, struck off, empty, full) gives a
+## driver that is stopped from the start and emits nothing.
+
+## Translation key (game/loc/rules.csv) of the notice shown when a transfer destroyed the
+## future object and it was struck off the register.
+const STRUCK_OFF_NOTICE_KEY: String = "notice.struck_off"
+## Seconds the struck-off notice stays on screen.
+const NOTICE_SECONDS: float = 2.5
 
 ## The side giving time (rewinding).
 var past: TimeVessel
@@ -75,6 +83,8 @@ func _finish() -> void:
 		if driver != null:
 			driver.end_flow()
 	Events.transfer_stopped.emit(session.moved_ms, session.stop)
+	if session.stop == TransferSession.Stop.STRUCK_OFF:
+		Events.notice.emit(STRUCK_OFF_NOTICE_KEY, NOTICE_SECONDS)
 
 
 func _shared_stage() -> StageRoot:

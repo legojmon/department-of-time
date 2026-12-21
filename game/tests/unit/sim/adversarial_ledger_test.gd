@@ -39,9 +39,10 @@ func test_remit_after_partial_transfers_takes_exactly_what_can_come_back() -> vo
 	assert_int(_ledger.transfer(&"cabinet", &"candle", 90 * 60_000)).is_equal(90 * 60_000)
 	assert_int(_ledger.transfer(&"cake", &"watch", 2 * HOUR)).is_equal(2 * HOUR)
 	assert_int(_ledger.transfer(&"cabinet", &"paper", DAY)).is_equal(DAY)
-	# Locked people are remitted too, as CONTRACTS §3 words remit(); the candle, the paper
-	# (irreversible), the exempt watch and the unregistered tag give nothing.
-	var expected: int = _cabinet.age_ms + _cake.age_ms + _clerk.age_ms
+	# Remittance never takes people (docs/DECISIONS.md P29): the clerk keeps his 31 years.
+	# The candle, the paper (irreversible), the exempt watch and the unregistered tag give
+	# nothing either.
+	var expected: int = _cabinet.age_ms + _cake.age_ms
 	var candle_age: int = _candle.age_ms
 	var paper_age: int = _paper.age_ms
 	assert_int(_ledger.remit()).is_equal(expected)
@@ -53,6 +54,7 @@ func test_remit_after_partial_transfers_takes_exactly_what_can_come_back() -> vo
 	assert_int(_paper.age_ms).is_equal(paper_age)
 	assert_int(_watch.age_ms).is_equal(5 * HOUR)
 	assert_int(_tag.age_ms).is_equal(12 * HOUR)
+	assert_int(_clerk.age_ms).is_equal(31 * YEAR)
 	assert_int(_ledger.remit()).is_equal(0)
 	assert_int(_ledger.total_ms()).is_equal(total)
 
@@ -110,7 +112,7 @@ func test_pocket_watch_hides_time_from_remittance_and_spends_it_later() -> void:
 	assert_int(_ledger.transfer(&"cabinet", &"watch", DAY)).is_equal(6 * HOUR)
 	var remitted: int = _ledger.remit()
 	assert_int(_watch.age_ms).is_equal(9 * HOUR)
-	assert_int(remitted).is_equal(22 * YEAR - 6 * HOUR + 2 * HOUR + 31 * YEAR)
+	assert_int(remitted).is_equal(22 * YEAR - 6 * HOUR + 2 * HOUR)
 	assert_int(_ledger.transfer(&"watch", &"cake", 4 * HOUR)).is_equal(4 * HOUR)
 	assert_int(_watch.age_ms).is_equal(5 * HOUR)
 	assert_int(_ledger.total_ms()).is_equal(total)

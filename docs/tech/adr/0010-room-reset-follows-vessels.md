@@ -44,3 +44,38 @@ found four ways the rules of ADR 0009 could make or lose time, or lose exactness
   a new entry record of the whole room when one leaves.
 - Remittance still rewinds locked people, as CONTRACTS §3 words it (open question from
   ADR 0009's report).
+
+## Addendum, 2026-12-21: the open item is closed
+
+The design decision is docs/DECISIONS.md P28 ("반출 결재"), the second option above. When a
+vessel that took part in a transfer since the room's current baseline, or no longer matches
+its baseline (it was remitted), leaves the `StageRoot` subtree, the room takes a fresh
+baseline of every vessel still in it and of its remitted time, the leaving vessel is settled
+with the state it left in, and `Events.notice` announces `notice.carried_out` ("반출 결재.").
+R restores the newest baseline. A vessel that comes back later joins with the age it has
+then, like any vessel carried in.
+
+- `TimeLedger` gains `signal unregistered(state)`. `StageRoot` notes each leaving vessel and
+  confirms the departures with a deferred call, which Godot runs at the end of the physics
+  tick or frame the prop left in (checked with a probe: a call deferred from one physics tick
+  runs before the next tick of the same frame). A prop that leaves and comes back before then
+  (a reparent inside the room) is a move inside the room and closes nothing. The new
+  baseline is the room at the confirmation, so time a held transfer moves later in that same
+  tick or frame is settled with it. `reset_room()` confirms pending departures first.
+  Unloading the whole room closes nothing either. Godot takes a room's children out of the
+  tree before the room itself gets any callback, so the room cannot tell its own vessels
+  leaving with it from a prop carried out just before; it confirms nothing while it is out
+  of the tree, and when it is added again (`NOTIFICATION_POST_ENTER_TREE`, after its own
+  vessels registered again) it confirms only the departures of vessels that did not come
+  back with it. A carry-out just before an unload therefore still closes the books (found in
+  review: clearing the departures on exit let R lose the time such a prop gained elsewhere).
+- `StageRoot.baseline_ms()` (the total R returns to) equals `ledger.total_ms()` at all times.
+  `game/tests/integration/room_exit_test.gd` checks the world total over two rooms and the
+  props between them across carry-out + R, carry-in + R, carry-out-and-back + R, an untraded
+  prop leaving, a prop traded back to its baseline, two props in one frame, R in the same
+  frame, remit then carry-out, a freed prop and unloading the room;
+  `room_exit_edge_test.gd` covers a carry-out during a held transfer, carrying out the
+  receiving side of one, books closed with a struck-off object in the room, and a carry-out
+  just before the room is unloaded and added again.
+- The remittance question is closed by P29 in [ADR 0011](0011-lifeline-states-and-destruction.md):
+  remittance never takes people.

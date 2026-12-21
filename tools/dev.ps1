@@ -210,11 +210,38 @@ function Test-GodotStep([string] $Name, [int] $ExitCode, [switch] $CleanLog) {
 }
 
 
+# True when every game/loc/*.csv has the <name>.<locale>.translation the import generates
+# for each locale column of its header. The files are gitignored, so a clean tree, a
+# checkout that adds a CSV or a deleted file leaves some missing.
+function Test-TranslationsBuilt {
+    $locDir = Join-Path $GameDir 'loc'
+    $tables = @(Get-ChildItem -LiteralPath $locDir -Filter '*.csv' -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Extension -eq '.csv' })
+    foreach ($table in $tables) {
+        $header = Get-Content -LiteralPath $table.FullName -TotalCount 1 -Encoding UTF8
+        if ([string]::IsNullOrWhiteSpace($header)) {
+            continue
+        }
+        # The first column holds the keys; columns starting with "_" are not imported.
+        $locales = @($header.Split(',') | Select-Object -Skip 1 |
+            ForEach-Object { $_.Trim().Trim('"') } |
+            Where-Object { $_ -ne '' -and -not $_.StartsWith('_') })
+        foreach ($locale in $locales) {
+            $translation = Join-Path $locDir ('{0}.{1}.translation' -f $table.BaseName, $locale)
+            if (-not (Test-Path -LiteralPath $translation)) {
+                return $false
+            }
+        }
+    }
+    return $true
+}
+
+
 function Invoke-Import {
     Write-Step 'import'
     $arguments = @('--headless', '--path', $GameDir, '--import')
     $hasCache = Test-Path -LiteralPath (Join-Path $GameDir '.godot')
-    $hasTranslations = @(Get-ChildItem -LiteralPath (Join-Path $GameDir 'loc') -Filter '*.translation' -File -ErrorAction SilentlyContinue).Count -gt 0
+    $hasTranslations = Test-TranslationsBuilt
     if (-not ($hasCache -and $hasTranslations)) {
         # First import of a fresh clone (or of a tree without the generated translations):
         # project settings name the .translation files that this import generates from
@@ -234,9 +261,10 @@ function Invoke-Import {
 }
 
 
-# Imports when no import has run yet or any project file changed since the last one.
+# Imports when no import has run yet, any project file changed since the last one, or a
+# generated translation (game/loc/*.translation, gitignored) is missing.
 function Update-Import {
-    if (Test-Path -LiteralPath $ImportStamp) {
+    if ((Test-Path -LiteralPath $ImportStamp) -and (Test-TranslationsBuilt)) {
         $stamp = (Get-Item -LiteralPath $ImportStamp).LastWriteTimeUtc
         $godotDir = Join-Path $GameDir '.godot'
         $changed = Get-ChildItem -LiteralPath $GameDir -Recurse -File |

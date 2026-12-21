@@ -9,13 +9,21 @@ const YEAR: int = TimeUnits.MS_PER_YEAR
 const INT_MAX: int = 9_223_372_036_854_775_807
 
 
-## A lifeline of [param life_ms] with events at the given ages, named e0, e1, ...
+## A lifeline of [param life_ms] with events at the given ages, named e0, e1, ... The events
+## whose indexes are in [param destroying] destroy the object.
 static func lifeline(
-	life_ms: int, event_ages: Array[int] = [], irreversible: bool = false
+	life_ms: int,
+	event_ages: Array[int] = [],
+	irreversible: bool = false,
+	destroying: Array[int] = []
 ) -> Lifeline:
 	var events: Array[LifelineEvent] = []
 	for index: int in event_ages.size():
-		events.append(LifelineEvent.new(event_ages[index], StringName("e%d" % index), "key"))
+		events.append(
+			LifelineEvent.new(
+				event_ages[index], StringName("e%d" % index), "key", destroying.has(index)
+			)
+		)
 	return Lifeline.new(life_ms, events, irreversible)
 
 
