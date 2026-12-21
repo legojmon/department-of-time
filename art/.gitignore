@@ -1,0 +1,6 @@
+# Local working areas of tools/imagegen (see art/README.md).
+_inbox/
+_sheets/
+# The review queue is local: pending images are committed only once approved (LFS quota).
+review/*
+!review/README.md

@@ -1,0 +1,4 @@
+# Layered sources of human edits to generated images (rule R5) go through Git LFS,
+# like the images themselves (root .gitattributes already covers png/jpg/webp/exr).
+*.kra filter=lfs diff=lfs merge=lfs -text
+*.psd filter=lfs diff=lfs merge=lfs -text
