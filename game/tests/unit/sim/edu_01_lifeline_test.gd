@@ -12,8 +12,10 @@ const YEAR: int = TimeUnits.MS_PER_YEAR
 
 func test_every_event_of_every_archetype_applies_from_its_own_age() -> void:
 	var checked: int = 0
+	var expected: int = 0
 	for archetype: ObjectArchetype in _archetypes():
 		var line: Lifeline = archetype.lifeline
+		expected += line.events.size() * 3
 		for event: LifelineEvent in line.events:
 			for age: int in [event.at_ms - 1, event.at_ms, event.at_ms + 1]:
 				var label: String = "%s/%s at %d" % [archetype.id, event.id, age]
@@ -32,14 +34,18 @@ func test_every_event_of_every_archetype_applies_from_its_own_age() -> void:
 						event.id
 					)
 				if event.destroys:
+					# Struck off from the earliest destroying event on, so from this one too.
 					(
 						assert_bool(line.is_struck_off_at(age))
 						. override_failure_message(label)
-						. is_equal(reached)
+						. is_equal(age >= line.destruction_ms())
 					)
+					assert_bool(line.is_struck_off_at(event.at_ms)).is_true()
 				checked += 1
-	# Two cabinet events and four cake events, three ages each; the clock has none.
-	assert_int(checked).is_equal((2 + 4) * 3)
+	# Three ages for every event of every archetype; the first room alone has two cabinet
+	# events and four cake events (the clock has none).
+	assert_int(checked).is_equal(expected)
+	assert_int(checked).is_greater_equal((2 + 4) * 3)
 
 
 func test_fallen_cabinet_rots_through_only_at_forty_years() -> void:
@@ -112,11 +118,18 @@ func test_the_split_solution_fills_the_clock_without_breaking_it() -> void:
 	assert_int(cake.lifeline.destruction_ms() - cake_after).is_greater(9 * DAY)
 
 
+## Every archetype in the data folder; rooms added later bring more, and the first room's
+## three are always among them.
 func _archetypes() -> Array[ObjectArchetype]:
 	var found: Array[ObjectArchetype] = []
+	var ids: Array[StringName] = []
 	for path: String in DatabaseService.list_resource_paths(ARCHETYPE_DIR):
-		found.append(load(path) as ObjectArchetype)
-	assert_int(found.size()).is_equal(3)
+		var archetype: ObjectArchetype = load(path) as ObjectArchetype
+		assert_object(archetype).override_failure_message(path).is_not_null()
+		if archetype != null:
+			found.append(archetype)
+			ids.append(archetype.id)
+	assert_array(ids).contains([&"fallen_cabinet", &"birthday_cake", &"wall_clock"])
 	return found
 
 
