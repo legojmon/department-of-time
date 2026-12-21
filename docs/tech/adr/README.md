@@ -16,3 +16,4 @@ Evidence for each decision is in `docs/tech/research/`; the binding names and pa
 | [0007](0007-repository-layout-dependencies.md) | Repository layout and dependency rules | Accepted |
 | [0008](0008-image-generation-provenance.md) | Generated images: provenance sidecars and what may ship | Accepted |
 | [0009](0009-time-exchange-rules.md) | Time-exchange rules in exact integers, owned by the stage | Accepted |
+| [0010](0010-room-reset-follows-vessels.md) | Room reset follows vessels; exact ramp; bounded room totals | Accepted |
