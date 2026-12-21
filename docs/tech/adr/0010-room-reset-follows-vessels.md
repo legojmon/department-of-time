@@ -44,3 +44,26 @@ found four ways the rules of ADR 0009 could make or lose time, or lose exactness
   a new entry record of the whole room when one leaves.
 - Remittance still rewinds locked people, as CONTRACTS §3 words it (open question from
   ADR 0009's report).
+
+## Addendum, 2026-12-21: the open item is closed
+
+The design decision is docs/DECISIONS.md P28 ("반출 결재"), the second option above. When a
+vessel that took part in a transfer since the room's current baseline, or no longer matches
+its baseline (it was remitted), leaves the `StageRoot` subtree, the room takes a fresh
+baseline of every vessel still in it and of its remitted time, the leaving vessel is settled
+with the state it left in, and `Events.notice` announces `notice.carried_out` ("반출 결재.").
+R restores the newest baseline. A vessel that comes back later joins with the age it has
+then, like any vessel carried in.
+
+- `TimeLedger` gains `signal unregistered(state)`. `StageRoot` notes each leaving vessel and
+  confirms the departures at the end of the frame (deferred call), so a prop that leaves and
+  comes back within the frame is a move inside the room and closes nothing; `reset_room()`
+  confirms pending departures first. Unloading the whole room closes nothing either: the
+  root's `_exit_tree()` drops the departures its own children just reported.
+- `StageRoot.baseline_ms()` (the total R returns to) equals `ledger.total_ms()` at all times.
+  `game/tests/integration/room_exit_test.gd` checks the world total over two rooms and the
+  props between them across carry-out + R, carry-in + R, carry-out-and-back + R, an untraded
+  prop leaving, a prop traded back to its baseline, two props in one frame, R in the same
+  frame, remit then carry-out, a freed prop and unloading the room.
+- The remittance question is closed by P29 in [ADR 0011](0011-lifeline-states-and-destruction.md):
+  remittance never takes people.

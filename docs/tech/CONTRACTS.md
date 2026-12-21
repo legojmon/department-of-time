@@ -65,6 +65,7 @@ const MS_PER_HOUR: int = 3_600_000
 const MS_PER_SHIFT: int = 32_400_000      # 근: 9 hours
 const MS_PER_DAY: int = 86_400_000
 const MS_PER_YEAR: int = 31_536_000_000   # 365 days
+const MAX_VESSEL_MS: int = 9_223_372_036_854_775_807   # int64 max, about 292 471 208 years: most one vessel or one room's ledger holds (P31)
 static func format_amount(ms: int, signed: bool = false) -> String   # "2년 114일", "3시간 20분", "4.2초"; sign prefix "−"/"+" when signed
 static func format_ledger(ms: int) -> String                         # "0006.114:07:30:00"
 static func format_clock(ms_of_day: int) -> String                   # "17:52"
@@ -81,9 +82,11 @@ static func rate_ms_per_s(scale: Scale) -> int   # 2 s, 30 min, 2 d, 1 y, 25 y p
 
 # res://sim/time_exchange/lifeline_event.gd
 class_name LifelineEvent extends Resource
-@export var at_ms: int
+@export var at_ms: int                        # applies from this age on: at_ms <= age (P32)
 @export var id: StringName
 @export var label_key: String
+@export var destroys: bool = false            # ash, dust, collapse beyond repair: struck off from at_ms on (P30)
+func _init(event_at_ms: int = 0, event_id: StringName = &"", event_label_key: String = "", event_destroys: bool = false) -> void
 
 # res://sim/time_exchange/lifeline.gd
 class_name Lifeline extends Resource
@@ -93,11 +96,17 @@ class_name Lifeline extends Resource
 func level(age_ms: int) -> float              # age / life, 0..1
 func chroma(age_ms: int) -> float             # 0 when age == 0, else lerp(0.15, 1.0, pow(level, 0.6))
 func phase_at(age_ms: int) -> StringName      # id of the last event with at_ms <= age, &"" before the first
+func event_at(age_ms: int) -> LifelineEvent   # the event phase_at names, or null
+func find_event(event_id: StringName) -> LifelineEvent   # or null
+func has_reached(event_id: StringName, age_ms: int) -> bool   # age >= at_ms; false for an unknown id
+func destruction_ms() -> int                  # at_ms of the earliest destroying event, -1 when none
+func is_struck_off_at(age_ms: int) -> bool    # destruction_ms() >= 0 and age >= destruction_ms()
 func validate() -> PackedStringArray
 
 # res://sim/time_exchange/vessel_state.gd
 class_name VesselState extends RefCounted
 signal age_changed(old_ms: int, new_ms: int)
+signal struck_off_changed(struck: bool)   # emitted by TimeLedger right after the age_changed that crossed destruction_ms()
 var id: StringName
 var kind: ObjectClass.Kind
 var lifeline: Lifeline
@@ -111,32 +120,41 @@ func headroom_ms() -> int      # lifeline.life_ms - age_ms
 func level() -> float
 func chroma() -> float
 func phase() -> StringName
+func has_reached(event_id: StringName) -> bool   # lifeline.has_reached(event_id, age_ms): what objectives read (P32)
+func is_struck_off() -> bool       # destroyed: lifeline.is_struck_off_at(age_ms) (P30)
+func until_struck_off_ms() -> int  # time it can still receive before destruction; MAX_VESSEL_MS when nothing destroys it
+func is_remittable() -> bool       # registered, not exempt, not PERSON, not struck off (P29, P30)
 
 # res://sim/time_exchange/exchange_check.gd
 class_name ExchangeCheck
-enum Reason { OK, MISSING, SAME_OBJECT, NOT_REGISTERED, LOCKED, PAST_EMPTY, FUTURE_FULL }
+enum Reason { OK, MISSING, SAME_OBJECT, NOT_REGISTERED, LOCKED, PAST_EMPTY, FUTURE_FULL, STRUCK_OFF }
+# checked in the order MISSING, SAME_OBJECT, NOT_REGISTERED, STRUCK_OFF, LOCKED, PAST_EMPTY, FUTURE_FULL
+const STRUCK_OFF_KEY: String = "exchange.reason.struck_off"   # loc/rules.csv
 static func evaluate(past: VesselState, future: VesselState) -> Reason
-static func max_transfer_ms(past: VesselState, future: VesselState) -> int
+static func evaluate_selection(vessel: VesselState) -> Reason   # may the T-01 select it at all: MISSING, NOT_REGISTERED, STRUCK_OFF, LOCKED or OK
+static func max_transfer_ms(past: VesselState, future: VesselState) -> int   # min(past.rewindable, future.headroom, future.until_struck_off)
 
 # res://sim/time_exchange/time_ledger.gd
 class_name TimeLedger extends RefCounted
 signal transferred(past_id: StringName, future_id: StringName, moved_ms: int)
 signal remitted(amount_ms: int)
+signal registered(state: VesselState)
+signal unregistered(state: VesselState)      # after the state left the book
 var remitted_ms: int
-func register(state: VesselState) -> void
+func register(state: VesselState) -> void    # refuses (push_error) a total above MAX_VESSEL_MS
 func unregister(id: StringName) -> void
 func has_state(id: StringName) -> bool
 func get_state(id: StringName) -> VesselState
 func states() -> Array[VesselState]
-func transfer(past_id: StringName, future_id: StringName, request_ms: int) -> int   # past rewinds, future advances; returns ms actually moved
+func transfer(past_id: StringName, future_id: StringName, request_ms: int) -> int   # past rewinds, future advances; returns ms actually moved; stops at the future's destruction
 func total_ms() -> int                       # sum of ages + remitted_ms; constant for the life of the ledger
-func remit() -> int                          # rewinds every non-exempt registered vessel to its floor, adds to remitted_ms
+func remit() -> int                          # rewinds every is_remittable() vessel to its floor, adds to remitted_ms
 func snapshot() -> Dictionary                # plain data
-func restore(snapshot: Dictionary) -> void   # emits age_changed for every changed vessel
+func restore(snapshot: Dictionary) -> void   # emits age_changed (then struck_off_changed if it crossed) for every changed vessel
 
 # res://sim/time_exchange/transfer_session.gd
 class_name TransferSession extends RefCounted
-enum Stop { RUNNING, RELEASED, PAST_EMPTY, FUTURE_FULL, INVALID }
+enum Stop { RUNNING, RELEASED, PAST_EMPTY, FUTURE_FULL, INVALID, STRUCK_OFF }   # STRUCK_OFF: a side is struck off, usually the future this session just destroyed
 func _init(ledger: TimeLedger, past_id: StringName, future_id: StringName, rate_ms_per_s: int) -> void
 func step(delta_s: float) -> int             # ramps up over 0.4 s, carries the sub-millisecond remainder; returns ms moved this step
 func release() -> void
@@ -144,7 +162,13 @@ var moved_ms: int
 var stop: Stop
 ```
 
-Invariants (unit-tested, including a randomized test over thousands of transfers): `total_ms()` never changes; no age leaves `[rewind_floor_ms, life_ms]`; `transfer` is exact in integers; `restore(snapshot())` is the identity.
+Invariants (unit-tested, including a randomized test over thousands of transfers): `total_ms()` never changes; no age leaves `[rewind_floor_ms, life_ms]`; `transfer` is exact in integers; `restore(snapshot())` is the identity; a struck-off vessel's age changes only through `restore`; `remit()` takes exactly the remittable vessels.
+
+Rules of the lifeline state (docs/DECISIONS.md P29-P32, ADR 0011):
+- An event applies from its own age on (`at_ms <= age`, half-open). Looks, objectives and readouts read the same state (`phase_at`, `has_reached`); objectives are written as states, never as raw ages.
+- A vessel whose age reaches a destroying event is struck off: `ExchangeCheck` refuses it on either side (`Reason.STRUCK_OFF`, also from `evaluate_selection`), a transfer or held session stops exactly at the crossing (the time moved stays moved, the total is unchanged), and `remit()` leaves its whole age in the room as ash. Restoring an earlier age (R) un-strikes it.
+- `remit()` never takes people (`ObjectClass.Kind.PERSON`, locked or not), the exempt pocket watch, unregistered objects or struck-off objects.
+- One vessel, and one room's ledger, holds at most `TimeUnits.MAX_VESSEL_MS`. Facility-scale figures (the debt of 410 000 years, the 320 million sealed years above ground) are year-valued ledger numbers kept apart from vessels, never vessel ages.
 
 ## 4. `core/data` and autoloads
 
@@ -181,7 +205,7 @@ class_name StageDef extends Resource
 func validate() -> PackedStringArray
 ```
 
-Data lives in `res://data/archetypes/*.tres` and `res://data/stages/*.tres`. `Database.archetype(id: StringName) -> ObjectArchetype`, `Database.stage(id: StringName) -> StageDef`, `Database.stage_ids() -> Array[StringName]`.
+Data lives in `res://data/archetypes/*.tres` and `res://data/stages/*.tres`. Every archetype whose material can give out has one destroying lifeline event where it does (`LifelineEvent.destroys`); a storage object's lifeline is its dial and has none. The edu_01 lifelines are tabled at the end of `docs/design/30-stage-edu-01.md`. `Database.archetype(id: StringName) -> ObjectArchetype`, `Database.stage(id: StringName) -> StageDef`, `Database.stage_ids() -> Array[StringName]`.
 
 `Events` (signals only). Node-typed arguments are declared `Node` and may be `null`.
 
@@ -203,6 +227,8 @@ signal subtitle(speaker_key: String, text_key: String, seconds: float)
 signal quality_changed(tier: int)
 ```
 
+The exchange rules announce through these signals only; their text keys live in `loc/rules.csv` (keys, `ko`, `en`): `notice` with `StageRoot.CARRY_OUT_NOTICE_KEY` ("notice.carried_out", "반출 결재.") when carrying a traded object out closed a room's books, and with `TransferDriver.STRUCK_OFF_NOTICE_KEY` ("notice.struck_off") right after the `transfer_stopped` of a transfer that destroyed its future object (`reason` = `TransferSession.Stop.STRUCK_OFF`). A struck-off target's readout uses `ExchangeCheck.STRUCK_OFF_KEY`.
+
 `Stages.load_stage(id: StringName) -> void`, `Stages.current() -> StageRoot` (may be null), `Stages.unload() -> void`.
 
 ## 5. Stage and components
@@ -210,17 +236,25 @@ signal quality_changed(tier: int)
 ```gdscript
 # res://core/stage/stage_root.gd — root script of every stage scene, in group "stage_root"
 class_name StageRoot extends Node3D
+const CARRY_OUT_NOTICE_KEY: String = "notice.carried_out"   # loc/rules.csv
+const NOTICE_SECONDS: float = 2.5
 @export var stage_id: StringName
 var ledger: TimeLedger
+func definition() -> StageDef
 func rate_ms_per_s() -> int                  # StageDef.rate_override or the scale default
-func reset_room() -> void                    # ledger.restore(entry snapshot); emits Events.stage_reset
+func reset_room() -> void                    # restores the newest baseline (settling this frame's carry-outs first); emits Events.stage_reset
+func baseline_ms() -> int                    # the total reset_room() returns to; always == ledger.total_ms()
 func set_objective(id: StringName, done: bool) -> void
+func track_objective(objective_id: StringName, vessel: VesselState, event_id: StringName, done_when_reached: bool = false) -> void   # objective follows has_reached(event_id) (P32)
+func is_objective_done(id: StringName) -> bool
+func objectives_done() -> bool
 func remit() -> int                          # emits remit_started, ledger.remit(), remitted, stage_completed
 static func find(from: Node) -> StageRoot    # nearest ancestor in group "stage_root"
 
 # res://entities/components/time_vessel.gd — child of a prop root; in group "time_vessels"
 class_name TimeVessel extends Node
 signal age_applied(age_ms: int, level: float, phase: StringName)
+signal struck_off_changed(struck: bool)      # after the age_applied of the same change; from _ready when it enters destroyed
 @export var archetype_id: StringName
 @export var initial_age: String = ""         # "" = archetype default
 @export var port: NodePath                   # Marker3D at the port fitting
@@ -229,12 +263,26 @@ var archetype: ObjectArchetype
 func port_global_position() -> Vector3
 func display_name() -> String                # translated
 func dominant_color() -> Color
+func is_struck_off() -> bool
 static func find_for(node: Node) -> TimeVessel   # walks up from a collider to the prop root and returns its vessel, or null
 
 # res://entities/components/temporal_prop.gd — base script for prop roots
 class_name TemporalProp extends Node3D
 var vessel: TimeVessel
 func _apply_age(age_ms: int, level: float, phase: StringName) -> void   # override: drive meshes, animation, lights by age
+func _apply_struck_off(struck: bool) -> void  # override: show ash or dust; called from _ready with the entry state, then on every change
+
+# res://entities/components/transfer_driver.gd — one held T-01 transfer between two TimeVessels
+class_name TransferDriver extends RefCounted
+const STRUCK_OFF_NOTICE_KEY: String = "notice.struck_off"   # loc/rules.csv
+const NOTICE_SECONDS: float = 2.5
+var past: TimeVessel
+var future: TimeVessel
+var session: TransferSession
+func _init(past_vessel: TimeVessel, future_vessel: TimeVessel) -> void
+func step(delta_s: float) -> int
+func release() -> void
+func is_running() -> bool
 
 # res://entities/components/interactable.gd — in group "interactables"
 class_name Interactable extends Node
@@ -254,7 +302,8 @@ func end_flow() -> void
 
 Rules:
 - A prop scene root is a `Node3D` with a script extending `TemporalProp`, a `TimeVessel` child, a `ChromaDriver` child, a `Marker3D` port, a `PortFitting` instance at the port (brass fitting with a pilot light), and a collider on physics layer `interactable`.
-- `TimeVessel._ready` builds its `VesselState` from the archetype, registers it with `StageRoot.find(self).ledger`, and applies the first age. On `state.age_changed` it calls `ChromaDriver.set_chroma(state.chroma())` and emits `age_applied`.
+- `TimeVessel._ready` builds its `VesselState` from the archetype, registers it with `StageRoot.find(self).ledger`, and applies the first age. On `state.age_changed` it calls `ChromaDriver.set_chroma(state.chroma())` and emits `age_applied`; on `state.struck_off_changed` it emits `struck_off_changed`, and the prop's colour drains to grey (`ChromaDriver.set_struck_off(struck)` of the rendering module, wired at integration).
+- A prop is in a room exactly while it is inside that room's `StageRoot` subtree, so whatever carries a prop keeps it inside the subtree while the player is in the room and moves it out only at the threshold. Leaving the subtree with a vessel that traded since the room's baseline closes the room's books (P28, ADR 0010): the room takes a fresh baseline of every vessel still in it, the leaving vessel is settled, R returns to the newest baseline, and a vessel that comes back joins with the age it has then. Leaving and coming back within one frame is a move inside the room.
 - Registered geometry uses `chroma_object.gdshader` and render layer `props`. Everything else uses `world_mono.gdshader` and layer `world`.
 - Lights are neutral (white/grey). Colour enters only through chroma-bearing surfaces, conduits and the reservoir.
 
