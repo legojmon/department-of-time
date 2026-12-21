@@ -9,6 +9,13 @@ game/.import/
 game/export/
 game/build/
 
+# Per-machine setting overrides and gdUnit4 reports (reports normally go to build/)
+game/override.cfg
+game/reports/
+
+# Exports, captures, logs and test reports
+build/
+
 # Python
 __pycache__/
 *.pyc

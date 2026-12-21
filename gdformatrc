@@ -1,0 +1,6 @@
+# gdformat configuration (gdtoolkit 4.8.0). See docs/tech/research/architecture.md section 4.1.
+excluded_directories: !!set
+  .git: null
+  .godot: null
+  addons: null
+line_length: 100
