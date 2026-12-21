@@ -5,10 +5,13 @@
     python tools/assets/process.py --only 'office_*'     build selected assets (fnmatch on ids)
     python tools/assets/process.py --credits             only regenerate CREDITS.md and provenance.json
     python tools/assets/process.py --all --prune         also delete asset folders no manifest entry produces
+    python tools/assets/process.py --audit               offline check of game/assets (CI; no cache needed)
 
 Per asset: texture downscaling by policy, ORM packing, glTF patching (AO slot, culling, glass marker), Godot
 .import sidecars written before the first import, an ORMMaterial3D for materials, and asset.json metadata.
 Re-runs are incremental (stamps in the cache); --force rebuilds. Run `fetch.py --sync` first.
+`--audit` needs no cache or network (CI): stray or hand-added files, non-allow-listed licences, sidecars that lost
+their presets, and stale CREDITS.md / provenance.json are reported and the exit status is 1.
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dot_assets import credits, pipeline  # noqa: E402
+from dot_assets import audit, credits, pipeline  # noqa: E402
 from dot_assets.config import default_paths, setup_logging  # noqa: E402
 from dot_assets.lock import LockError, check_against_manifest, load_lock  # noqa: E402
 from dot_assets.manifest import ManifestError, load_manifest  # noqa: E402
@@ -38,6 +41,8 @@ def build_parser() -> argparse.ArgumentParser:
     sel.add_argument("--all", action="store_true", help="process every asset in the manifest")
     sel.add_argument("--only", nargs="+", metavar="ID", help="process asset ids matching these fnmatch patterns")
     sel.add_argument("--credits", action="store_true", help="only regenerate credits and provenance")
+    sel.add_argument("--audit", action="store_true",
+                     help="offline check of game/assets against manifest, lock, sidecar presets and credits")
     p.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1),
                    help="worker processes (default: cores - 1)")
     p.add_argument("--force", action="store_true", help="ignore stamps and rebuild")
@@ -59,6 +64,13 @@ def main(argv: list[str] | None = None) -> int:
     except (ManifestError, LockError) as exc:
         log.error("%s", exc)
         return 2
+    if args.audit:
+        found = audit.audit(manifest, lock, paths.game_assets, paths.credits, paths.licenses)
+        for problem in found:
+            log.error("audit: %s", problem)
+        log.info("audit: %s (%d assets, %s)", "OK" if not found else f"{len(found)} problems", len(manifest.assets),
+                 paths.game_assets)
+        return 1 if found else 0
     problems = check_against_manifest(lock, {e.id: e.fetch_digest() for e in manifest.assets})
     if problems:
         for p in problems:
@@ -84,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as exc:  # noqa: BLE001 - report every failing asset, keep the others
                 failed += 1
                 log.error("%s: %s", e.id, exc)
-        for e in heavy:  # Blender builds run one at a time; they are internally parallel
+        for e in heavy:  # character builds run one at a time in this process (numpy, memory-heavy)
             try:
                 results.append(pipeline.process_asset(e, lock.assets[e.id], paths, force=args.force))
             except Exception as exc:  # noqa: BLE001

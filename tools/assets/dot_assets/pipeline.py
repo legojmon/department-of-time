@@ -95,11 +95,13 @@ def renamed_for_size(name: str, longest: int) -> str:
     return f"{stem}_{label}{dot}{ext}"
 
 
-def _texture_sidecar(role: str) -> SidecarSpec:
+def texture_sidecar_spec(role: str) -> SidecarSpec:
+    """Sidecar the pipeline writes for a texture of `role` (also what `audit` expects to find)."""
     return SidecarSpec("texture", "CompressedTexture2D", sidecars.texture_params(role))
 
 
-def _scene_sidecar(entry: AssetEntry) -> SidecarSpec:
+def scene_sidecar_spec(entry: AssetEntry) -> SidecarSpec:
+    """Scene sidecar for a model or character entry (also what `audit` expects to find)."""
     overrides = dict(entry.scene_import)
     if entry.registered:
         overrides.setdefault("light_baking", "dynamic")   # registered props move and change; no lightmap UV2
@@ -214,7 +216,7 @@ def stage_material(entry: AssetEntry, locked: LockedAsset, paths: Paths, root: P
         maps[role] = name
         staged.info.setdefault("textures", {})[name] = {"role": role, "size": [w, h]}
         if "sidecars" in entry.process:
-            staged.sidecars[name + ".import"] = _texture_sidecar(role)
+            staged.sidecars[name + ".import"] = texture_sidecar_spec(role)
     real_size = _real_size_m(entry, locked)
     if "material_tres" in entry.process:
         (root / f"{entry.id}.tres").write_text(_material_tres(entry, maps, real_size), encoding="utf-8",
@@ -253,7 +255,7 @@ def _stage_gltf_bundle(entry: AssetEntry, root: Path, gltf_src: Path, bin_src: P
             w, h = textures.image_size(src)
         staged.info.setdefault("textures", {})[out_rel] = {"role": role, "size": [w, h]}
         if "sidecars" in entry.process:
-            staged.sidecars[out_rel + ".import"] = _texture_sidecar(role)
+            staged.sidecars[out_rel + ".import"] = texture_sidecar_spec(role)
     missing = referenced - {t[0] for t in texture_files}
     if missing:
         raise ProcessError(f"{entry.id}: glTF references images that were not fetched: {sorted(missing)}")
@@ -269,10 +271,10 @@ def _stage_gltf_bundle(entry: AssetEntry, root: Path, gltf_src: Path, bin_src: P
     elif uri_map or bin_name:
         gltf_mod.patch_document(doc, uri_map=uri_map, buffer_uri=bin_name, add_ao=False)
     gltf_mod.save(doc, root / f"{entry.id}.gltf")
-    if bin_src is not None:
+    if bin_src is not None and bin_name is not None:
         shutil.copyfile(bin_src, root / bin_name)
     if "scene_sidecar" in entry.process:
-        staged.sidecars[f"{entry.id}.gltf.import"] = _scene_sidecar(entry)
+        staged.sidecars[f"{entry.id}.gltf.import"] = scene_sidecar_spec(entry)
     staged.info["materials"] = [m.get("name", "") for m in doc.get("materials", [])]
     staged.info["nodes"] = [n.get("name", "") for n in doc.get("nodes", [])]
     staged.info["triangles"] = count_triangles(doc)
@@ -343,7 +345,7 @@ def stage_hdri(entry: AssetEntry, locked: LockedAsset, paths: Paths, root: Path)
     else:
         shutil.copyfile(src, root / name)
     if "sidecars" in entry.process:
-        staged.sidecars[name + ".import"] = _texture_sidecar("hdri")
+        staged.sidecars[name + ".import"] = texture_sidecar_spec("hdri")
     staged.info["hdri"] = {"file": name, "resolution": entry.variant.get("resolution")}
     return staged
 
