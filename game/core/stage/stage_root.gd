@@ -1,20 +1,38 @@
 class_name StageRoot
 extends Node3D
-## Root script of every stage scene: owns the room's [TimeLedger] and its objectives.
+## Root script of every stage scene: owns the room's [TimeLedger], its baseline and its
+## objectives.
 ##
 ## The ledger exists from construction, so the TimeVessels inside the scene register with it
 ## in their own [code]_ready()[/code], which runs before this node's. [method _ready] then
-## records every vessel's entry age and floor, and a vessel that registers later (a prop
-## carried in or spawned) is recorded when it arrives; [method reset_room] returns every
-## vessel in the room to its record. Records follow the vessel, not its ledger id, so a prop
-## moved inside the room is still reset with the others and the total stays the same. The
-## rate, title and
-## objectives come from the [StageDef] with [member stage_id]; a stage without a definition
-## (a test fixture) still has a working ledger but a rate of 0, so nothing can transfer.
-## State changes are announced on [code]Events[/code].
+## takes the room's baseline: every vessel's age and floor, and the remitted time. A vessel
+## that registers later (a prop carried in or spawned) joins the baseline with the age it
+## arrives with, and [method reset_room] (R) returns every vessel in the room to its
+## baseline. The baseline follows the vessel, not its ledger id, so a prop moved inside the
+## room is still reset with the others.
+## [br][br]
+## Carrying a traded object out closes the books (docs/DECISIONS.md P28, ADR 0010): when a
+## vessel that took part in a transfer since the baseline, or no longer matches it (it was
+## remitted), leaves this node's subtree, the room takes a fresh baseline of every vessel
+## still in it and announces [constant CARRY_OUT_NOTICE_KEY]. The leaving vessel is settled
+## with the state it left in: R no longer touches it, and if it comes back it joins with the
+## age it has then. Leaving is confirmed at the end of the frame, so a prop that leaves and
+## comes back within one frame (moved inside the room) closes nothing, and neither does
+## unloading the whole room. So no R ever makes or destroys time: [method baseline_ms]
+## always equals the ledger total.
+## [br][br]
+## The rate, title and objectives come from the [StageDef] with [member stage_id]; a stage
+## without a definition (a test fixture) still has a working ledger but a rate of 0, so
+## nothing can transfer. State changes are announced on [code]Events[/code]. A stage script
+## that overrides [method _ready] or [method _exit_tree] must call the base method.
 
 ## Group every stage root is in.
 const GROUP: StringName = &"stage_root"
+## Translation key (game/loc/rules.csv) of the notice shown when carrying a traded object
+## out closed the room's books (docs/DECISIONS.md P28): "반출 결재."
+const CARRY_OUT_NOTICE_KEY: String = "notice.carried_out"
+## Seconds the carry-out notice stays on screen.
+const NOTICE_SECONDS: float = 2.5
 
 ## Id of the [StageDef] of this stage.
 @export var stage_id: StringName = &""
@@ -22,9 +40,16 @@ const GROUP: StringName = &"stage_root"
 ## The room's book of time. Written only through its own methods.
 var ledger: TimeLedger = TimeLedger.new()
 
-var _entry_remitted_ms: int = 0
-## Age and floor of each vessel when it entered the room, keyed by its ledger record.
-var _entry_records: Dictionary[VesselState, PackedInt64Array] = {}
+## Remitted time at the baseline.
+var _baseline_remitted_ms: int = 0
+## Age and floor of each vessel at the room's baseline, keyed by its ledger record.
+var _baseline: Dictionary[VesselState, PackedInt64Array] = {}
+## Vessels that took part in a transfer since the baseline.
+var _traded: Dictionary[VesselState, bool] = {}
+## Vessels that left the ledger this frame, each with whether its leaving closes the books.
+## Confirmed at the end of the frame unless the vessel registers here again first.
+var _departures: Dictionary[VesselState, bool] = {}
+var _confirm_queued: bool = false
 var _objectives: Dictionary[StringName, bool] = {}
 ## Objectives kept in step with a lifeline state, by objective id.
 var _tracked: Dictionary[StringName, _Tracked] = {}
@@ -46,12 +71,12 @@ class _Tracked:
 func _init() -> void:
 	add_to_group(GROUP)
 	ledger.registered.connect(_on_vessel_registered)
+	ledger.unregistered.connect(_on_vessel_unregistered)
+	ledger.transferred.connect(_on_transferred)
 
 
 func _ready() -> void:
-	_entry_remitted_ms = ledger.remitted_ms
-	for state: VesselState in ledger.states():
-		_record_entry(state)
+	_take_baseline()
 	var stage_def: StageDef = definition()
 	if stage_def == null:
 		Log.warn(&"stage", "%s: no stage definition '%s', transfers are off" % [name, stage_id])
@@ -62,6 +87,11 @@ func _ready() -> void:
 		&"stage",
 		"%s ready: %d vessels, total %s" % [stage_id, ledger.states().size(), _total_text()]
 	)
+
+
+func _exit_tree() -> void:
+	# The whole room is leaving (unloaded, not carried): its vessels left with it.
+	_departures.clear()
 
 
 ## The [StageDef] of this stage, or null when [member stage_id] has none.
@@ -76,12 +106,26 @@ func rate_ms_per_s() -> int:
 	return stage_def.rate_ms_per_s() if stage_def != null else 0
 
 
-## Returns every vessel in the room to the age and floor it had on entry (the R key), and
-## the remitted time to its entry value, then emits [signal EventBus.stage_reset].
+## Returns every vessel in the room to its age and floor at the newest baseline (the R key),
+## and the remitted time to its baseline value, then emits [signal EventBus.stage_reset].
+## Objects carried out during this frame are settled first, as at the end of the frame.
 func reset_room() -> void:
-	ledger.restore(_entry_book())
-	Log.info(&"stage", "%s reset to entry, total %s" % [stage_id, _total_text()])
+	_confirm_departures()
+	ledger.restore(_baseline_book())
+	_traded.clear()
+	Log.info(&"stage", "%s reset to its baseline, total %s" % [stage_id, _total_text()])
 	Events.stage_reset.emit(stage_id)
+
+
+## The room total that [method reset_room] returns to: the baseline age of every vessel in
+## the room plus the baseline remitted time. Always equal to [method TimeLedger.total_ms],
+## because no reset makes or destroys time.
+func baseline_ms() -> int:
+	var total: int = _baseline_remitted_ms
+	for state: VesselState in ledger.states():
+		var record: PackedInt64Array = _baseline.get(state, _record_of(state))
+		total += record[0]
+	return total
 
 
 ## Marks objective [param id] done or not done and emits
@@ -162,6 +206,70 @@ static func find(from: Node) -> StageRoot:
 	return null
 
 
+## Makes the current state of every vessel in the room, and the remitted time, the
+## baseline that [method reset_room] returns to.
+func _take_baseline() -> void:
+	_baseline.clear()
+	for state: VesselState in ledger.states():
+		_baseline[state] = _record_of(state)
+	_baseline_remitted_ms = ledger.remitted_ms
+	_traded.clear()
+
+
+## Settles the vessels that left the room this frame and, when one of them traded, closes
+## the books with a fresh baseline and the carry-out notice.
+func _confirm_departures() -> void:
+	_confirm_queued = false
+	if _departures.is_empty():
+		return
+	var settled: PackedStringArray = []
+	for state: VesselState in _departures:
+		_baseline.erase(state)
+		_traded.erase(state)
+		if _departures[state]:
+			settled.append("'%s' at %s" % [state.id, TimeUnits.format_ledger(state.age_ms)])
+	_departures.clear()
+	if settled.is_empty():
+		return
+	_take_baseline()
+	Log.info(
+		&"stage",
+		(
+			"%s: carried out %s; books closed, new baseline %s"
+			% [stage_id, ", ".join(settled), _total_text()]
+		)
+	)
+	Events.notice.emit(CARRY_OUT_NOTICE_KEY, NOTICE_SECONDS)
+
+
+func _on_vessel_registered(state: VesselState) -> void:
+	if not is_node_ready():
+		return
+	if _departures.has(state):
+		# Back within the frame it left in: moved inside the room.
+		_departures.erase(state)
+	elif not _baseline.has(state):
+		# Carried in, spawned or come back: it joins with the age it has now.
+		_baseline[state] = _record_of(state)
+
+
+func _on_vessel_unregistered(state: VesselState) -> void:
+	if not is_node_ready() or not is_inside_tree():
+		return
+	var record: PackedInt64Array = _baseline.get(state, _record_of(state))
+	_departures[state] = _traded.has(state) or record != _record_of(state)
+	if not _confirm_queued:
+		_confirm_queued = true
+		_confirm_departures.call_deferred()
+
+
+func _on_transferred(past_id: StringName, future_id: StringName, _moved_ms: int) -> void:
+	for id: StringName in [past_id, future_id]:
+		var state: VesselState = ledger.get_state(id)
+		if state != null:
+			_traded[state] = true
+
+
 func _untrack(objective_id: StringName) -> void:
 	var tracked: _Tracked = _tracked.get(objective_id)
 	if tracked == null:
@@ -177,30 +285,25 @@ func _on_tracked_age_changed(_old_ms: int, _new_ms: int, objective_id: StringNam
 		set_objective(objective_id, tracked.is_done())
 
 
-func _record_entry(state: VesselState) -> void:
-	_entry_records[state] = PackedInt64Array([state.age_ms, state.rewind_floor_ms])
-
-
-func _on_vessel_registered(state: VesselState) -> void:
-	if is_node_ready() and not _entry_records.has(state):
-		_record_entry(state)
-
-
-## The entry records of the vessels in the ledger now, as a [method TimeLedger.snapshot].
-func _entry_book() -> Dictionary:
+## The baseline of the vessels in the ledger now, as a [method TimeLedger.snapshot].
+func _baseline_book() -> Dictionary:
 	var vessels: Dictionary = {}
 	for state: VesselState in ledger.states():
-		var current: PackedInt64Array = [state.age_ms, state.rewind_floor_ms]
-		var entry: PackedInt64Array = _entry_records.get(state, current)
+		var record: PackedInt64Array = _baseline.get(state, _record_of(state))
 		vessels[String(state.id)] = {
-			TimeLedger.SNAPSHOT_AGE: entry[0],
-			TimeLedger.SNAPSHOT_FLOOR: entry[1],
+			TimeLedger.SNAPSHOT_AGE: record[0],
+			TimeLedger.SNAPSHOT_FLOOR: record[1],
 		}
 	return {
-		TimeLedger.SNAPSHOT_REMITTED: _entry_remitted_ms,
+		TimeLedger.SNAPSHOT_REMITTED: _baseline_remitted_ms,
 		TimeLedger.SNAPSHOT_VESSELS: vessels,
 	}
 
 
 func _total_text() -> String:
 	return TimeUnits.format_ledger(ledger.total_ms())
+
+
+## Age and floor of [param state] now.
+static func _record_of(state: VesselState) -> PackedInt64Array:
+	return PackedInt64Array([state.age_ms, state.rewind_floor_ms])
