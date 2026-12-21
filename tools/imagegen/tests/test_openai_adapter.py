@@ -84,6 +84,62 @@ def test_budget_cap_refuses(repo: RepoPaths, style: Style) -> None:
     assert transport.calls == []
 
 
+def test_budget_cap_counts_prompt_text(repo: RepoPaths, style: Style) -> None:
+    [plan] = _plans(repo, style, [texture_request(tier="final")])
+    assert plan.cost_usd is not None and plan.prompt_usd is not None and plan.prompt_usd > 0
+    transport = FakeTransport()
+    with pytest.raises(RefusedError, match=r"image output \+ prompt text\) exceeds the cap"):
+        run_batch([plan], repo, api_key="sk-test", transport=transport, assume_yes=True,
+                  max_usd=plan.cost_usd + plan.prompt_usd / 2)
+    assert transport.calls == []
+
+
+def test_preflight_refuses_lfs_pointer_and_unreadable_references(repo: RepoPaths, style: Style) -> None:
+    """A checkout without LFS content would otherwise upload the pointer text as a 'picture'."""
+    anchors = repo.art / "style" / "anchors" / "v1"
+    anchors.mkdir(parents=True)
+    (anchors / "tone.png").write_text("version https://git-lfs.github.com/spec/v1\noid sha256:" + "a" * 64
+                                      + "\nsize 123\n", encoding="utf-8")
+    (anchors / "board.png").write_bytes(b"not an image")
+    refs = [{"path": "art/style/anchors/v1/tone.png", "role": "tone"},
+            {"path": "art/style/anchors/v1/board.png", "role": "materials"}]
+    transport = FakeTransport()
+    with pytest.raises(RefusedError) as info:
+        run_batch(_plans(repo, style, [texture_request(references=refs)]), repo, api_key="sk-test",
+                  transport=transport, assume_yes=True)
+    assert "is a Git LFS pointer" in str(info.value) and "is not a readable image" in str(info.value)
+    assert transport.calls == []
+
+
+def test_preflight_refuses_manifests_outside_art_requests(repo: RepoPaths, style: Style, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    path = write_manifest(repo, [texture_request()])
+    moved = tmp_path / "elsewhere" / path.name
+    moved.parent.mkdir()
+    path.rename(moved)
+    plans = plan_batch(load_batch(moved, repo, style), repo)
+    transport = FakeTransport()
+    with pytest.raises(RefusedError, match="requests of record live in art/requests"):
+        run_batch(plans, repo, api_key="sk-test", transport=transport, assume_yes=True)
+    assert transport.calls == [] and not repo.review_dir.exists()
+
+
+def test_valid_references_are_sent_as_data_urls(repo: RepoPaths, style: Style) -> None:
+    from conftest import png_bytes
+
+    ref = repo.art / "style" / "anchors" / "v1" / "tone.png"
+    ref.parent.mkdir(parents=True)
+    ref.write_bytes(png_bytes(64, 64))
+    transport = FakeTransport()
+    written = run_batch(_plans(repo, style, [texture_request(
+        params={"n": 1}, references=[{"path": "art/style/anchors/v1/tone.png", "role": "tonal range"}])]),
+        repo, api_key="sk-test", transport=transport, assume_yes=True)
+    url, _, body = transport.calls[0]
+    assert url.endswith("/v1/images/edits") and body["model"] == "gpt-image-2.6-sunburst"
+    assert body["images"][0]["image_url"].startswith("data:image/png;base64,")
+    side = read_sidecar(written[0].with_name(written[0].stem + ".prov.json"))
+    assert side["references"][0]["path"] == "art/style/anchors/v1/tone.png" and len(side["references"][0]["sha256"]) == 64
+
+
 def test_unconfirmed_send_refuses(repo: RepoPaths, style: Style) -> None:
     transport = FakeTransport()
     with pytest.raises(RefusedError, match="not confirmed"):
@@ -138,6 +194,25 @@ def test_base_url_and_org_headers_from_env(repo: RepoPaths, style: Style, monkey
     run_batch(_plans(repo, style, [texture_request()]), repo, api_key="sk-test", transport=transport, assume_yes=True)
     url, headers, _ = transport.calls[0]
     assert url == "http://localhost:9/v1/images/generations" and headers["OpenAI-Project"] == "proj_test"
+
+
+def test_dry_run_shows_the_effective_base_url(repo: RepoPaths, monkeypatch: pytest.MonkeyPatch,
+                                               capsys: pytest.CaptureFixture[str]) -> None:
+    write_manifest(repo, [texture_request()], name="proxy")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://proxy.example.test/")
+    assert cli.main(["--root", str(repo.root), "run", "proxy"]) == 0
+    assert "POST https://proxy.example.test/v1/images/generations" in capsys.readouterr().out
+
+
+def test_timeouts_warn_that_the_request_may_be_billed(monkeypatch: pytest.MonkeyPatch) -> None:
+    import requests
+
+    def slow(*args: object, **kwargs: object) -> None:
+        raise requests.ReadTimeout("read timed out")
+
+    monkeypatch.setattr(requests, "post", slow)
+    with pytest.raises(oa.OpenAIError, match="may still have been processed and billed"):
+        oa.requests_transport("https://api.invalid/v1/images/generations", {}, b"{}", 1.0)
 
 
 def test_network_errors_become_api_errors(monkeypatch: pytest.MonkeyPatch) -> None:

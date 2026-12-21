@@ -92,9 +92,17 @@ def requests_transport(url: str, headers: Mapping[str, str], body: bytes, timeou
 
     try:
         resp = requests.post(url, data=body, headers=dict(headers), timeout=timeout)
-    except requests.RequestException as exc:  # connection, TLS, timeout: nothing was billed that we can see
+    except requests.Timeout as exc:  # the server may still finish (and bill) the request
+        raise OpenAIError(0, "timeout", f"no answer within {timeout:.0f} s ({exc}); the request may still have "
+                          "been processed and billed: check the usage page before sending it again") from exc
+    except requests.RequestException as exc:  # connection or TLS failure before an answer
         raise OpenAIError(0, "network_error", f"{type(exc).__name__}: {exc}") from exc
     return HttpResponse(resp.status_code, dict(resp.headers), resp.content)
+
+
+def base_url() -> str:
+    """API base URL: ``$OPENAI_BASE_URL`` (for a proxy) or the public endpoint. The key is sent there."""
+    return os.environ.get(BASE_URL_ENV, "").strip().rstrip("/") or DEFAULT_BASE_URL
 
 
 def api_key_from_env() -> str | None:
@@ -113,7 +121,7 @@ def send(
     """POST one request. Returns ``(response_json, headers)`` or raises ``OpenAIError``. No retries."""
     if not api_key:
         raise OpenAIError(0, "no_api_key", f"{KEY_ENV} is not set")
-    base = os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL).rstrip("/")
+    base = base_url()
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     if os.environ.get(ORG_ENV):
         headers["OpenAI-Organization"] = os.environ[ORG_ENV]

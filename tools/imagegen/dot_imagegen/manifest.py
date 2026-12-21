@@ -31,7 +31,7 @@ import hashlib
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 import yaml
@@ -65,6 +65,7 @@ REQUEST_KEYS = frozenset(
 )
 BATCH_KEYS = frozenset({"schema", "batch", "title", "owner", "budget_usd", "defaults", "requests", "notes"})
 MAX_REFERENCES = 3  # project rule (research 4.6); the API allows 16
+REFERENCE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp"})
 
 
 class ManifestError(ValueError):
@@ -133,6 +134,29 @@ class Batch:
         raise ManifestError([f"{self.path.name}: no request with id {request_id!r}"])
 
 
+def reference_problem(path: str, paths: RepoPaths, *, must_exist: bool = True) -> str | None:
+    """Why ``path`` may not be used as a reference image, or None.
+
+    References are uploaded to the provider, so they are confined to committed project art (rule R4,
+    research 4.6): a repository-relative path under ``art/`` (anchors, approved outputs, engine
+    captures copied there first), never the review queue, the inbox, contact sheets or anything
+    outside the repository.
+    """
+    if PureWindowsPath(path).drive or PureWindowsPath(path).is_absolute() or PurePosixPath(path).is_absolute():
+        return f"reference {path!r} must be a repository-relative path under art/"
+    resolved = (paths.root / path).resolve()
+    if not paths.is_under(resolved, paths.art):
+        return f"reference {path!r} must be inside art/ (copy engine captures into art/ and commit them first)"
+    for forbidden in (paths.review_dir, paths.inbox_dir, paths.sheets_dir, paths.requests_dir):
+        if paths.is_under(resolved, forbidden):
+            return f"reference {path!r} may not come from {paths.rel(forbidden)} (unreviewed or scratch files)"
+    if resolved.suffix.lower() not in REFERENCE_SUFFIXES:
+        return f"reference {path!r} must be one of {sorted(REFERENCE_SUFFIXES)}"
+    if must_exist and not resolved.is_file():
+        return f"reference not found: {path}"
+    return None
+
+
 def _request(raw: Mapping[str, Any], defaults: Mapping[str, Any], where: str, paths: RepoPaths,
              problems: list[str], check_references: bool) -> Request | None:
     data = {**defaults, **raw}
@@ -147,7 +171,7 @@ def _request(raw: Mapping[str, Any], defaults: Mapping[str, Any], where: str, pa
     start = len(problems)
 
     use = data.get("use")
-    if use not in USES:
+    if not isinstance(use, str) or use not in USES:
         problems.append(f"{where}: unknown use {use!r}; one of {sorted(USES)}")
         return None
     spec = USES[use]
@@ -206,8 +230,9 @@ def _request(raw: Mapping[str, Any], defaults: Mapping[str, Any], where: str, pa
             problems.append(f"{where}: references[{i}] needs `path` and `role`")
             continue
         references.append(Reference(ref["path"], " ".join(ref["role"].split())))
-        if check_references and not (paths.root / ref["path"]).is_file():
-            problems.append(f"{where}: reference not found: {ref['path']}")
+        problem = reference_problem(ref["path"], paths, must_exist=check_references)
+        if problem:
+            problems.append(f"{where}: {problem}")
     if len(references) > MAX_REFERENCES:
         problems.append(f"{where}: at most {MAX_REFERENCES} reference images per request (project rule)")
 
@@ -246,6 +271,7 @@ def _request(raw: Mapping[str, Any], defaults: Mapping[str, Any], where: str, pa
 
     if len(problems) > start:
         return None
+    assert isinstance(subject, str) and isinstance(template, str) and isinstance(ship_intent, str)  # checked above
     return Request(
         id=rid, use=use, subject=subject, template=template, variant=data.get("variant"), provider=provider,
         model=model, tier=tier, params=params, slots=dict(slots), blocks=blocks, references=references,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 from . import __version__
 from . import openai_api as oa
 from .disclosure import render_markdown
-from .manifest import Batch, ManifestError, load_all, load_batch
+from .manifest import Batch, ManifestError, load_all
 from .paths import LayoutError, RepoPaths
 from .pipeline import DEFAULT_MAX_USD, SOURCES, PlannedRequest, RefusedError, plan_batch, record_files, run_batch, totals
 from .promote import PromoteError, compose, promote, texture
@@ -30,13 +31,18 @@ EXIT_OK, EXIT_FAIL, EXIT_REFUSED, EXIT_API = 0, 1, 2, 3
 
 # --------------------------------------------------------------------------------------- helpers
 def _manifest_path(paths: RepoPaths, value: str) -> Path:
-    p = Path(value)
-    if p.is_file():
-        return p.resolve()
-    for candidate in (paths.root / value, paths.requests_dir / value, paths.requests_dir / f"{value}.yaml"):
+    """Resolve a manifest name or path. Manifests are requests of record and must live in art/requests/."""
+    found: Path | None = None
+    for candidate in (Path(value), paths.root / value, paths.requests_dir / value, paths.requests_dir / f"{value}.yaml"):
         if candidate.is_file():
-            return candidate.resolve()
-    raise FileNotFoundError(f"manifest {value!r} not found (looked in {paths.rel(paths.requests_dir)})")
+            found = candidate.resolve()
+            break
+    if found is None:
+        raise FileNotFoundError(f"manifest {value!r} not found (looked in {paths.rel(paths.requests_dir)})")
+    if found.parent != paths.requests_dir.resolve() or found.suffix != ".yaml":
+        raise ValueError(f"manifest {value!r} must be a .yaml file directly in {paths.rel(paths.requests_dir)}/ "
+                         "(the request of record, committed before generating)")
+    return found
 
 
 def _load(paths: RepoPaths, value: str, *, check_references: bool = True) -> Batch:
@@ -46,6 +52,21 @@ def _load(paths: RepoPaths, value: str, *, check_references: bool = True) -> Bat
     others = [p for p in paths.requests_dir.glob("*.yaml") if p.resolve() != path] if paths.requests_dir.exists() else []
     batches = load_all(paths, style, [path, *others], check_references=check_references)
     return next(b for b in batches if b.path.resolve() == path)
+
+
+def _manifest_committed(paths: RepoPaths, manifest: Path) -> bool | None:
+    """True if Git tracks the manifest with no local changes, False if not, None if Git cannot tell."""
+    rel = paths.rel(manifest)
+    try:
+        tracked = subprocess.run(["git", "-C", str(paths.root), "ls-files", "--error-unmatch", "--", rel],
+                                 capture_output=True, text=True, timeout=30, check=False)
+        if tracked.returncode != 0:
+            return False if "did not match" in tracked.stderr else None
+        status = subprocess.run(["git", "-C", str(paths.root), "status", "--porcelain", "--", rel],
+                                capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return status.returncode == 0 and not status.stdout.strip()
 
 
 def _confirm(question: str) -> bool:
@@ -75,7 +96,7 @@ def _print_plan(batch: Batch, plans: list[PlannedRequest], *, bodies: bool, send
             if p.sendable:
                 out.write(f"  est. {p.tokens_per_image:,} output tokens/image, {_fmt_usd(p.cost_usd)} image output "
                           f"+ ~${p.prompt_usd:.4f} prompt text\n")
-                out.write(f"  POST {oa.DEFAULT_BASE_URL}{p.endpoint}\n")
+                out.write(f"  POST {oa.base_url()}{p.endpoint}\n")
                 body = json.dumps(oa.display_body(p.body or {}), ensure_ascii=False, indent=2)
                 out.write("  " + body.replace("\n", "\n  ") + "\n")
             else:
@@ -143,6 +164,9 @@ def cmd_run(paths: RepoPaths, a: argparse.Namespace) -> int:
         _print_plan(batch, plans, bodies=not a.summary, send=a.send)
     if not a.send:
         return EXIT_OK
+    if _manifest_committed(paths, batch.path) is False:
+        log.warning("%s has uncommitted changes: commit the request of record before generating "
+                    "(the sidecars store its sha256 either way)", paths.rel(batch.path))
     written = run_batch(plans, paths, api_key=oa.api_key_from_env(), include_blocked=a.include_blocked,
                         max_usd=a.max_usd, assume_yes=a.yes, confirm=_confirm)
     for f in written:

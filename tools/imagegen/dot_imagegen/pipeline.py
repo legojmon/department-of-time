@@ -17,10 +17,10 @@ from typing import Any
 
 from . import SIDECAR_SUFFIX
 from . import openai_api as oa
-from .manifest import Batch, Request
+from .manifest import Batch, Request, reference_problem
 from .paths import RepoPaths
 from .pricing import USD_PER_MTOK_IMAGE_OUT, estimate_usd, output_tokens, prompt_usd
-from .provenance import asset_id, file_sha256, image_info, new_master, next_index, write_sidecar
+from .provenance import asset_id, file_sha256, image_info, lfs_pointer_oid, new_master, next_index, write_sidecar
 
 log = logging.getLogger("imagegen.pipeline")
 
@@ -137,6 +137,36 @@ def store_asset(
 
 
 # ----------------------------------------------------------------------------------- openai run
+def preflight(plan: PlannedRequest, paths: RepoPaths) -> list[str]:
+    """Problems that would make a paid request useless or lose its output. Checked before anything is sent.
+
+    - The manifest must be ``art/requests/<batch>.yaml`` (the request of record; the sidecar stores its
+      repository path, so a manifest elsewhere would fail only after the images were paid for).
+    - Every reference must be a real image in ``art/`` (rule R4), not a Git LFS pointer left by a
+      checkout without LFS content, which would otherwise be uploaded as a "picture".
+    """
+    req = plan.request
+    problems: list[str] = []
+    manifest = plan.batch.path.resolve()
+    if manifest.parent != paths.requests_dir.resolve():
+        problems.append(f"{req.id}: manifest {plan.batch.path} is not in {paths.requests_dir}; "
+                        "requests of record live in art/requests/")
+    for ref in req.references:
+        why = reference_problem(ref.path, paths)
+        if why:
+            problems.append(f"{req.id}: {why}")
+            continue
+        ref_path = paths.root / ref.path
+        if lfs_pointer_oid(ref_path):
+            problems.append(f"{req.id}: reference {ref.path} is a Git LFS pointer; run `git lfs pull` first")
+            continue
+        try:
+            image_info(ref_path.read_bytes())
+        except (OSError, ValueError) as exc:  # PIL raises UnidentifiedImageError (an OSError)
+            problems.append(f"{req.id}: reference {ref.path} is not a readable image ({exc})")
+    return problems
+
+
 def run_batch(
     plans: list[PlannedRequest],
     paths: RepoPaths,
@@ -157,14 +187,18 @@ def run_batch(
         raise RefusedError("nothing to send: no unblocked openai requests selected")
     if not api_key:
         raise RefusedError(f"{oa.KEY_ENV} is not set; nothing was sent")
-    total = round(sum(p.cost_usd or 0.0 for p in selected), 3)
+    problems = [msg for p in selected for msg in preflight(p, paths)]
+    if problems:
+        raise RefusedError("nothing was sent:\n  - " + "\n  - ".join(problems))
+    total = round(sum((p.cost_usd or 0.0) + (p.prompt_usd or 0.0) for p in selected), 3)
     caps = [max_usd] + [p.batch.budget_usd for p in selected if p.batch.budget_usd is not None]
     cap = min(caps)
     if total > cap:
-        raise RefusedError(f"estimated ${total:.3f} exceeds the cap ${cap:.2f} (--max-usd / budget_usd); nothing was sent")
+        raise RefusedError(f"estimated ${total:.3f} (image output + prompt text) exceeds the cap ${cap:.2f} "
+                           "(--max-usd / budget_usd); nothing was sent")
     if not assume_yes:
         question = (f"Send {len(selected)} request(s), {sum(p.request.n for p in selected)} image(s), "
-                    f"estimated ${total:.3f} image output? type 'yes': ")
+                    f"estimated ${total:.3f} (image output + prompt text) to {oa.base_url()}? type 'yes': ")
         if confirm is None or not confirm(question):
             raise RefusedError("not confirmed; nothing was sent")
     transport = transport or oa.requests_transport

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -86,6 +87,31 @@ def test_errors_exit_nonzero(repo: RepoPaths, capsys: pytest.CaptureFixture[str]
     assert cli.main([*root, "review", "approve", "nope__x-01", "--by", "a"]) == 1
     assert cli.main([*root, "run", "missing_manifest"]) == 1
     assert "not found" in capsys.readouterr().err
+
+
+def test_manifests_outside_art_requests_are_refused(repo: RepoPaths, tmp_path: Path,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    """Requests of record live in art/requests; a manifest elsewhere would fail only after paying."""
+    inside = write_manifest(repo, [texture_request()], name="stray")
+    elsewhere = tmp_path / "stray.yaml"
+    elsewhere.write_bytes(inside.read_bytes())
+    inside.unlink()
+    assert cli.main(["--root", str(repo.root), "run", str(elsewhere)]) == 1
+    assert "must be a .yaml file directly in art/requests/" in capsys.readouterr().err
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_manifest_commit_state_is_detected(repo: RepoPaths) -> None:
+    """`run --send` warns when the request of record is not committed (research 5.2)."""
+    git = ["git", "-C", str(repo.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    manifest = write_manifest(repo, [texture_request()], name="committed")
+    assert cli._manifest_committed(repo, manifest) is False, "untracked"
+    subprocess.run([*git, "add", "art/requests/committed.yaml"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "request of record"], check=True)
+    assert cli._manifest_committed(repo, manifest) is True
+    manifest.write_text(manifest.read_text(encoding="utf-8") + "# edited\n", encoding="utf-8")
+    assert cli._manifest_committed(repo, manifest) is False, "modified"
 
 
 def test_texture_command(repo: RepoPaths, queue_api: QueueFn) -> None:

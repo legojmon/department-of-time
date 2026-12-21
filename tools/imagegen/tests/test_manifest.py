@@ -104,6 +104,27 @@ def test_too_many_references(repo: RepoPaths, style: Style) -> None:
     assert "at most 3 reference images" in _problems(repo, style, [texture_request(references=refs)])
 
 
+@pytest.mark.parametrize("ref_path, message", [
+    ("../secrets/photo.png", "must be inside art/"),
+    ("docs/photo.png", "must be inside art/"),
+    ("C:/Users/someone/Pictures/photo.png", "repository-relative"),
+    ("/etc/photo.png", "repository-relative"),
+    ("art/review/pst_x__ps001-01.png", "may not come from art/review"),
+    ("art/_inbox/download.png", "may not come from art/_inbox"),
+    ("art/style/anchors/v1/board.psd", "must be one of"),
+])
+def test_references_are_confined_to_committed_art(repo: RepoPaths, style: Style, ref_path: str, message: str) -> None:
+    """References are uploaded to the provider: only project art may go (rule R4), never arbitrary files."""
+    # Create the file only where it stays inside the temporary repository, so the location check (not a
+    # missing file) is what refuses it; nothing is ever written outside tmp_path.
+    target = (repo.root / ref_path).resolve()
+    if not ref_path.startswith(("/", "\\")) and ":" not in ref_path and repo.is_under(target, repo.root):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"\x89PNG fake")
+    problems = _problems(repo, style, [texture_request(references=[{"path": ref_path, "role": "tone"}])])
+    assert message in problems, problems
+
+
 def test_references_switch_default_model_to_sunburst(repo: RepoPaths, style: Style) -> None:
     ref = repo.art / "style" / "anchors" / "v1" / "tone.png"
     ref.parent.mkdir(parents=True)
