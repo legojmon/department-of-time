@@ -30,7 +30,7 @@ HTTP Range requests. `process.py` is incremental (stamps in the cache); `--force
 | `manifest.yaml` | Human-authored list: id, source, API id, licence, kind, role per file, target, steps, texture policy. The header documents every field |
 | `manifest.lock.json` | Generated: per asset the page, title, authors and per file the URL, size, upstream md5 and our sha256 |
 | `fetch.py` | `--check` (offline), `--resolve`, `--sync`, `--verify`; `--only <glob>`, `--jobs N` |
-| `process.py` | `--all` / `--only <glob>` / `--credits`; `--jobs N` worker processes, `--force`, `--prune`, `--out DIR` |
+| `process.py` | `--all` / `--only <glob>` / `--credits` / `--audit`; `--jobs N` worker processes, `--force`, `--prune`, `--out DIR` |
 | `review.py` | Imports `game/assets` into a throwaway Godot project, checks it, renders review captures |
 | `review/` | `inspect_assets.gd` (headless checks) and `review_scene.gd` (look-dev captures) |
 | `dot_assets/` | The library: `manifest`, `lock`, `sources/` (Poly Haven, ambientCG, direct URL), `download`, `textures`, `sidecars`, `gltf`, `pipeline`, `character`, `credits`, `config` |
@@ -88,6 +88,25 @@ Re-running the pipeline never churns committed sidecars: a sidecar that already 
 (including the `uid` Godot added), and a rewritten one keeps its `uid`. Godot's `<scene>.gltf.unwrap_cache`
 companions are never deleted.
 
+`<scene>.gltf.unwrap_cache` is the lightmap UV2 unwrap Godot computes for `light_baking=2` models. Godot's
+LightmapGI docs say not to ignore these files in version control (they keep UV2 identical across machines and engine
+versions, which baked lightmaps depend on), so they are committed: `review.py import --write-back` copies them back
+with the sidecars, and `game/assets/.gitattributes` routes `*.unwrap_cache` to LFS (6.6 MB for this batch; two clean
+imports on the dev machine produced byte-identical files).
+
+## Audit (CI)
+
+```powershell
+python tools\assets\process.py --audit
+```
+
+Offline and read-only; needs neither the cache nor LFS content (works with `GIT_LFS_SKIP_SMUDGE=1`). It fails when
+game/assets is not exactly what the pipeline produces: a file or folder no manifest entry explains (a hand-dropped
+texture, an unlisted model), a licence outside the allow-list in the lock or an `asset.json`, an unpinned lock file,
+a sidecar that lost its preset (for example `compress/mode=0` or a normal map without `compress/normal_map=1`), a
+glTF that points at undeclared images, or a stale `CREDITS.md` / `licenses/provenance.json`. The pytest suite runs
+the same audit on the repository, and also checks that every binary under `game/assets` is routed to LFS.
+
 ## Player body (`characters/player_body`)
 
 Built by `dot_assets/character.py` with numpy only, deterministically (a forced rebuild is byte-identical):
@@ -128,7 +147,8 @@ window: an overview, a close-up per model, the material board, and an HDRI look-
 close-ups are also saved through a luminance shader (`*_gray.png`) to check that assets survive without colour.
 
 Automated checks and human review are separate: `import` proves formats and zero warnings; only looking at the
-captures says whether something looks broken, low-poly or plastic. Current captures: `game/assets/_review/`.
+captures says whether something looks broken, low-poly or plastic. Current captures: `game/assets/_review/`
+(its `.gdignore` keeps Godot from importing them, so the game's all-resources export does not ship them).
 
 ## Settings the integrator puts in `game/project.godot`
 
@@ -146,6 +166,11 @@ texture={
 Optional: `scene={"meshes/light_baking": 2, "meshes/lightmap_texel_size": 0.05}` in the same section makes scenes
 dropped in without a sidecar get lightmap UV2. Keep the desktop default
 `rendering/textures/vram_compression/import_s3tc_bptc=true` (BC1/BC5/BC6H are what the sidecars produce).
+
+For CI (outside this module): `pip install -r tools/assets/requirements.txt` and run
+`python tools/assets/process.py --audit` and `python -m pytest tools/assets/tests -q`; both work on a checkout
+without LFS content. A fresh `godot --headless --import` of this batch takes about 100 s on the 6-core laptop
+(two BC6H HDRIs are most of it).
 
 ## Running on the 32-core Linux server
 
@@ -189,7 +214,9 @@ where the cores pay off), but `capture` needs a GPU and a window.
 2. Add the entry to `manifest.yaml`. Give every file a role (`files:`); `--resolve` fails on an unassigned texture.
 3. `fetch.py --resolve --only <id>`, `fetch.py --sync`, `process.py --all`.
 4. `review.py import --write-back` must report 0 warnings and 0 problems; `review.py capture` and look at it.
-5. Commit the manifest, lock, `game/assets/<kind>/<id>/`, `CREDITS.md` and `provenance.json` together.
+5. `process.py --audit` must report OK.
+6. Commit the manifest, lock, `game/assets/<kind>/<id>/` (including `*.import` and `*.unwrap_cache`), `CREDITS.md`
+   and `provenance.json` together.
 
 ## Environment variables
 
@@ -206,15 +233,24 @@ python -m pytest tools\assets\tests -q
 
 Covers manifest validation, lock round-trip and checksum logic, resumable downloads (fake HTTP session),
 sidecar presets and merging (including looping `_subresources`), glTF patching, texture policy and ORM packing,
-end-to-end processing of synthetic materials, a model and an HDRI, and the character builder (macro weights, MHCLO
-fitting, quaternions, skinned glTF writer). One test builds the real character twice and checks determinism; it
-runs only when the inputs are in the cache. No test touches the network.
+end-to-end processing of synthetic materials, a model and an HDRI, the audit (clean output passes; stray files,
+licence drift, sidecar regressions and stale credits fail), `review.py`'s log parsing and write-back, and the
+character builder (macro weights, MHCLO fitting, quaternions, skinned glTF writer). Two repository checks run the
+audit on the committed `game/assets` and verify the LFS routing of every binary there. One test builds the real
+character twice and checks determinism; it runs only when the inputs are in the cache. No test touches the network:
+an autouse fixture makes any socket connection fail.
 
 ## Known gaps
 
 - No CC0 source has a metal filing cabinet, an interior office door, a swivel task chair or a mug: the drawer
   cabinet (re-skin with `metal_enamel_green`), the steel-tube chair and the tea cups stand in; doors must be modelled.
-- `potted_plant` (70k triangles) and `books_encyclopedia` (62k) rely on Godot's generated LODs; no decimation pass.
+- `potted_plant` (70k triangles), `books_encyclopedia` (62k) and `tea_cups` (40k) rely on Godot's generated LODs;
+  there is no Blender decimation pass yet (research 4.4 suggests one above ~30k triangles). LODs do not reduce the
+  close-up cost, so watch them on the integrated GPU, especially books repeated along archive shelves.
+- `drawer_cabinet` has a single material for wood and brass pulls, so re-skinning it with `metal_enamel_green`
+  also paints the pulls; edu_01's "green enamel, brass handles" cabinet needs a mask or the in-house model
+  (research D10).
+- Upstream drift: Poly Haven and ambientCG URLs are not content-addressed. If a source replaces a file, `--sync`
+  fails its checksum instead of silently changing bytes, but the old bytes are then only in existing caches. The
+  research's insurance mirror (a release asset with the raw cache for the current lock) is not set up yet.
 - The player body's face is MakeHuman quality: convincing at mirror distance, plainly synthetic in a close-up.
-- Godot writes `<scene>.gltf.unwrap_cache` (lightmap UV2 cache, 6.9 MB binary for this batch) next to world models.
-  Whether to commit it (stable UV2 across machines for baked lightmaps) is a decision for the lighting/bake module.
