@@ -1,0 +1,393 @@
+# Department of Time - third-party asset manifest (human-authored; reviewed in pull requests).
+#
+# Each entry says what we want and how it is processed. `fetch.py --resolve` turns it into manifest.lock.json
+# (exact URLs, sizes, upstream md5, our sha256); `fetch.py --sync` downloads exactly those bytes;
+# `process.py --all` writes the game-ready files to game/assets/<target>/.
+#
+# Fields
+#   id              project id; also the folder name and file prefix under game/assets/<target>
+#   source          polyhaven | ambientcg | url
+#   api_id          the source's own id (Poly Haven slug, ambientCG asset id)
+#   page / urls     page link (derived for polyhaven/ambientcg); direct downloads for source url
+#   license         must be in the allow-list (CC0-1.0); defaults below
+#   kind            material | model | hdri | character
+#   use             what the project uses it for (goes into CREDITS.md)
+#   variant         polyhaven {resolution, format}; ambientcg {attribute}
+#   files           role per file: [{select, role}]; select = Poly Haven map name, ambientCG map suffix,
+#                   or an fnmatch pattern on model texture names
+#   target          output folder under game/assets (default <kind dir>/<id>)
+#   process         processing steps (see dot_assets/manifest.py STEPS)
+#   texture_policy  world (albedo 1K, normal/ORM 2K) | registered (albedo 2K) | small (all 1K)
+#   registered      true for time-bearing, coloured objects (implies texture_policy registered,
+#                   scene import light_baking dynamic)
+#   import          Godot scene import overrides (light_baking, lightmap_texel_size, ...)
+#   params          step parameters (real_size_m for materials without API dimensions, ...)
+#
+# Selection rules for this batch: CC0 only; Poly Haven and ambientCG only for materials, models and HDRIs;
+# photoscanned or photo-based realistic assets preferred; nothing low-poly or toy-like.
+
+schema: 1
+
+defaults:
+  license: CC0-1.0
+  texture_policy: world
+
+x-anchors:
+  ph_material_files: &ph_material_files
+    - {select: Diffuse, role: albedo}
+    - {select: nor_gl, role: normal}
+    - {select: arm, role: orm}
+  ph_material_process: &ph_material_process [resize, sidecars, material_tres]
+  acg_material_process: &acg_material_process [extract_zip, pack_orm, resize, sidecars, material_tres]
+  ph_model_files: &ph_model_files
+    - {select: "*_diff_*", role: albedo}
+    - {select: "*_nor_gl_*", role: normal}
+    - {select: "*_arm_*", role: orm}
+    - {select: "*_rough_*", role: roughness}
+    - {select: "*_roughness_*", role: roughness}
+    - {select: "*_emission_*", role: emission}
+    - {select: "*_emissive_*", role: emission}
+    - {select: "*_alpha_*", role: opacity}
+    - {select: "*_opacity_*", role: opacity}
+  ph_model_process: &ph_model_process [resize, gltf_patch, sidecars, scene_sidecar]
+
+assets:
+  # ------------------------------------------------------------------------------------------ materials (14)
+  - id: concrete_cast
+    source: polyhaven
+    api_id: concrete_wall_008
+    kind: material
+    use: Exposed cast concrete walls, columns and slabs
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: plaster_painted
+    source: polyhaven
+    api_id: painted_plaster_wall
+    kind: material
+    use: Painted plaster walls above the gloss-paint dado
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: terrazzo_floor
+    source: polyhaven
+    api_id: terrazzo_tiles
+    kind: material
+    use: Waxed terrazzo (artificial stone) floors of the offices and corridors
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: ceiling_acoustic
+    source: ambientcg
+    api_id: OfficeCeiling001
+    kind: material
+    use: Suspended acoustic ceiling tiles in the office grid
+    variant: {attribute: 2K-JPG}
+    files:
+      - {select: Color, role: albedo}
+      - {select: NormalGL, role: normal}
+      - {select: Roughness, role: roughness}
+      - {select: AmbientOcclusion, role: ao}
+      - {select: Metalness, role: metallic}
+    process: *acg_material_process
+
+  - id: metal_enamel_green
+    source: polyhaven
+    api_id: green_metal_rust
+    kind: material
+    registered: true
+    use: Green enamel-painted steel (the fallen filing cabinet in edu_01, lockers, cabinets)
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: steel_brushed
+    source: ambientcg
+    api_id: Metal009
+    kind: material
+    use: Brushed steel fixtures, panels and hardware
+    variant: {attribute: 2K-JPG}
+    files:
+      - {select: Color, role: albedo}
+      - {select: NormalGL, role: normal}
+      - {select: Roughness, role: roughness}
+      - {select: Metalness, role: metallic}
+    process: *acg_material_process
+    params: {real_size_m: 1.0}
+
+  - id: brass_worn
+    source: ambientcg
+    api_id: Metal048B
+    kind: material
+    use: Worn brass of the port fittings, numbered tags and handles
+    variant: {attribute: 2K-JPG}
+    files:
+      - {select: Color, role: albedo}
+      - {select: NormalGL, role: normal}
+      - {select: Roughness, role: roughness}
+      - {select: Metalness, role: metallic}
+    process: *acg_material_process
+    params: {real_size_m: 0.5}
+
+  - id: steel_rusty
+    source: polyhaven
+    api_id: rusty_metal_04
+    kind: material
+    use: Rusted steel for pipes, hatches and dead zones
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: linoleum_floor
+    source: polyhaven
+    api_id: old_linoleum_flooring_01
+    kind: material
+    use: Old linoleum floor tiles in clerical rooms
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: wood_dark_varnished
+    source: polyhaven
+    api_id: lacquered_cherry_wood
+    kind: material
+    use: Dark varnished wood for desks, counters and wall panelling
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  - id: plywood
+    source: ambientcg
+    api_id: Wood057
+    kind: material
+    use: Plywood partitions, crates and backing boards (photometric-stereo scan)
+    variant: {attribute: 2K-JPG}
+    files:
+      - {select: Color, role: albedo}
+      - {select: NormalGL, role: normal}
+      - {select: Roughness, role: roughness}
+    process: *acg_material_process
+
+  - id: paper_creased
+    source: ambientcg
+    api_id: Paper003
+    kind: material
+    use: Creased paper for documents, forms and the spilled files in edu_01
+    variant: {attribute: 2K-JPG}
+    files:
+      - {select: Color, role: albedo}
+      - {select: NormalGL, role: normal}
+      - {select: Roughness, role: roughness}
+    process: *acg_material_process
+    params: {real_size_m: 0.5}
+
+  - id: rubber_black
+    source: ambientcg
+    api_id: Rubber004
+    kind: material
+    use: Black rubber for mats, gaskets, door seals and chair feet
+    variant: {attribute: 2K-JPG}
+    files:
+      - {select: Color, role: albedo}
+      - {select: NormalGL, role: normal}
+      - {select: Roughness, role: roughness}
+    process: *acg_material_process
+
+  - id: wall_paint_cracked
+    source: polyhaven
+    api_id: peeling_painted_wall
+    kind: material
+    use: Cracked and peeling painted walls in dead zones
+    variant: {resolution: 2k, format: jpg}
+    files: *ph_material_files
+    process: *ph_material_process
+
+  # ------------------------------------------------------------------------------------------ models
+  - id: office_desk
+    source: polyhaven
+    api_id: metal_office_desk
+    kind: model
+    use: Steel office desk with openable drawers (hero desk)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: office_chair
+    source: polyhaven
+    api_id: SchoolChair_01
+    kind: model
+    use: Steel-tube chair for clerk rows and classrooms (no CC0 swivel task chair exists)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: drawer_cabinet
+    source: polyhaven
+    api_id: vintage_wooden_drawer_01
+    kind: model
+    registered: true
+    use: Drawer cabinet with brass pulls; base of the fallen filing cabinet in edu_01 (re-skinned with metal_enamel_green)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: shelving_metal
+    source: polyhaven
+    api_id: worn_metal_rack
+    kind: model
+    use: Painted steel shelving for archives and storage rooms
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: books_encyclopedia
+    source: polyhaven
+    api_id: book_encyclopedia_set_01
+    kind: model
+    use: Row of bound volumes (20 separate book nodes) for shelves and desks
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: wall_clock
+    source: polyhaven
+    api_id: wall_clock
+    kind: model
+    registered: true
+    use: Wall clock with separate hour, minute and second hands (registered storage object in edu_01)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: ceiling_fluorescent
+    source: polyhaven
+    api_id: mounted_fluorescent_lights
+    kind: model
+    use: Ceiling-mounted fluorescent fixtures (seven variants)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: ceiling_caged_light
+    source: polyhaven
+    api_id: caged_hanging_light
+    kind: model
+    use: Chain-hung caged fluorescent light for service corridors and plant rooms
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: desk_lamp
+    source: polyhaven
+    api_id: desk_lamp_arm_01
+    kind: model
+    use: Clamp-mounted articulated desk lamp (rigged arm)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: pipes_valves
+    source: polyhaven
+    api_id: modular_industrial_pipes_01
+    kind: model
+    use: Modular pipe kit with flanges, elbows, tees and a valve with gauge
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: waste_bin
+    source: polyhaven
+    api_id: metal_trash_can
+    kind: model
+    use: Galvanised steel bins for offices and corridors
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: tea_cups
+    source: polyhaven
+    api_id: tea_set_01
+    kind: model
+    texture_policy: small
+    use: Porcelain cups, saucers and teapot (no CC0 mug exists on Poly Haven or ambientCG)
+    variant: {resolution: 1k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: potted_plant
+    source: polyhaven
+    api_id: potted_plant_02
+    kind: model
+    use: Office pot plant (alpha-tested leaves)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: cardboard_box
+    source: polyhaven
+    api_id: cardboard_box_01
+    kind: model
+    use: Taped archive box
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: clipboard
+    source: polyhaven
+    api_id: clipboard
+    kind: model
+    texture_policy: small
+    use: Clipboard for forms and paperwork
+    variant: {resolution: 1k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: notepads
+    source: polyhaven
+    api_id: office_notepads
+    kind: model
+    texture_policy: small
+    use: Paper pads and loose sheets for desks and floors
+    variant: {resolution: 1k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: stool_metal
+    source: polyhaven
+    api_id: metal_stool_02
+    kind: model
+    use: Steel workshop stool with a wooden seat
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  - id: birthday_cake
+    source: polyhaven
+    api_id: carrot_cake
+    kind: model
+    registered: true
+    use: Base mesh of the birthday cake in edu_01 (registered, consumable; photoscan with cream frosting)
+    variant: {resolution: 2k, format: gltf}
+    files: *ph_model_files
+    process: *ph_model_process
+
+  # ------------------------------------------------------------------------------------------ HDRIs
+  - id: hdri_warehouse
+    source: polyhaven
+    api_id: empty_warehouse_01
+    kind: hdri
+    use: Look-dev and fallback reflections; cool fluorescent industrial interior
+    variant: {resolution: 2k, format: hdr}
+    process: [clean_header, sidecars]
+
+  - id: hdri_office_night
+    source: polyhaven
+    api_id: unfinished_office_night
+    kind: hdri
+    use: Look-dev and fallback reflections; bare office under diffuse ceiling lights
+    variant: {resolution: 2k, format: hdr}
+    process: [clean_header, sidecars]
+

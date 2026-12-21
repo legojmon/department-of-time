@@ -1,0 +1,6 @@
+# Python 3.12 dependencies of tools/assets (pinned to the versions the pipeline was verified with).
+requests==2.34.2
+PyYAML==6.0.5
+Pillow==13.0.0
+numpy==2.5.5
+pytest==9.2.0
