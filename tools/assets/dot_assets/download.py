@@ -29,7 +29,7 @@ class ChecksumError(IOError):
 
 
 class _Session(Protocol):
-    def get(self, url: str, **kwargs: Any) -> Any: ...
+    def get(self, url: str, *args: Any, **kwargs: Any) -> Any: ...
 
 
 def verify_file(path: Path, f: LockedFile) -> tuple[bool, dict[str, str]]:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import socket
 import sys
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,19 @@ if str(TOOLS_ASSETS) not in sys.path:
     sys.path.insert(0, str(TOOLS_ASSETS))
 
 from dot_assets.config import Paths  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail any test that tries to open a network connection (the suite must run offline)."""
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise RuntimeError(f"tests must not use the network: {args[1:] if len(args) > 1 else args}")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect_ex", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
 
 
 def make_image(path: Path, size: tuple[int, int], color: tuple[int, ...] | int, mode: str = "RGB") -> Path:

@@ -369,8 +369,8 @@ def quat_from_matrix(m: np.ndarray) -> np.ndarray:
     else:
         s = math.sqrt(1.0 + m[2, 2] - m[0, 0] - m[1, 1]) * 2
         q = [(m[0, 2] + m[2, 0]) / s, (m[1, 2] + m[2, 1]) / s, 0.25 * s, (m[1, 0] - m[0, 1]) / s]
-    q = np.array(q)
-    return q / np.linalg.norm(q)
+    out = np.array(q)
+    return out / np.linalg.norm(out)
 
 
 def qmul(a: np.ndarray, b: np.ndarray) -> np.ndarray:

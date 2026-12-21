@@ -286,9 +286,9 @@ def _validate_entry(raw: Any, index: int, defaults: dict[str, Any], errors: list
     if len(errors) > start:
         return None
     return AssetEntry(
-        id=asset_id,
-        source=source,
-        kind=kind,
+        id=str(asset_id),
+        source=str(source),
+        kind=str(kind),
         target=target_path.as_posix(),
         license=license_id,
         process=tuple(process),
