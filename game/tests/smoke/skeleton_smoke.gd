@@ -1,6 +1,6 @@
 extends Node
 ## Headless end-to-end smoke test of the project skeleton: settings, autoloads, data,
-## saves, stage loading and the application state machine.
+## the time-exchange rules, saves, stage loading and the application state machine.
 ## Usage: godot --headless --fixed-fps 60 --path game res://tests/smoke/skeleton_smoke.tscn
 ## Exit code 0 = pass, 1 = assertion failures, 2 = engine errors were logged.
 ##
@@ -74,6 +74,7 @@ func _run() -> void:
 	_check_input_map()
 	_check_audio_buses()
 	_check_autoloads()
+	_check_rules()
 	_check_settings_service()
 	_check_save_round_trip()
 	await _check_stage_director()
@@ -197,6 +198,33 @@ func _check_autoloads() -> void:
 	)
 
 
+func _check_rules() -> void:
+	_check(Database.problems().is_empty(), "data has no problems %s" % [Database.problems()])
+	var cabinet: ObjectArchetype = Database.archetype(&"fallen_cabinet")
+	var cake: ObjectArchetype = Database.archetype(&"birthday_cake")
+	var stage: StageDef = Database.stage(&"edu_01")
+	_check(cabinet != null and cake != null and stage != null, "edu_01 definitions loaded")
+	if cabinet == null or cake == null or stage == null:
+		return
+	var ledger: TimeLedger = TimeLedger.new()
+	for archetype: ObjectArchetype in [cabinet, cake]:
+		ledger.register(
+			VesselState.new(
+				archetype.id, archetype.kind, archetype.lifeline, archetype.default_age_ms()
+			)
+		)
+	var total: int = ledger.total_ms()
+	var session: TransferSession = TransferSession.new(
+		ledger, cabinet.id, cake.id, stage.rate_ms_per_s()
+	)
+	for _frame: int in 252:
+		session.step(1.0 / 60.0)
+	_check(
+		session.moved_ms == 2 * TimeUnits.MS_PER_DAY and ledger.total_ms() == total,
+		"edu_01: 4.2 s moves two days from the cabinet to the cake, total unchanged"
+	)
+
+
 func _check_settings_service() -> void:
 	_check(
 		is_equal_approx(Settings.get_float(&"input", &"mouse_sensitivity"), 0.12),
@@ -258,7 +286,7 @@ func _check_stage_director() -> void:
 		await get_tree().process_frame
 	_check(
 		Stages.current() != null and Stages.current_id() == &"smoke",
-		"stage mounted after %d frames" % frames
+		"stage root mounted after %d frames" % frames
 	)
 	_check(mount.has_node(^"SmokeStage/Block"), "stage is a child of the mount")
 	Stages.unload()

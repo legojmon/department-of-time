@@ -66,3 +66,23 @@ func test_no_mount_fails() -> void:
 	await assert_signal(monitor).wait_until(1000).is_emitted(
 		"stage_load_failed", [&"fixture", StageDirector.LoadFailure.NO_MOUNT]
 	)
+
+
+func test_root_that_is_not_a_stage_root_fails() -> void:
+	var monitor: Object = monitor_signals(Stages, false)
+	Stages.load_stage_scene(&"plain", "res://tests/integration/fixtures/not_a_stage.tscn")
+	@warning_ignore("redundant_await")  # gdUnit asserts are coroutines at run time.
+	await assert_signal(monitor).wait_until(2000).is_emitted(
+		"stage_load_failed", [&"plain", StageDirector.LoadFailure.BAD_ROOT]
+	)
+	assert_object(Stages.current()).is_null()
+	assert_int(_mount.get_child_count()).is_equal(0)
+
+
+func test_current_stage_is_a_stage_root() -> void:
+	Stages.load_stage_scene(&"fixture", FIXTURE_STAGE)
+	@warning_ignore("redundant_await")  # gdUnit asserts are coroutines at run time.
+	await assert_signal(Events).wait_until(2000).is_emitted("stage_loaded", [&"fixture"])
+	var stage: StageRoot = Stages.current()
+	assert_object(stage).is_not_null()
+	assert_object(stage.ledger).is_not_null()
