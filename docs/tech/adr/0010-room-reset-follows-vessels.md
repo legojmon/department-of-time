@@ -56,14 +56,26 @@ R restores the newest baseline. A vessel that comes back later joins with the ag
 then, like any vessel carried in.
 
 - `TimeLedger` gains `signal unregistered(state)`. `StageRoot` notes each leaving vessel and
-  confirms the departures at the end of the frame (deferred call), so a prop that leaves and
-  comes back within the frame is a move inside the room and closes nothing; `reset_room()`
-  confirms pending departures first. Unloading the whole room closes nothing either: the
-  root's `_exit_tree()` drops the departures its own children just reported.
+  confirms the departures with a deferred call, which Godot runs at the end of the physics
+  tick or frame the prop left in (checked with a probe: a call deferred from one physics tick
+  runs before the next tick of the same frame). A prop that leaves and comes back before then
+  (a reparent inside the room) is a move inside the room and closes nothing. The new
+  baseline is the room at the confirmation, so time a held transfer moves later in that same
+  tick or frame is settled with it. `reset_room()` confirms pending departures first.
+  Unloading the whole room closes nothing either. Godot takes a room's children out of the
+  tree before the room itself gets any callback, so the room cannot tell its own vessels
+  leaving with it from a prop carried out just before; it confirms nothing while it is out
+  of the tree, and when it is added again (`NOTIFICATION_POST_ENTER_TREE`, after its own
+  vessels registered again) it confirms only the departures of vessels that did not come
+  back with it. A carry-out just before an unload therefore still closes the books (found in
+  review: clearing the departures on exit let R lose the time such a prop gained elsewhere).
 - `StageRoot.baseline_ms()` (the total R returns to) equals `ledger.total_ms()` at all times.
   `game/tests/integration/room_exit_test.gd` checks the world total over two rooms and the
   props between them across carry-out + R, carry-in + R, carry-out-and-back + R, an untraded
   prop leaving, a prop traded back to its baseline, two props in one frame, R in the same
-  frame, remit then carry-out, a freed prop and unloading the room.
+  frame, remit then carry-out, a freed prop and unloading the room;
+  `room_exit_edge_test.gd` covers a carry-out during a held transfer, carrying out the
+  receiving side of one, books closed with a struck-off object in the room, and a carry-out
+  just before the room is unloaded and added again.
 - The remittance question is closed by P29 in [ADR 0011](0011-lifeline-states-and-destruction.md):
   remittance never takes people.
