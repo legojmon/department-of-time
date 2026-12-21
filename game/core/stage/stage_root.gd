@@ -26,6 +26,21 @@ var _entry_remitted_ms: int = 0
 ## Age and floor of each vessel when it entered the room, keyed by its ledger record.
 var _entry_records: Dictionary[VesselState, PackedInt64Array] = {}
 var _objectives: Dictionary[StringName, bool] = {}
+## Objectives kept in step with a lifeline state, by objective id.
+var _tracked: Dictionary[StringName, _Tracked] = {}
+
+
+## One objective tracked by [method track_objective].
+class _Tracked:
+	extends RefCounted
+
+	var vessel: VesselState
+	var event_id: StringName
+	var done_when_reached: bool
+	var callback: Callable
+
+	func is_done() -> bool:
+		return vessel.has_reached(event_id) == done_when_reached
 
 
 func _init() -> void:
@@ -82,6 +97,38 @@ func set_objective(id: StringName, done: bool) -> void:
 	Events.objective_changed.emit(stage_id, id, done)
 
 
+## Keeps objective [param objective_id] in step with the lifeline state of [param vessel]
+## (docs/DECISIONS.md P32): done while the vessel has not reached event [param event_id],
+## or, with [param done_when_reached], once it has. Evaluated now and after every age
+## change of the vessel, so the objective reads the same state the prop shows (an event
+## applies from its own age on). Tracking an objective again replaces the earlier tracking.
+## Call it once the stage is ready; unknown objectives and events are logged and ignored.
+func track_objective(
+	objective_id: StringName,
+	vessel: VesselState,
+	event_id: StringName,
+	done_when_reached: bool = false
+) -> void:
+	if not _objectives.has(objective_id):
+		Log.warn(&"stage", "%s has no objective '%s' to track" % [stage_id, objective_id])
+		return
+	if vessel == null or vessel.lifeline.find_event(event_id) == null:
+		Log.warn(
+			&"stage",
+			"%s: objective '%s' cannot track event '%s'" % [stage_id, objective_id, event_id]
+		)
+		return
+	_untrack(objective_id)
+	var tracked: _Tracked = _Tracked.new()
+	tracked.vessel = vessel
+	tracked.event_id = event_id
+	tracked.done_when_reached = done_when_reached
+	tracked.callback = _on_tracked_age_changed.bind(objective_id)
+	vessel.age_changed.connect(tracked.callback)
+	_tracked[objective_id] = tracked
+	set_objective(objective_id, tracked.is_done())
+
+
 ## True when objective [param id] is marked done.
 func is_objective_done(id: StringName) -> bool:
 	return _objectives.get(id, false)
@@ -113,6 +160,21 @@ static func find(from: Node) -> StageRoot:
 			return node as StageRoot
 		node = node.get_parent()
 	return null
+
+
+func _untrack(objective_id: StringName) -> void:
+	var tracked: _Tracked = _tracked.get(objective_id)
+	if tracked == null:
+		return
+	if tracked.vessel.age_changed.is_connected(tracked.callback):
+		tracked.vessel.age_changed.disconnect(tracked.callback)
+	_tracked.erase(objective_id)
+
+
+func _on_tracked_age_changed(_old_ms: int, _new_ms: int, objective_id: StringName) -> void:
+	var tracked: _Tracked = _tracked.get(objective_id)
+	if tracked != null:
+		set_objective(objective_id, tracked.is_done())
 
 
 func _record_entry(state: VesselState) -> void:
