@@ -46,6 +46,9 @@ var feel: PlayerFeel
 var link: T01RigLink
 ## Optional: told when a latch or a transfer start first shows in the pose.
 var latency: InputLatencyProbe
+## The hand's tremble this frame (age), added to the tool: metres in camera space and degrees.
+var tremor_position: Vector3 = Vector3.ZERO
+var tremor_rotation_degrees: Vector3 = Vector3.ZERO
 
 var _tool: T01Tool
 var _player: PlayerController
@@ -331,6 +334,8 @@ func _pose() -> void:
 	var lowered: float = smoothstep(0.0, 1.0, lowered_amount())
 	offset += feel.lowered_offset * lowered
 	turn += feel.lowered_rotation_degrees * (PI / 180.0) * lowered
+	offset += tremor_position
+	turn += tremor_rotation_degrees * (PI / 180.0)
 	# Kicks and leans turn the tool about the wrist; the sway turns it about the eye.
 	var lean: Basis = Basis.from_euler(turn)
 	var about_wrist: Transform3D = Transform3D(

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://du8ccq2mf1xap"
+path="res://.godot/imported/age_vision_stray.glsl-0d6119c5c9d17af0ac7ad0a5f717805b.res"
+
+[deps]
+
+source_file="res://entities/player/senescence/vision/age_vision_stray.glsl"
+dest_files=["res://.godot/imported/age_vision_stray.glsl-0d6119c5c9d17af0ac7ad0a5f717805b.res"]
+
+[params]
+

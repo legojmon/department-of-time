@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cy37wqmwg8e5p"
+path="res://.godot/imported/age_vision_blur.glsl-a6febf55aeeaa1393977d8f128810ca1.res"
+
+[deps]
+
+source_file="res://entities/player/senescence/vision/age_vision_blur.glsl"
+dest_files=["res://.godot/imported/age_vision_blur.glsl-a6febf55aeeaa1393977d8f128810ca1.res"]
+
+[params]
+

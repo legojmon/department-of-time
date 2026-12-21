@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ypcgseson4vw"]
+
+[ext_resource type="Script" path="res://entities/player/senescence/demo/senescence_capture.gd" id="1"]
+
+[node name="SenescenceCapture" type="Node"]
+script = ExtResource("1")

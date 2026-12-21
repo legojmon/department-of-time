@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://chdp3btp4yc24"
+path="res://.godot/imported/age_vision_downsample.glsl-4b8c1a8cc5e1f34bedb6150b709bddbd.res"
+
+[deps]
+
+source_file="res://entities/player/senescence/vision/age_vision_downsample.glsl"
+dest_files=["res://.godot/imported/age_vision_downsample.glsl-4b8c1a8cc5e1f34bedb6150b709bddbd.res"]
+
+[params]
+

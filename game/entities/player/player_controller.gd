@@ -84,6 +84,9 @@ var bob_weight: float = 0.0
 var sprint_weight: float = 0.0
 ## Press to first visible answer, in frames (debug overlay on F4, see [InputLatencyOverlay]).
 var latency: InputLatencyProbe = InputLatencyProbe.new()
+## Forward tip of the head from the wearer's age, in degrees (positive looks down), added to
+## the view's pitch (C27, docs/design/46-senescence.md).
+var head_pitch_bias_degrees: float = 0.0
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -527,7 +530,8 @@ func _apply_view_rotation() -> void:
 		return
 	var kick: Vector3 = _camera_feel.rotation_offset() if _camera_feel != null else Vector3.ZERO
 	_head.rotation = Vector3(0.0, _yaw, 0.0)
-	_camera.rotation = Vector3(_pitch + kick.x, kick.y, kick.z)
+	var bias: float = deg_to_rad(head_pitch_bias_degrees)
+	_camera.rotation = Vector3(_pitch - bias + kick.x, kick.y, kick.z)
 
 
 func _interact() -> void:
