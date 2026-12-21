@@ -69,6 +69,35 @@ func test_a_transfer_that_turns_the_cake_to_dust_stops_there() -> void:
 	)
 
 
+func test_only_a_destroying_transfer_announces_a_strike_off() -> void:
+	var clock: TimeVessel = _add_prop("Clock", &"wall_clock")
+	# Let go part way: released, nothing destroyed.
+	var released: TransferDriver = TransferDriver.new(_cabinet, _cake)
+	for _tick: int in 30:
+		released.step(FRAME)
+	released.release()
+	# Fill the clock's dial: full, not destroyed.
+	_run_out(TransferDriver.new(_cabinet, clock))
+	# Empty the clock: nothing left to give.
+	_run_out(TransferDriver.new(clock, _cabinet))
+	var reasons: Array = []
+	for entry: Array in _events:
+		assert_str(entry[0]).override_failure_message(str(entry)).is_equal("stopped")
+		reasons.append(entry[2])
+	(
+		assert_array(reasons)
+		. is_equal(
+			[
+				TransferSession.Stop.RELEASED,
+				TransferSession.Stop.FUTURE_FULL,
+				TransferSession.Stop.PAST_EMPTY,
+			]
+		)
+	)
+	assert_bool(clock.is_struck_off()).is_false()
+	assert_array(_struck).is_empty()
+
+
 func test_a_struck_off_cake_cannot_be_selected_or_coupled() -> void:
 	_strike_off_cake()
 	var reason: ExchangeCheck.Reason = ExchangeCheck.evaluate_selection(_cake.state)
@@ -132,6 +161,15 @@ func _strike_off_cake() -> void:
 	assert_int(_stage.ledger.transfer(_cabinet.state.id, _cake.state.id, 20 * DAY)).is_equal(
 		12 * DAY - 2 * HOUR
 	)
+
+
+## Holds [param driver] at 60 Hz until it stops by itself (at most 3000 ticks).
+func _run_out(driver: TransferDriver) -> void:
+	var frames: int = 0
+	while driver.is_running() and frames < 3000:
+		driver.step(FRAME)
+		frames += 1
+	assert_bool(driver.is_running()).is_false()
 
 
 func _add_prop(prop_name: String, archetype_id: StringName, initial_age: String = "") -> TimeVessel:
