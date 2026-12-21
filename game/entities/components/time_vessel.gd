@@ -9,7 +9,8 @@ extends Node
 ## runs before the stage root's, so the stage's entry snapshot includes it. The vessel
 ## registers whenever it enters a stage's tree and unregisters when it leaves, so a carried
 ## prop takes its age from one room's ledger to the next. Its ledger id is the prop root's
-## path relative to the stage root, for example [code]&"Props/FallenCabinet"[/code].
+## path relative to the stage root, for example [code]&"Props/FallenCabinet"[/code], made
+## unique when another vessel already holds that path (see [method _free_id]).
 
 ## The prop now shows [param age_ms]: emitted from [method _ready] and after every change.
 signal age_applied(age_ms: int, level: float, phase: StringName)
@@ -117,10 +118,23 @@ func _attach() -> void:
 	if stage == null:
 		Log.warn(&"exchange", "%s is outside any stage and has no ledger" % _where())
 		return
-	state.id = StringName(String(stage.get_path_to(get_parent())))
+	state.id = _free_id(stage)
 	stage.ledger.register(state)
 	if stage.ledger.get_state(state.id) == state:
 		_ledger = stage.ledger
+
+
+## The prop root's path from [param stage], with ":2", ":3", ... appended while another
+## vessel of the stage's ledger holds it: a prop renamed in place keeps the id of its old
+## path. Node names cannot contain ":", so a suffixed id never equals a real path.
+func _free_id(stage: StageRoot) -> StringName:
+	var path: String = String(stage.get_path_to(get_parent()))
+	var id: StringName = StringName(path)
+	var copy: int = 2
+	while stage.ledger.has_state(id):
+		id = StringName("%s:%d" % [path, copy])
+		copy += 1
+	return id
 
 
 func _detach() -> void:

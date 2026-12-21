@@ -4,7 +4,11 @@ extends Node3D
 ##
 ## The ledger exists from construction, so the TimeVessels inside the scene register with it
 ## in their own [code]_ready()[/code], which runs before this node's. [method _ready] then
-## takes the entry snapshot that [method reset_room] returns to. The rate, title and
+## records every vessel's entry age and floor, and a vessel that registers later (a prop
+## carried in or spawned) is recorded when it arrives; [method reset_room] returns every
+## vessel in the room to its record. Records follow the vessel, not its ledger id, so a prop
+## moved inside the room is still reset with the others and the total stays the same. The
+## rate, title and
 ## objectives come from the [StageDef] with [member stage_id]; a stage without a definition
 ## (a test fixture) still has a working ledger but a rate of 0, so nothing can transfer.
 ## State changes are announced on [code]Events[/code].
@@ -18,16 +22,21 @@ const GROUP: StringName = &"stage_root"
 ## The room's book of time. Written only through its own methods.
 var ledger: TimeLedger = TimeLedger.new()
 
-var _entry_snapshot: Dictionary = {}
+var _entry_remitted_ms: int = 0
+## Age and floor of each vessel when it entered the room, keyed by its ledger record.
+var _entry_records: Dictionary[VesselState, PackedInt64Array] = {}
 var _objectives: Dictionary[StringName, bool] = {}
 
 
 func _init() -> void:
 	add_to_group(GROUP)
+	ledger.registered.connect(_on_vessel_registered)
 
 
 func _ready() -> void:
-	_entry_snapshot = ledger.snapshot()
+	_entry_remitted_ms = ledger.remitted_ms
+	for state: VesselState in ledger.states():
+		_record_entry(state)
 	var stage_def: StageDef = definition()
 	if stage_def == null:
 		Log.warn(&"stage", "%s: no stage definition '%s', transfers are off" % [name, stage_id])
@@ -52,10 +61,10 @@ func rate_ms_per_s() -> int:
 	return stage_def.rate_ms_per_s() if stage_def != null else 0
 
 
-## Restores the ledger to the snapshot taken on entry (the R key) and emits
-## [signal EventBus.stage_reset].
+## Returns every vessel in the room to the age and floor it had on entry (the R key), and
+## the remitted time to its entry value, then emits [signal EventBus.stage_reset].
 func reset_room() -> void:
-	ledger.restore(_entry_snapshot)
+	ledger.restore(_entry_book())
 	Log.info(&"stage", "%s reset to entry, total %s" % [stage_id, _total_text()])
 	Events.stage_reset.emit(stage_id)
 
@@ -104,6 +113,31 @@ static func find(from: Node) -> StageRoot:
 			return node as StageRoot
 		node = node.get_parent()
 	return null
+
+
+func _record_entry(state: VesselState) -> void:
+	_entry_records[state] = PackedInt64Array([state.age_ms, state.rewind_floor_ms])
+
+
+func _on_vessel_registered(state: VesselState) -> void:
+	if is_node_ready() and not _entry_records.has(state):
+		_record_entry(state)
+
+
+## The entry records of the vessels in the ledger now, as a [method TimeLedger.snapshot].
+func _entry_book() -> Dictionary:
+	var vessels: Dictionary = {}
+	for state: VesselState in ledger.states():
+		var current: PackedInt64Array = [state.age_ms, state.rewind_floor_ms]
+		var entry: PackedInt64Array = _entry_records.get(state, current)
+		vessels[String(state.id)] = {
+			TimeLedger.SNAPSHOT_AGE: entry[0],
+			TimeLedger.SNAPSHOT_FLOOR: entry[1],
+		}
+	return {
+		TimeLedger.SNAPSHOT_REMITTED: _entry_remitted_ms,
+		TimeLedger.SNAPSHOT_VESSELS: vessels,
+	}
 
 
 func _total_text() -> String:
