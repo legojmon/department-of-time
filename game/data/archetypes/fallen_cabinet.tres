@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://bxij5l2y5qnvu"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_jmuoe"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_pcrwl"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_ltb7m"]
+
+[sub_resource type="Resource" id="Resource_nn0hv"]
+script = ExtResource("1_jmuoe")
+at_ms = 693619200000
+id = &"fallen"
+label_key = "event.fallen_cabinet.fallen"
+
+[sub_resource type="Resource" id="Resource_pjh8v"]
+script = ExtResource("2_pcrwl")
+life_ms = 1261440000000
+events = Array[ExtResource("1_jmuoe")]([SubResource("Resource_nn0hv")])
+
+[resource]
+script = ExtResource("3_ltb7m")
+id = &"fallen_cabinet"
+display_name_key = "object.fallen_cabinet.name"
+scale = 3
+lifeline = SubResource("Resource_pjh8v")
+default_age = "22y"
+scene_path = "res://entities/objects/fallen_cabinet/fallen_cabinet.tscn"
+dominant_color = Color(0.24, 0.45, 0.33, 1)

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://c6t8h1tn7cp7c"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_okuok"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_icpvc"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_5tldf"]
+
+[sub_resource type="Resource" id="Resource_4gsbj"]
+script = ExtResource("1_okuok")
+at_ms = 86400000
+id = &"cream_fallen"
+label_key = "event.birthday_cake.cream_fallen"
+
+[sub_resource type="Resource" id="Resource_2y3k5"]
+script = ExtResource("1_okuok")
+at_ms = 172800000
+id = &"cracked"
+label_key = "event.birthday_cake.cracked"
+
+[sub_resource type="Resource" id="Resource_5xlcs"]
+script = ExtResource("1_okuok")
+at_ms = 345600000
+id = &"mold"
+label_key = "event.birthday_cake.mold"
+
+[sub_resource type="Resource" id="Resource_65jmo"]
+script = ExtResource("1_okuok")
+at_ms = 1036800000
+id = &"dust"
+label_key = "event.birthday_cake.dust"
+
+[sub_resource type="Resource" id="Resource_eedc8"]
+script = ExtResource("2_icpvc")
+life_ms = 1036800000
+events = Array[ExtResource("1_okuok")]([SubResource("Resource_4gsbj"), SubResource("Resource_2y3k5"), SubResource("Resource_5xlcs"), SubResource("Resource_65jmo")])
+
+[resource]
+script = ExtResource("3_5tldf")
+id = &"birthday_cake"
+display_name_key = "object.birthday_cake.name"
+kind = 1
+lifeline = SubResource("Resource_eedc8")
+default_age = "2h"
+scene_path = "res://entities/objects/birthday_cake/birthday_cake.tscn"
+dominant_color = Color(0.96, 0.74, 0.82, 1)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://drl6dgsa42ceg"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_odh6m"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_7tocx"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_bli8l"]
+
+[sub_resource type="Resource" id="Resource_1ggn5"]
+script = ExtResource("2_7tocx")
+life_ms = 64800000
+
+[resource]
+script = ExtResource("3_bli8l")
+id = &"wall_clock"
+display_name_key = "object.wall_clock.name"
+kind = 4
+scale = 1
+lifeline = SubResource("Resource_1ggn5")
+default_age = "6h"
+scene_path = "res://entities/objects/wall_clock/wall_clock.tscn"
+dominant_color = Color(0.93, 0.87, 0.64, 1)

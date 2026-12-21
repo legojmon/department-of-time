@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageDef" format=3 uid="uid://bsbp2n03k5bi7"]
+
+[ext_resource type="Script" path="res://core/data/objective_def.gd" id="1_e420w"]
+[ext_resource type="Script" path="res://core/data/stage_def.gd" id="2_wuwfb"]
+
+[sub_resource type="Resource" id="Resource_yb2ae"]
+script = ExtResource("1_e420w")
+id = &"clear_door"
+text_key = "objective.edu_01.clear_door"
+
+[sub_resource type="Resource" id="Resource_oebrs"]
+script = ExtResource("1_e420w")
+id = &"exit"
+text_key = "objective.edu_01.exit"
+
+[resource]
+script = ExtResource("2_wuwfb")
+id = &"edu_01"
+title_key = "stage.edu_01.title"
+department_key = "department.new_staff_training"
+floor_label = "B1"
+scale = 2
+rate_override = "12h"
+scene_path = "res://stages/edu_01/edu_01.tscn"
+objectives = Array[ExtResource("1_e420w")]([SubResource("Resource_yb2ae"), SubResource("Resource_oebrs")])
