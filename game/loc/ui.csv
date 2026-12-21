@@ -8,3 +8,21 @@ app.stage_missing.body,구역 '{id}'은(는) 아직 만들어지지 않았습니
 app.stage_missing.hint,Esc 일시 정지,Esc to pause
 app.paused.heading,일시 정지,Paused
 app.paused.hint,Esc 계속,Esc to resume
+unit.year,년,y
+unit.day,일,d
+unit.hour,시간,h
+unit.minute,분,m
+unit.second,초,s
+verb.use,사용,Use
+object.fallen_cabinet.name,넘어진 서류장,Fallen filing cabinet
+object.birthday_cake.name,생일 케이크,Birthday cake
+object.wall_clock.name,벽시계,Wall clock
+event.fallen_cabinet.fallen,넘어짐,Fell over
+event.birthday_cake.cream_fallen,크림 꺼짐,Cream collapsed
+event.birthday_cake.cracked,마르고 갈라짐,Dried and cracked
+event.birthday_cake.mold,곰팡이,Mould
+event.birthday_cake.dust,먼지,Dust
+stage.edu_01.title,"제1교육실 ""값""","Training Room 1 ""The Price"""
+department.new_staff_training,신입교육부,New Staff Training
+objective.edu_01.clear_door,출구를 막은 서류장 치우기,Clear the cabinet blocking the exit
+objective.edu_01.exit,출구로 나가기,Leave through the exit
