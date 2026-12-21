@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://333cdwmlp0lf"]
+
+[ext_resource type="Script" path="res://core/stage/stage_root.gd" id="1_stage"]
+[ext_resource type="Script" path="res://entities/components/temporal_prop.gd" id="2_prop"]
+[ext_resource type="Script" path="res://entities/components/time_vessel.gd" id="3_vessel"]
+[ext_resource type="Script" path="res://entities/components/chroma_driver.gd" id="4_chroma"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabinet"]
+size = Vector3(0.9, 1.8, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cabinet"]
+size = Vector3(0.9, 1.8, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cake"]
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.12
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cake"]
+height = 0.12
+radius = 0.15
+
+[node name="ExchangeRoom" type="Node3D"]
+script = ExtResource("1_stage")
+stage_id = &"edu_01"
+
+[node name="FallenCabinet" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -3)
+script = ExtResource("2_prop")
+
+[node name="TimeVessel" type="Node" parent="FallenCabinet"]
+script = ExtResource("3_vessel")
+archetype_id = &"fallen_cabinet"
+port = NodePath("../Port")
+
+[node name="ChromaDriver" type="Node" parent="FallenCabinet"]
+script = ExtResource("4_chroma")
+
+[node name="Port" type="Marker3D" parent="FallenCabinet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="FallenCabinet"]
+layers = 2
+mesh = SubResource("BoxMesh_cabinet")
+
+[node name="Body" type="StaticBody3D" parent="FallenCabinet"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="FallenCabinet/Body"]
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="BirthdayCake" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_prop")
+
+[node name="TimeVessel" type="Node" parent="BirthdayCake"]
+script = ExtResource("3_vessel")
+archetype_id = &"birthday_cake"
+port = NodePath("../Port")
+
+[node name="ChromaDriver" type="Node" parent="BirthdayCake"]
+script = ExtResource("4_chroma")
+
+[node name="Port" type="Marker3D" parent="BirthdayCake"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.15)
+
+[node name="Mesh" type="MeshInstance3D" parent="BirthdayCake"]
+layers = 2
+mesh = SubResource("CylinderMesh_cake")
+
+[node name="Body" type="StaticBody3D" parent="BirthdayCake"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="BirthdayCake/Body"]
+shape = SubResource("CylinderShape3D_cake")
