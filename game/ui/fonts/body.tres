@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3 uid="uid://cvkxb4alqhqyb"]
+
+[ext_resource type="FontFile" path="res://ui/fonts/pretendard/Pretendard-Medium.otf" id="1_bf5kj"]
+[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_mono/IBMPlexMono-Medium.ttf" id="2_yey6d"]
+[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_sans_kr/IBMPlexSansKR-Medium.otf" id="3_sq65a"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_yey6d"), ExtResource("3_sq65a")])
+base_font = ExtResource("1_bf5kj")

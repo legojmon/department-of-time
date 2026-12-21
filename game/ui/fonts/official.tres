@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3 uid="uid://b3oeieefw16w8"]
+
+[ext_resource type="FontFile" path="res://ui/fonts/maruburi/MaruBuri-Regular.otf" id="1_tfh25"]
+[ext_resource type="FontFile" path="res://ui/fonts/pretendard/Pretendard-Medium.otf" id="2_8jxj7"]
+[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_mono/IBMPlexMono-Medium.ttf" id="3_80f13"]
+
+[resource]
+fallbacks = Array[Font]([ExtResource("2_8jxj7"), ExtResource("3_80f13")])
+base_font = ExtResource("1_tfh25")
