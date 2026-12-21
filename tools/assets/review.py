@@ -11,7 +11,7 @@
         render review/review_scene.gd in a window with Vulkan and save PNG captures to SHOTS.
 
     python tools/assets/review.py sheet --shots SHOTS --out FILE.png [--pattern 'model_*[!y].png']
-        tile captures into one contact sheet.
+        tile captures into one contact sheet (several --pattern globs are concatenated in order).
 
 Exit status is non-zero when Godot reports an import warning or error, or the inspection finds a problem.
 Godot exits 0 on script errors, so the logs are parsed instead of trusting the exit code.
@@ -191,7 +191,9 @@ def cmd_sheet(args: argparse.Namespace) -> int:
     """Tile captures into one contact sheet (used for the committed close-up review image)."""
     from PIL import Image, ImageDraw
 
-    shots = sorted(p for p in args.shots.glob(args.pattern) if p.is_file())
+    shots: list[Path] = []
+    for pattern in args.pattern:
+        shots += [p for p in sorted(args.shots.glob(pattern)) if p.is_file() and p not in shots]
     if not shots:
         log.error("no captures match %s in %s", args.pattern, args.shots)
         return 1
@@ -216,7 +218,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", choices=["import", "capture", "sheet"])
     p.add_argument("--project", type=Path, help="throwaway Godot project directory (import, capture)")
     p.add_argument("--shots", type=Path, help="captures to tile (sheet)")
-    p.add_argument("--pattern", default="model_*[!y].png", help="glob for sheet (default: model close-ups)")
+    p.add_argument("--pattern", nargs="+", default=["model_*[!y].png"],
+                   help="globs for sheet, in order (default: model close-ups)")
     p.add_argument("--columns", type=int, default=3, help="sheet columns (default 3)")
     p.add_argument("--out", type=Path, help="capture output directory (capture)")
     p.add_argument("--resolution", default="1600x900", help="window size for capture (default 1600x900)")

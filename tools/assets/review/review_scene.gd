@@ -39,6 +39,7 @@ var models_front_z: float = 0.0
 var model_nodes: Dictionary = {}
 var labels: Array[Label3D] = []
 var hdri_set: Node3D
+var characters: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -52,6 +53,7 @@ func _initialize() -> void:
 	var board_origin: Vector3 = Vector3(models_center.x + 16.0, 0.0, models_center.z - 2.0)
 	var board_center: Vector3 = _place_materials(board_origin)
 	_plan_shots(models_center, board_center)
+	_place_characters(Vector3(models_center.x - 8.0, 0.0, models_center.z))
 
 
 func _build_stage() -> void:
@@ -264,10 +266,60 @@ func _plan_shots(models_center: Vector3, board_center: Vector3) -> void:
 			"look": spot + Vector3(0.0, 1.0, 0.0), "fov": 60.0, "gray": false})
 
 
+func _place_characters(origin: Vector3) -> void:
+	var i: int = 0
+	for id: String in _ids("characters"):
+		var path: String = ROOT.path_join("characters").path_join(id).path_join(id + ".gltf")
+		var packed: PackedScene = load(path) as PackedScene
+		if packed == null:
+			push_error("review: cannot load " + path)
+			continue
+		var inst: Node3D = packed.instantiate() as Node3D
+		inst.position = origin + Vector3(i * 2.5, 0.0, 0.0)
+		stage.add_child(inst)
+		characters[id] = inst
+		var c: Vector3 = inst.position
+		var views: Array[Dictionary] = [
+			{"name": "idle_front", "anim": "idle", "time": 0.0, "pos": Vector3(0.0, 1.1, 3.2), "look": Vector3(0.0, 0.9, 0.0)},
+			{"name": "idle_side", "anim": "idle", "time": 1.0, "pos": Vector3(3.2, 1.1, 0.0), "look": Vector3(0.0, 0.9, 0.0)},
+			{"name": "walk_side_a", "anim": "walk", "time": 0.0, "pos": Vector3(3.2, 1.0, 0.2), "look": Vector3(0.0, 0.9, 0.0)},
+			{"name": "walk_side_b", "anim": "walk", "time": 0.25, "pos": Vector3(3.2, 1.0, 0.2), "look": Vector3(0.0, 0.9, 0.0)},
+			{"name": "walk_front", "anim": "walk", "time": 0.25, "pos": Vector3(0.4, 1.2, 3.0), "look": Vector3(0.0, 0.9, 0.0)},
+			{"name": "walk_back", "anim": "walk", "time": 0.75, "pos": Vector3(-0.6, 1.3, -3.0), "look": Vector3(0.0, 0.9, 0.0)},
+			{"name": "face", "anim": "idle", "time": 0.0, "pos": Vector3(0.25, 1.55, 0.75), "look": Vector3(0.0, 1.5, 0.0)},
+			{"name": "hands", "anim": "idle", "time": 0.0, "pos": Vector3(0.9, 1.0, 0.9), "look": Vector3(0.15, 0.8, 0.0)},
+		]
+		for v: Dictionary in views:
+			shots.append({"name": "character_%s_%s" % [id, v["name"]], "pos": c + (v["pos"] as Vector3),
+				"look": c + (v["look"] as Vector3), "fov": 40.0, "gray": v["name"] == "idle_front",
+				"char": id, "anim": v["anim"], "time": v["time"]})
+		i += 1
+
+
+func _pose_character(shot: Dictionary) -> void:
+	if not shot.has("char"):
+		return
+	var inst: Node3D = characters[shot["char"]]
+	var players: Array[Node] = inst.find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		push_error("review: no AnimationPlayer in " + str(shot["char"]))
+		return
+	var player: AnimationPlayer = players[0] as AnimationPlayer
+	var anim: String = str(shot["anim"])
+	if not player.has_animation(anim):
+		push_error("review: animation %s missing (have %s)" % [anim, str(player.get_animation_list())])
+		return
+	player.play(anim)
+	player.seek(float(shot["time"]), true)
+	player.pause()
+
+
 func _set_hdri(hdri: String) -> void:
 	if hdri == "":
 		env.sky = neutral_sky
 		env.background_mode = Environment.BG_COLOR
+		if hdri_set != null:
+			hdri_set.visible = false
 		return
 	var tex: Texture2D = load(ROOT.path_join("hdri").path_join(hdri).path_join(hdri + ".hdr")) as Texture2D
 	var pano: PanoramaSkyMaterial = PanoramaSkyMaterial.new()
@@ -299,6 +351,7 @@ func _set_hdri(hdri: String) -> void:
 			hdri_set.add_child(mi)
 	var c: Vector3 = (shots[shot_index]["look"] as Vector3)
 	hdri_set.position = Vector3(c.x, 0.0, c.z)
+	hdri_set.visible = true
 
 
 func _process(_delta: float) -> bool:
@@ -329,6 +382,7 @@ func _process(_delta: float) -> bool:
 		(model_nodes[id] as Node3D).visible = solo == "" or solo == id
 	for label: Label3D in labels:
 		label.visible = solo == ""
+	_pose_character(shot)
 	camera.fov = float(shot["fov"])
 	camera.position = shot["pos"] as Vector3
 	camera.look_at(shot["look"] as Vector3, Vector3.UP)
