@@ -15,6 +15,7 @@ const CONTROLS_TEXT: String = (
 	+ "우클릭  미래 대상 지정 (주황)\n"
 	+ "F 길게  시간 이체   Q  대상 바꾸기\n"
 	+ "R 길게  방 되돌리기   Esc  마우스 풀기\n"
+	+ "PgUp / PgDn  10년 늙기 / 젊어지기   Home / End  키 ±5 cm\n"
 	+ "F1  조작 안내 켜기/끄기   F3  그래픽 품질"
 )
 
@@ -74,7 +75,7 @@ func _ready() -> void:
 	_place(_fps_label, Vector2(-240, 30), Vector2(200, 30))
 	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_controls = _label(root, body, 20, PAPER, Control.PRESET_BOTTOM_LEFT)
-	_place(_controls, Vector2(40, -230), Vector2(620, 200))
+	_place(_controls, Vector2(40, -262), Vector2(720, 232))
 	_controls.text = CONTROLS_TEXT
 	_capture_hint = _label(root, body, 30, PAPER, Control.PRESET_CENTER)
 	_place(_capture_hint, Vector2(-500, -120), Vector2(1000, 60))

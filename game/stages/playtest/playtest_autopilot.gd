@@ -164,7 +164,38 @@ func _play() -> void:
 	_check("R puts the cabinet back across the exit", _room.cabinet.is_fallen())
 	_check("R closes the objective again", not _room.is_objective_done(&"clear_door"))
 	_check("R keeps the room total", _room.ledger.total_ms() == total_before)
+	await _age_views()
 	_finish()
+
+
+## The same view through the eyes of a 31, 60 and 90-year-old wearer, and a taller one.
+func _age_views() -> void:
+	var player: PlayerController = _room.player
+	player.teleport(Transform3D(Basis.IDENTITY, Vector3(-1.9, 0.0, -4.3)))
+	await _seconds(0.3)
+	var eyes: Dictionary = {}
+	for years: int in [31, 60, 90]:
+		_room.aging.set_age(years, true)
+		_look_at(_room.cake_centre())
+		await _seconds(0.6)
+		eyes[years] = snappedf(player.camera().global_position.y - player.global_position.y, 0.001)
+		_values["speed_scale_%d" % years] = snappedf(_room.aging.senescence.speed_scale, 0.001)
+		await _shot("12_age_%d" % years)
+	_values["eye_height_by_age"] = eyes
+	var eye_31: float = eyes[31]
+	var eye_90: float = eyes[90]
+	_check("a 1.717 m wearer's eyes sit near 1.61 m at 31", absf(eye_31 - 1.607) < 0.03)
+	_check("the eyes sink with age", eye_90 < eye_31 - 0.1)
+	var slow: float = _values["speed_scale_90"]
+	_check("a 90-year-old walks slower", slow < 0.9)
+	_room.aging.set_age(31, true)
+	_room.aging.set_stature(1.9)
+	await _seconds(1.5)
+	var tall: float = player.camera().global_position.y - player.global_position.y
+	_values["eye_height_190cm"] = snappedf(tall, 0.001)
+	_check("a 1.90 m wearer sees from higher up", tall > eye_31 + 0.12)
+	await _shot("13_stature_190")
+	_room.aging.set_stature(BodyMetrics.DEFAULT_STATURE_M)
 
 
 ## Runs at the jump block [param index] from 3 m away, jumps 0.45 m before its edge and

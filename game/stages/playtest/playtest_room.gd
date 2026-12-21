@@ -40,6 +40,7 @@ var cake: PlaytestCake
 var clock: PlaytestClock
 var door: PlaytestDoor
 var arcs: T01ArcPresenter
+var aging: PlaytestAging
 ## Positions of the jump-course blocks (centre of the top face).
 var jump_tops: Array[Vector3] = []
 
@@ -72,6 +73,10 @@ func _ready() -> void:
 	arcs.name = "Arcs"
 	add_child(arcs)
 	arcs.bind(player.t01())
+	aging = PlaytestAging.new()
+	aging.name = "Aging"
+	add_child(aging)
+	aging.bind(player, _stature_from_arguments())
 	hud = PlaytestHud.new()
 	hud.name = "Hud"
 	hud.show_capture_hint = not _autopilot
@@ -89,8 +94,20 @@ func _process(_delta: float) -> void:
 		return
 	var eye: float = player.camera().global_position.y - player.global_position.y
 	var speed: float = Vector2(player.velocity.x, player.velocity.z).length()
-	hud.set_extra_text(
-		"눈높이 %.2f m   속도 %.1f m/s   %s" % [eye, speed, "착지" if player.is_on_floor() else "공중"]
+	(
+		hud
+		. set_extra_text(
+			(
+				"나이 %d세   키 %.2f m   눈높이 %.2f m   속도 %.1f m/s   %s"
+				% [
+					roundi(aging.age_years()),
+					aging.senescence.stature_m,
+					eye,
+					speed,
+					"착지" if player.is_on_floor() else "공중",
+				]
+			)
+		)
 	)
 
 
@@ -139,6 +156,14 @@ static func _quality_from_arguments() -> PlaytestDressing.Quality:
 			"--quality=high":
 				return PlaytestDressing.Quality.HIGH
 	return PlaytestDressing.Quality.BALANCED
+
+
+## The stature named by the user argument [code]--stature=<metres>[/code], or the default.
+static func _stature_from_arguments() -> float:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--stature="):
+			return clampf(argument.substr(10).to_float(), 1.5, 2.0)
+	return BodyMetrics.DEFAULT_STATURE_M
 
 
 ## World-space point the cabinet's body is centred on, in its current pose.
