@@ -107,3 +107,24 @@ def test_lfs_pointer_hash_is_read_without_content(tmp_path: Path) -> None:
     real = tmp_path / "real.png"
     real.write_bytes(png_bytes(64, 64))
     assert lfs_pointer_oid(real) is None and file_sha256(real) == sha256_bytes(real.read_bytes())
+
+
+def test_record_accepts_only_formats_stored_in_lfs(repo: RepoPaths, style: Style, tmp_path: Path) -> None:
+    """Provider bytes are kept unmodified (R9), so a GIF or TIFF would enter Git history outside LFS."""
+    import io
+
+    from PIL import Image
+
+    batch = load_batch(write_manifest(repo, [poster_request(provider="record")]), repo, style)
+    good = tmp_path / "good.png"
+    good.write_bytes(png_bytes(1024, 1456))
+    gif = tmp_path / "anim.gif"
+    buf = io.BytesIO()
+    Image.new("RGB", (1024, 1456), (90, 90, 90)).save(buf, format="GIF")
+    gif.write_bytes(buf.getvalue())
+    junk = tmp_path / "notes.png"
+    junk.write_text("not an image", encoding="utf-8")
+    for bad, message in ((gif, "gif files are not accepted"), (junk, "not a readable image")):
+        with pytest.raises(RefusedError, match=message):
+            record_files(repo, batch, batch.requests[0], [good, bad], source_key="chatgpt", model="gpt-image-2.6")
+    assert not repo.review_dir.exists() or not any(repo.review_dir.iterdir()), "nothing recorded from a mixed batch"

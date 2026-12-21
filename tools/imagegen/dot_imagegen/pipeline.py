@@ -34,6 +34,9 @@ SOURCES: Mapping[str, Mapping[str, str]] = {
     "human": {"kind": "human", "tool": "hand-made", "terms": "project-owned"},
     "other": {"kind": "other", "tool": "", "terms": ""},
 }
+# Formats `record` accepts: the ones the repository's .gitattributes routes to Git LFS. Provider bytes are
+# stored unmodified (R9), so a GIF, TIFF or BMP would land in Git history as a plain binary.
+RECORD_FORMATS: tuple[str, ...] = ("png", "jpeg", "webp")
 API_SOURCE = {"kind": "api", "tool": "tools/imagegen/imagegen.py (OpenAI Images API)",
               "terms": "OpenAI Services Agreement (customer owns Output)"}
 
@@ -261,10 +264,19 @@ def record_files(
         prompt["rendered_text"] = prompt["final_text"]
         prompt["final_text"] = prompt_as_typed
         prompt["as_typed"] = True
-    written = []
-    for f in files:
+    loaded: list[tuple[Path, bytes, int, int]] = []
+    for f in files:  # check every file before writing anything, so a batch is recorded whole or not at all
         data = f.read_bytes()
-        w, h, _alpha, _fmt = image_info(data)
+        try:
+            w, h, _alpha, fmt = image_info(data)
+        except (OSError, ValueError) as exc:
+            raise RefusedError(f"{f}: not a readable image ({exc}); nothing was recorded") from exc
+        if fmt not in RECORD_FORMATS:
+            raise RefusedError(f"{f}: {fmt or 'unknown'} files are not accepted ({', '.join(RECORD_FORMATS)} only: "
+                               "those are the formats .gitattributes stores in Git LFS); nothing was recorded")
+        loaded.append((f, data, w, h))
+    written = []
+    for f, data, w, h in loaded:
         if f"{w}x{h}" != req.size:
             log.warning("%s is %dx%d; the request asked for %s", f.name, w, h, req.size)
         generator = {
