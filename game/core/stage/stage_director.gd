@@ -4,8 +4,9 @@ extends Node
 ##
 ## [method load_stage] looks the id up in [code]Database[/code], requests the stage scene
 ## from [ResourceLoader] on its loader thread, then instances it on the main thread and adds
-## it under the mount node set with [method set_mount] (the app's World node). Success is
-## announced with [signal EventBus.stage_loaded]; failure with [signal stage_load_failed].
+## it under the mount node set with [method set_mount] (the app's World node). The scene's
+## root must be a [StageRoot]. Success is announced with [signal EventBus.stage_loaded];
+## failure with [signal stage_load_failed].
 ## Both outcomes arrive on a later frame, never inside the [method load_stage] call.
 ## [br][br]
 ## The director owns no game rules: the ledger belongs to the stage root.
@@ -19,7 +20,7 @@ signal stage_unloaded(stage_id: StringName)
 enum LoadFailure { UNKNOWN_STAGE, NO_SCENE, LOAD_FAILED, BAD_ROOT, NO_MOUNT }
 
 var _mount: Node
-var _current: Node3D
+var _current: StageRoot
 var _current_id: StringName = &""
 var _pending_id: StringName = &""
 var _pending_path: String = ""
@@ -46,15 +47,13 @@ func set_mount(mount: Node) -> void:
 
 ## Unloads the current stage and starts loading stage [param id] in the background.
 func load_stage(id: StringName) -> void:
-	var definition: Resource = Database.stage(id)
+	var definition: StageDef = Database.stage(id)
 	if definition == null:
 		_cancel_pending()
 		unload()
 		_fail(id, LoadFailure.UNKNOWN_STAGE, "no stage definition with this id")
 		return
-	var raw_path: Variant = definition.get(&"scene_path")
-	var scene_path: String = raw_path if raw_path is String else ""
-	load_stage_scene(id, scene_path)
+	load_stage_scene(id, definition.scene_path)
 
 
 ## Like [method load_stage], with the scene path given directly instead of looked up in the
@@ -80,8 +79,8 @@ func load_stage_scene(id: StringName, scene_path: String) -> void:
 	set_process(true)
 
 
-## Root node of the current stage, or null. The stage module narrows this to StageRoot.
-func current() -> Node3D:
+## Root of the current stage, or null.
+func current() -> StageRoot:
 	return _current
 
 
@@ -124,12 +123,12 @@ func _process(_delta: float) -> void:
 		return
 	var packed: PackedScene = ResourceLoader.load_threaded_get(scene_path) as PackedScene
 	var root: Node = packed.instantiate() if packed != null else null
-	if root is not Node3D:
+	if root is not StageRoot:
 		if root != null:
 			root.free()
-		_fail(id, LoadFailure.BAD_ROOT, "root of %s is not a Node3D" % scene_path)
+		_fail(id, LoadFailure.BAD_ROOT, "root of %s is not a StageRoot" % scene_path)
 		return
-	_current = root as Node3D
+	_current = root as StageRoot
 	_current_id = id
 	_mount.add_child(_current)
 	_current.reset_physics_interpolation()

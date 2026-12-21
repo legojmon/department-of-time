@@ -1,8 +1,12 @@
 [gd_scene format=3 uid="uid://6j62wevc5pk5"]
 
+[ext_resource type="Script" path="res://core/stage/stage_root.gd" id="1_root"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_smoke"]
 
 [node name="SmokeStage" type="Node3D"]
+script = ExtResource("1_root")
+stage_id = &"smoke"
 
 [node name="Block" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_smoke")
