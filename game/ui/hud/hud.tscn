@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://02lk4di2826s"]
+
+[ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://ui/hud/badge_panel.gd" id="2_badge"]
+[ext_resource type="Script" path="res://ui/hud/return_clock.gd" id="3_clock"]
+[ext_resource type="Script" path="res://ui/hud/target_readout.gd" id="4_readout"]
+[ext_resource type="Script" path="res://ui/hud/reticle.gd" id="5_reticle"]
+[ext_resource type="Script" path="res://ui/hud/key_hints.gd" id="6_hints"]
+[ext_resource type="Script" path="res://ui/hud/exchange_meter.gd" id="7_meter"]
+[ext_resource type="Script" path="res://ui/hud/notice_strip.gd" id="8_notice"]
+[ext_resource type="Script" path="res://ui/hud/subtitle_band.gd" id="9_subtitles"]
+[ext_resource type="Script" path="res://ui/hud/remit_display.gd" id="10_remit"]
+[ext_resource type="Script" path="res://ui/papers/papers_screen.gd" id="11_papers"]
+
+[node name="Hud" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_hud")
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Badge" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("2_badge")
+
+[node name="ReturnClock" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("3_clock")
+
+[node name="TargetReadout" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("4_readout")
+
+[node name="Reticle" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("5_reticle")
+
+[node name="KeyHints" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("6_hints")
+
+[node name="ExchangeMeter" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("7_meter")
+
+[node name="Notice" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("8_notice")
+
+[node name="Subtitles" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("9_subtitles")
+
+[node name="Remit" type="Control" parent="Frame"]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("10_remit")
+
+[node name="Papers" type="Control" parent="Frame"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_papers")

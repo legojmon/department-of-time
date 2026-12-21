@@ -1,0 +1,80 @@
+keys,ko,en
+hud.time.now,지금,now
+hud.time.ago,{amount} 전,{amount} ago
+hud.time.ahead,{amount} 후,in {amount}
+hud.stop.running,이체 중,Transferring
+hud.stop.released,이체 종료,Transfer ended
+hud.stop.past_empty,과거 대상의 시간이 바닥남,Past target ran dry
+hud.stop.future_full,미래 대상이 수명선 끝에 닿음,Future target reached the end of its line
+hud.stop.invalid,이체가 중단됨,Transfer interrupted
+hud.check.ok,이체 가능,Ready
+hud.check.missing,대상 둘이 필요함,Two targets needed
+hud.check.same_object,같은 물체끼리는 이체할 수 없음,Cannot transfer within one object
+hud.check.not_registered,미등록 물체,Unregistered object
+hud.check.locked,안전 잠금 상태,Safety lock engaged
+hud.check.past_empty,과거 대상에 되감을 시간이 없음,Past target has nothing to rewind
+hud.check.future_full,미래 대상에 받을 여유가 없음,Future target has no headroom
+hud.kind.breakable,파손물,BREAKABLE
+hud.kind.consumable,소모품,CONSUMABLE
+hud.kind.growing,생장물,GROWING
+hud.kind.device,기기,DEVICE
+hud.kind.storage,보관물,STORAGE
+hud.kind.irreversible,비가역물,IRREVERSIBLE
+hud.kind.person,사람,PERSON
+hud.role.past,과거,PAST
+hud.role.future,미래,FUTURE
+hud.readout.rewindable,되감기 가능,Rewindable
+hud.readout.headroom,여유,Headroom
+hud.readout.irreversible,비가역,IRREVERSIBLE
+hud.readout.locked,잠금,LOCKED
+hud.readout.unregistered,미등록,UNREGISTERED
+hud.readout.struck_off,말소,VOID
+hud.readout.struck_note,등록 말소 · 납부 제외,Registration void · not remitted
+hud.meter.title,T-01 계량창,T-01 METER
+hud.meter.unassigned,미지정,Unassigned
+hud.meter.moved,이동,moved
+hud.meter.max,최대,max
+hud.meter.hold,길게 눌러 이체,Hold to transfer
+hud.meter.transferring,이체 중,Transferring
+hud.meter.need_past,과거 대상을 지정하십시오,Select a past target
+hud.meter.need_future,미래 대상을 지정하십시오,Select a future target
+hud.badge.order,작업 지시,WORK ORDER
+hud.badge.done,완료,DONE
+hud.badge.all_done,금일 지시 완료,All orders done
+hud.clock.label,반납,RETURN
+hud.hint.select_past,과거 지정,Mark past
+hud.hint.select_future,미래 지정,Mark future
+hud.hint.transfer,이체,Transfer
+hud.hint.swap,맞바꾸기,Swap
+hud.hint.papers,서류,Papers
+hud.hint.reset,결재 반려,Reset room
+hud.hint.hints,안내,Hints
+hud.remit.started,납부 중,Remitting
+hud.remit.done,납부 완료,Remitted
+hud.remit.label,금일 납부,Remitted today
+hud.clear.stamp,CLEAR,CLEAR
+hud.clear.sub,구역 정리 완료,ZONE CLEARED
+hud.papers.heading,서류철,Clipboard
+hud.papers.orders,지시,Orders
+hud.papers.documents,서류,Papers
+hud.papers.memories,기억,Memories
+hud.papers.record,실적,Record
+hud.papers.order_title,작업 지시서,Work Order
+hud.papers.order_sub,WORK ORDER,WORK ORDER
+hud.papers.floor,층,Floor
+hud.papers.department,부서,Department
+hud.papers.zone,구역,Zone
+hud.papers.objectives,지시 사항,Instructions
+hud.papers.approval,결재,Approval
+hud.papers.approved,승인,OK
+hud.papers.no_order,받은 지시가 없음,No orders received
+hud.papers.no_documents,주운 서류가 없음,No papers collected
+hud.papers.memory_title,되찾은 기억,Recovered memories
+hud.papers.memory_empty,빈 칸,Empty
+hud.papers.record_title,금일 실적,Today's record
+hud.papers.record_today,금일 납부액,Remitted today
+hud.papers.record_count,납부 건수,Remittances
+hud.papers.record_rank,순위,Rank
+hud.papers.record_none,납부 기록 없음,No remittances yet
+hud.papers.close,닫기,Close
+hud.papers.switch,넘기기,Turn page
