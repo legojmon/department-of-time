@@ -54,8 +54,14 @@ jobs:
           key: godot-cache-${{ env.GODOT_VERSION }}-${{ hashFiles('game/**/*.import', 'game/project.godot') }}
       - run: mkdir -p build/logs build/reports
       - name: Import
+        # A fresh project's first import logs load errors for the .translation files it is
+        # about to generate, so a fresh checkout imports twice and the second log must be clean.
         run: |
+          fresh=false; [ -d game/.godot ] || fresh=true
           timeout 600 godot --headless --path game --import 2>&1 | tee build/logs/import.log
+          if $fresh; then
+            timeout 600 godot --headless --path game --import 2>&1 | tee build/logs/import.log
+          fi
           if grep -E '^(SCRIPT ERROR|ERROR):' build/logs/import.log; then exit 1; fi
       - name: Compile every script with warnings as errors
         run: timeout 300 godot --headless --path game -s res://tools/ci/check_scripts.gd

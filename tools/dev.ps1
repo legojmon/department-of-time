@@ -212,7 +212,17 @@ function Test-GodotStep([string] $Name, [int] $ExitCode, [switch] $CleanLog) {
 
 function Invoke-Import {
     Write-Step 'import'
-    $code = Invoke-Godot 'import' @('--headless', '--path', $GameDir, '--import') 600
+    $arguments = @('--headless', '--path', $GameDir, '--import')
+    if (-not (Test-Path -LiteralPath (Join-Path $GameDir '.godot'))) {
+        # First import of a fresh clone: project settings name the .translation files that this
+        # import generates from loc/*.csv, so this pass logs load errors for them. A second pass
+        # starts from a built cache and must be clean (architecture.md section 18.1, step 2).
+        $code = Invoke-Godot 'import_first' $arguments 600
+        if (-not (Test-GodotStep 'import_first' $code)) {
+            return $code
+        }
+    }
+    $code = Invoke-Godot 'import' $arguments 600
     if (-not (Test-GodotStep 'import' $code -CleanLog)) {
         return [Math]::Max($code, 1)
     }
