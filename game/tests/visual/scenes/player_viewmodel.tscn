@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cpsnx50rlqs6n"]
+
+[ext_resource type="Script" path="res://tests/integration/player/fixtures/player_showcase.gd" id="1_showcase"]
+
+[node name="PlayerViewModel" type="Node3D"]
+script = ExtResource("1_showcase")
+mode = 0
