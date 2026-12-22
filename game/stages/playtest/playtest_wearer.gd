@@ -13,6 +13,10 @@ extends StageRoot
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const ROOM_LABEL: String = "B1-09"
+const HINTS: PackedStringArray = [
+	"안내드립니다. 이 방에는 비치 물품이 없습니다.",
+	"안내드립니다. 비치 물품이 없는 방의 값은 직원 부담입니다. 셔터만 지정하고 F를 누르십시오.",
+]
 const HALF_WIDTH: float = 6.5
 const HALF_LENGTH: float = 8.0
 const CEILING: float = 10.0
@@ -78,6 +82,15 @@ func _ready() -> void:
 		pilot.name = "Autopilot"
 		add_child(pilot)
 		pilot.run(self)
+		return
+	var hints: PlaytestHints = PlaytestHints.new()
+	hints.name = "Hints"
+	add_child(hints)
+	hints.bind(hud, HINTS)
+	var way_on: PlaytestExit = PlaytestExit.new()
+	way_on.name = "WayOn"
+	add_child(way_on)
+	way_on.bind(self, "res://app/app.tscn")
 
 
 func _process(_delta: float) -> void:
@@ -323,51 +336,12 @@ func _build_corridor() -> void:
 	light.light_energy = 2.2
 	light.omni_range = 7.0
 	corridor.add_child(light)
-	var sign_label: Label3D = PlaytestDressing.text_label(
-		corridor, "승강기 →  B1 로비", PlaytestRoom.BODY_FONT, 110, Color(0.25, 0.25, 0.25)
-	)
-	sign_label.position = Vector3(0, 2.2, end_z + 0.02)
 	exit_line_z = start_z - 2.5
 
 
 func _build_signage() -> void:
 	var signs: Node3D = _group("Signage")
-	var number: Label3D = PlaytestDressing.text_label(
-		signs, ROOM_LABEL, PlaytestRoom.DISPLAY_FONT, 900, Color(0.2, 0.2, 0.2)
-	)
-	number.position = Vector3(HALF_WIDTH - 0.02, 6.0, -1.0)
-	number.rotation = Vector3(0.0, -PI * 0.5, 0.0)
-	var title: Label3D = PlaytestDressing.text_label(
-		signs, "제3교육실  ·  직원 부담", PlaytestRoom.BODY_FONT, 130, Color(0.2, 0.2, 0.2)
-	)
-	title.position = Vector3(HALF_WIDTH - 0.02, 4.1, -1.0)
-	title.rotation = Vector3(0.0, -PI * 0.5, 0.0)
-	var rule: Label3D = PlaytestDressing.text_label(
-		signs, "비치 물품이 없는 방의 값은 직원 부담이다.", PlaytestRoom.BODY_FONT, 96, Color(0.22, 0.22, 0.22)
-	)
-	rule.position = Vector3(-HALF_WIDTH + 0.02, 4.4, 0.0)
-	rule.rotation = Vector3(0.0, PI * 0.5, 0.0)
-	# The stock-item checklist beside the shutter: every line empty.
-	var board: StandardMaterial3D = PlaytestKit.plain_material(Color(0.86, 0.84, 0.78), 0.9)
-	PlaytestKit.box(
-		signs,
-		"Checklist",
-		Vector3(-3.1, 1.55, -HALF_LENGTH + 0.02),
-		Vector3(0.9, 1.1, 0.02),
-		board,
-		PlaytestKit.NO_COLLISION
-	)
-	var checklist: Label3D = (
-		PlaytestDressing
-		. text_label(
-			signs,
-			"표준 비치 물품 점검표\n\n화분 ······ 없음\n시계 ······ 없음\n얼음 ······ 없음\n양초 ······ 없음\n\n이 방의 값은 직원 부담입니다",
-			PlaytestRoom.BODY_FONT,
-			30,
-			Color(0.12, 0.12, 0.12)
-		)
-	)
-	checklist.position = Vector3(-3.1, 1.55, -HALF_LENGTH + 0.04)
+	PlaytestDressing.room_number(signs, "09", Vector3(HALF_WIDTH - 0.012, 5.4, 2.4))
 	var yellow: StandardMaterial3D = PlaytestKit.plain_material(Color(0.78, 0.6, 0.1), 0.7)
 	for index: int in 11:
 		var stripe: MeshInstance3D = PlaytestKit.box(

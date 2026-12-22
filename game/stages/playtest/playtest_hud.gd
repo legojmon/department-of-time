@@ -9,14 +9,17 @@ const PAST_COLOR: Color = Color("67BAFF")
 const FUTURE_COLOR: Color = Color("FFA659")
 const PAPER: Color = Color(0.92, 0.91, 0.87)
 const INK_DIM: Color = Color(0.62, 0.62, 0.6)
+## What a newcomer needs; it goes away after the first transfer.
+const BASICS_TEXT: String = (
+	"WASD 이동   Shift 달리기   Space 점프\n" + "좌클릭  시간을 내놓을 물건\n" + "우클릭  시간을 받을 물건\n" + "F 길게  시간 이체"
+)
+## The whole list, on F1.
 const CONTROLS_TEXT: String = (
-	"WASD 이동   Shift 달리기   Space 점프\n"
-	+ "좌클릭  과거 대상 지정 (파랑)\n"
-	+ "우클릭  미래 대상 지정 (주황)\n"
-	+ "F 길게  시간 이체   Q  대상 바꾸기\n"
+	BASICS_TEXT
+	+ "   Q  대상 바꾸기\n"
 	+ "R 길게  방 되돌리기   Esc  마우스 풀기\n"
-	+ "PgUp / PgDn  10년 늙기 / 젊어지기   Home / End  키 ±5 cm\n"
-	+ "F1  조작 안내 켜기/끄기   F3  그래픽 품질"
+	+ "F3  그래픽 품질   F1  닫기\n"
+	+ "시험용  PgUp / PgDn 나이 ±10년   Home / End 키 ±5 cm"
 )
 
 ## Shows "click to start" while the mouse is free (off for scripted runs).
@@ -35,6 +38,7 @@ var _reset_bar: ProgressBar
 var _fps_label: Label
 var _controls: Label
 var _capture_hint: Label
+var _controls_fade: Tween
 var _extra_label: Label
 var _notice_left: float = 0.0
 var _moved_ms: int = 0
@@ -76,7 +80,8 @@ func _ready() -> void:
 	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_controls = _label(root, body, 20, PAPER, Control.PRESET_BOTTOM_LEFT)
 	_place(_controls, Vector2(40, -262), Vector2(720, 232))
-	_controls.text = CONTROLS_TEXT
+	_controls.text = BASICS_TEXT
+	_controls.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_capture_hint = _label(root, body, 30, PAPER, Control.PRESET_CENTER)
 	_place(_capture_hint, Vector2(-500, -120), Vector2(1000, 60))
 	_capture_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -100,9 +105,19 @@ func bind(player: PlayerController, stage: StageRoot) -> void:
 	_player.reset_hold_changed.connect(_on_reset_hold)
 
 
-## Shows or hides the controls card.
+## Shows the full controls list, or hides it.
 func toggle_controls() -> void:
-	_controls.visible = not _controls.visible
+	if _controls_fade != null:
+		_controls_fade.kill()
+	var full: bool = _controls.visible and _controls.text == CONTROLS_TEXT
+	_controls.text = CONTROLS_TEXT
+	_controls.modulate.a = 1.0
+	_controls.visible = not full
+
+
+## Hides the newcomer's card (rooms after the first one).
+func hide_basics() -> void:
+	_controls.visible = false
 
 
 ## Extra lines under the objective (the age readout and debug values).
@@ -112,6 +127,9 @@ func set_extra_text(text: String) -> void:
 
 func _process(delta: float) -> void:
 	_fps_label.text = "%d fps" % Engine.get_frames_per_second()
+	# The test readouts belong to the full F1 card, not to play.
+	_extra_label.visible = _controls.visible and _controls.text == CONTROLS_TEXT
+	_fps_label.visible = _extra_label.visible
 	_capture_hint.visible = (show_capture_hint and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED)
 	if _notice_left > 0.0:
 		_notice_left -= delta
@@ -127,7 +145,7 @@ func _update_focus() -> void:
 	var vessel: TimeVessel = _player.probe().focused_vessel
 	var crosshair: _Crosshair = _crosshair as _Crosshair
 	if vessel == null or vessel.state == null:
-		_focus_label.text = ""
+		_focus_label.text = _next_step()
 		crosshair.focus = 0.0
 		return
 	crosshair.focus = 1.0
@@ -138,7 +156,23 @@ func _update_focus() -> void:
 		lines += "\n말소됨"
 	elif event != null and not event.label_key.is_empty():
 		lines += "\n" + tr(event.label_key)
+	if tool_side_open():
+		lines += "\n좌클릭 과거 (내놓기)     우클릭 미래 (받기)"
 	_focus_label.text = lines
+
+
+## True while at least one side of the T-01 has no target.
+func tool_side_open() -> bool:
+	var tool: T01Tool = _player.t01()
+	return tool.past_target == null or tool.future_target == null
+
+
+## What to press once both ends are chosen and nothing has moved yet.
+func _next_step() -> String:
+	var tool: T01Tool = _player.t01()
+	if tool_side_open() or tool.is_transferring() or _moved_ms > 0:
+		return ""
+	return "F를 길게 눌러 시간 이체"
 
 
 func _update_coupling() -> void:
@@ -208,6 +242,10 @@ func show_notice(text: String, seconds: float) -> void:
 
 func _on_transfer_started(_past: Node, _future: Node) -> void:
 	_moved_ms = 0
+	if _controls.visible and _controls.text == BASICS_TEXT:
+		_controls_fade = create_tween()
+		_controls_fade.tween_property(_controls, ^"modulate:a", 0.0, 1.2)
+		_controls_fade.tween_callback(hide_basics)
 
 
 func _on_transfer_progress(moved_ms: int) -> void:

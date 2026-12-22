@@ -53,15 +53,6 @@ func _ready() -> void:
 		_lamp_closed,
 		PlaytestKit.NO_COLLISION
 	)
-	var sign_label: Label3D = Label3D.new()
-	sign_label.name = "Sign"
-	sign_label.text = "출구  EXIT  B1-07"
-	sign_label.font = load("res://ui/fonts/display.tres") as Font
-	sign_label.font_size = 64
-	sign_label.pixel_size = 0.0025
-	sign_label.modulate = Color(0.9, 0.9, 0.88)
-	sign_label.position = Vector3(0.0, height + 0.42, 0.08)
-	add_child(sign_label)
 	Events.objective_changed.connect(_on_objective_changed)
 	var stage: StageRoot = StageRoot.find(self)
 	if stage != null and stage.is_objective_done(objective_id):

@@ -30,6 +30,10 @@ const STEP_RISE: float = 0.2
 const STEP_RUN: float = 0.35
 ## Feet position and facing (degrees) where the player starts.
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 7.0)
+const HINTS: PackedStringArray = [
+	"안내드립니다. 서류장은 이틀 전에 넘어졌습니다. 좌클릭하면 시간을 내놓을 쪽으로 정해집니다.",
+	"안내드립니다. 나온 시간은 받을 곳이 있어야 합니다. 우클릭으로 받을 쪽을 정하고 F를 누르십시오.",
+]
 ## Heights of the jump-course blocks, in metres.
 const JUMP_BLOCKS: Array[float] = [0.3, 0.6, 0.9, 1.4]
 
@@ -87,6 +91,15 @@ func _ready() -> void:
 		pilot.name = "Autopilot"
 		add_child(pilot)
 		pilot.run(self)
+		return
+	var hints: PlaytestHints = PlaytestHints.new()
+	hints.name = "Hints"
+	add_child(hints)
+	hints.bind(hud, HINTS)
+	var way_on: PlaytestExit = PlaytestExit.new()
+	way_on.name = "WayOn"
+	add_child(way_on)
+	way_on.bind(self, "res://stages/playtest/playtest_ledge.tscn")
 
 
 func _process(_delta: float) -> void:
@@ -332,10 +345,6 @@ func _build_corridor() -> void:
 		lift,
 		PlaytestKit.NO_COLLISION
 	)
-	var lift_sign: Label3D = PlaytestDressing.text_label(
-		corridor, "▲ 지상  16:47", DISPLAY_FONT, 110, Color(1.0, 0.66, 0.36)
-	)
-	lift_sign.position = Vector3(0, 2.62, end_z + 0.07)
 	var strip: StandardMaterial3D = PlaytestKit.emissive_material(Color(1.0, 0.93, 0.82), 3.0)
 	PlaytestKit.box(
 		corridor,
@@ -471,11 +480,6 @@ func _build_jump_course() -> void:
 		var centre: Vector3 = Vector3(6.2, height * 0.5, 4.0 - index * 2.6)
 		PlaytestKit.box(course, "Block%d" % index, centre, Vector3(1.8, height, 1.8), concrete)
 		jump_tops.append(Vector3(centre.x, height, centre.z))
-		var mark: Label3D = PlaytestDressing.text_label(
-			course, "%.1f m" % height, GAUGE_FONT, 64, Color(0.12, 0.12, 0.12)
-		)
-		mark.position = Vector3(centre.x - 0.91, height - 0.12, centre.z)
-		mark.rotation = Vector3(0.0, -PI * 0.5, 0.0)
 
 
 func _build_props() -> void:

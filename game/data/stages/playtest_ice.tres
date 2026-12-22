@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StageDef" format=3 uid="uid://bfre7w8haauwt"]
+
+[ext_resource type="Script" path="res://core/data/objective_def.gd" id="1_objective"]
+[ext_resource type="Script" path="res://core/data/stage_def.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="Resource_open_shutter"]
+script = ExtResource("1_objective")
+id = &"open_shutter"
+text_key = "objective.playtest_ice.open_shutter"
+
+[sub_resource type="Resource" id="Resource_exit"]
+script = ExtResource("1_objective")
+id = &"exit"
+text_key = "objective.playtest_ice.exit"
+
+[resource]
+script = ExtResource("2_stage")
+id = &"playtest_ice"
+title_key = "stage.playtest_ice.title"
+department_key = "department.new_staff_training"
+floor_label = "B1"
+scale = 1
+rate_override = "2h"
+scene_path = "res://stages/playtest/playtest_ice.tscn"
+next_stage_id = &"playtest_wearer"
+objectives = Array[ExtResource("1_objective")]([SubResource("Resource_open_shutter"), SubResource("Resource_exit")])

@@ -15,7 +15,7 @@ extends PlaytestProp
 
 const WIDTH: float = 3.0
 const HEIGHT: float = 3.2
-const SLATS: int = 20
+const SLATS: int = 16
 const SLAT_DEPTH: float = 0.05
 ## Speed of the rolling motion (the state itself changes at once).
 const ROLL_RATE: float = 2.6
@@ -25,6 +25,8 @@ const RUST: Color = Color(0.43, 0.22, 0.12)
 const RUST_FROM_YEARS: float = 6.0
 const RUST_FULL_YEARS: float = 34.0
 
+## False for a shutter that is only hours stuck: its paint does not follow the age.
+var rusts: bool = true
 ## The curtain: slats, bottom bar and its collider; moved up to open.
 var curtain: Node3D
 
@@ -57,15 +59,15 @@ func _build_visual() -> void:
 			curtain,
 			"Slat%d" % index,
 			Vector3(0.0, y, 0.0),
-			Vector3(WIDTH, pitch - 0.012, SLAT_DEPTH),
+			Vector3(WIDTH, pitch - 0.03, SLAT_DEPTH),
 			_paint,
 			PlaytestKit.NO_COLLISION
 		)
 		PlaytestKit.box(
 			curtain,
 			"Groove%d" % index,
-			Vector3(0.0, y + pitch * 0.5 - 0.004, 0.0),
-			Vector3(WIDTH, 0.014, SLAT_DEPTH * 0.6),
+			Vector3(0.0, y + pitch * 0.5, 0.0),
+			Vector3(WIDTH, 0.032, SLAT_DEPTH * 0.6),
 			groove,
 			PlaytestKit.NO_COLLISION
 		)
@@ -110,6 +112,8 @@ func _build_visual() -> void:
 
 func _apply_age(age_ms: int, _level: float, phase: StringName) -> void:
 	_roll_target = 1.0 if phase == &"" else 0.0
+	if not rusts:
+		return
 	var years: float = float(age_ms) / float(TimeUnits.MS_PER_YEAR)
 	var rust: float = smoothstep(RUST_FROM_YEARS, RUST_FULL_YEARS, years)
 	if _paint != null:

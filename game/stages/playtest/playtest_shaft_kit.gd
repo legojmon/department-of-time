@@ -192,11 +192,6 @@ static func _build_floor(parent: Node3D, floor_index: int) -> void:
 	lamp.light_energy = 1.6
 	lamp.omni_range = 7.0
 	level.add_child(lamp)
-	var name_label: Label3D = PlaytestDressing.text_label(
-		level, FLOORS[floor_index], PlaytestRoom.BODY_FONT, 150, Color(0.85, 0.84, 0.8)
-	)
-	name_label.transform = _facing(0.0, RADIUS - 0.06, y + 3.4)
-	name_label.shaded = false
 	# Huge floor numbers on two other walls, read from the cage.
 	for side: int in [3, 5]:
 		var number: Label3D = PlaytestDressing.text_label(
