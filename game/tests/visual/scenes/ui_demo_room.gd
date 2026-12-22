@@ -10,6 +10,22 @@ const CAMERA_FROM: Vector3 = Vector3(0.35, 1.62, 2.2)
 const CAMERA_TO: Vector3 = Vector3(-0.15, 1.05, -3.0)
 
 
+## Gives [param window] exactly the size named by the user argument [code]--size=WxH[/code]
+## (for example [code]--size=1920x1080[/code]) by making it borderless, so the system does not
+## shrink a capture window that is as large as the screen. Does nothing without the argument.
+static func fit_window(window: Window) -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		if not argument.begins_with("--size="):
+			continue
+		var parts: PackedStringArray = argument.trim_prefix("--size=").split("x")
+		if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+			continue
+		var where: Vector2i = window.position
+		window.borderless = true
+		window.size = Vector2i(parts[0].to_int(), parts[1].to_int())
+		window.position = where
+
+
 ## Adds the room's environment, light, geometry and camera under [param parent].
 static func build(parent: Node3D) -> Camera3D:
 	parent.add_child(_environment())

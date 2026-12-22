@@ -12,8 +12,9 @@ extends Node
 ## With [code]-- --shots=<absolute folder>[/code] it saves PNGs at the timeline points named
 ## in [constant SHOTS] (suffixed with the window size) and quits; without, it loops.
 ## [codeblock]
-## godot --path game --rendering-driver vulkan --resolution 1920x1080 --fixed-fps 60 \
-##       --disable-vsync res://tests/visual/scenes/ui_menus_demo.tscn -- --shots=C:/abs/dir
+## godot --path game --rendering-driver vulkan --resolution 1920x1080 --position -20000,200 \
+##       --fixed-fps 60 --disable-vsync res://tests/visual/scenes/ui_menus_demo.tscn \
+##       -- --shots=C:/abs/dir --size=1920x1080
 ## [/codeblock]
 
 const Room := preload("res://tests/visual/scenes/ui_demo_room.gd")
@@ -49,6 +50,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--shots="):
 			_shots_dir = argument.trim_prefix("--shots=")
+	Room.fit_window(get_window())
 	_saved_settings_path = Settings.file_path
 	Settings.file_path = SETTINGS_FILE
 	Settings.reset_to_defaults()
