@@ -268,6 +268,14 @@ func _hints() -> Control:
 		hints.add_child(text)
 		if index == 0:
 			hints.add_child(_gap(0.0, 12.0))
+	hints.add_child(UiBuild.spacer())
+	# The form's filing code, printed in the same bars the T-01 measures in.
+	var mark: BarcodeMark = BarcodeMark.new()
+	mark.name = "FilingMark"
+	mark.code_seed = FIRST_SHIFT_COUNT
+	mark.bars_size = Vector2(148.0, 22.0)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hints.add_child(mark)
 	return hints
 
 
