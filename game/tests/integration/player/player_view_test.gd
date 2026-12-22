@@ -39,6 +39,8 @@ func test_the_scene_in_the_players_slot_becomes_the_first_person_rig() -> void:
 	var rig: FakeRig = _player.viewmodel().rig() as FakeRig
 	assert_object(rig).is_not_null()
 	assert_int(rig.mesh.layers).is_equal(ViewmodelMotion.LAYER)
+	# The first-person rig keeps its own projection: nothing switches it to the world's.
+	assert_int(rig.first_person_mode).is_equal(-1)
 	# The eye camera draws the view model layer and not the body's.
 	assert_int(_player.camera().cull_mask & ViewmodelMotion.LAYER).is_not_equal(0)
 	assert_int(_player.camera().cull_mask & PlayerBody.LAYER_BODY).is_equal(0)
@@ -293,6 +295,8 @@ func test_the_mirror_tool_shows_what_the_hand_shows() -> void:
 		assert_int(rig.count(&"set_level")).is_greater(sent_at_rest)
 		# World copies keep their own layers: the body's, not the view model's.
 		assert_int(rig.mesh.layers & ViewmodelMotion.LAYER).is_equal(0)
+		# A rig that can switch projection was told it is seen from outside.
+		assert_int(rig.first_person_mode).is_equal(0)
 
 
 func test_the_arm_follows_the_views_pitch() -> void:

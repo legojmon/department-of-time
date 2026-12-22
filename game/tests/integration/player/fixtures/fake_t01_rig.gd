@@ -13,6 +13,9 @@ const VENT_RIGHT_AT: Vector3 = Vector3(0.04, -0.08, -0.3)
 var calls: Array = []
 ## The one mesh of the rig.
 var mesh: MeshInstance3D
+## What the optional projection switch was last set to (as the T01ArtRig has it): 1 first
+## person, 0 world, -1 never called.
+var first_person_mode: int = -1
 
 
 func _init() -> void:
@@ -66,6 +69,10 @@ func play_latch(side: int) -> void:
 
 func play_recoil() -> void:
 	calls.append([&"play_recoil"])
+
+
+func set_first_person(enabled: bool) -> void:
+	first_person_mode = 1 if enabled else 0
 
 
 ## How many times [param method] was called.

@@ -12,7 +12,9 @@ extends Node3D
 ##
 ## Each copy holds a world T-01 at its tool socket: an instance of
 ## [member PlayerController.body_tool_scene] (a rig without the view model projection, which
-## would be wrong in a mirror camera), or the primitive fallback. It is driven through
+## would be wrong in a mirror camera), or the primitive fallback. A rig that can switch
+## ([constant WORLD_MODE_METHOD], as the T01ArtRig does) is switched to its world projection
+## here, so the same scene serves the hand and the mirror. It is driven through
 ## [T01RigLink] exactly like the first-person rig, so the mirror shows the same levels, glow
 ## and latch as the hand.
 
@@ -28,6 +30,9 @@ const ARM_PITCH_SHARE: float = 0.85
 const FALLBACK_DIR: String = "res://entities/t01_tool/fallback/"
 ## World rig used when no tool scene is given.
 const FALLBACK_TOOL_SCENE_PATH: String = FALLBACK_DIR + "t01_fallback_rig_world.tscn"
+
+## Optional rig method taking a bool: false asks for the plain world projection.
+const WORLD_MODE_METHOD: StringName = &"set_first_person"
 
 var _visible_body: Node3D
 var _shadow_body: Node3D
@@ -138,6 +143,8 @@ func _attach_tool(body: Node3D, tool_scene: PackedScene) -> void:
 		Log.warn(&"player", "body_tool_scene root is not a Node3D; the body holds no T-01")
 		return
 	socket.add_child(world_rig)
+	if world_rig.has_method(WORLD_MODE_METHOD):
+		world_rig.call(WORLD_MODE_METHOD, false)
 	_links.append(T01RigLink.new(world_rig))
 
 
