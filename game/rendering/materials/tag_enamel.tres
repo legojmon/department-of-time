@@ -1,0 +1,38 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bh1gt8ok805kw"]
+
+[ext_resource type="Shader" path="res://rendering/shaders/chroma_object.gdshader" id="1_k6glm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_k6glm")
+shader_parameter/albedo_tint = Color(0.9098039, 0.8745098, 0.7764706, 1)
+shader_parameter/normal_scale = null
+shader_parameter/ao_strength = null
+shader_parameter/ao_light_affect = null
+shader_parameter/roughness_scale = 0.55
+shader_parameter/metallic_scale = null
+shader_parameter/specular_level = 0.4
+shader_parameter/uv_scale = null
+shader_parameter/uv_offset = null
+shader_parameter/triplanar = null
+shader_parameter/triplanar_tile = null
+shader_parameter/triplanar_sharpness = null
+shader_parameter/grime_amount = null
+shader_parameter/grime_tile = null
+shader_parameter/grime_height = null
+shader_parameter/grime_floor = null
+shader_parameter/grime_base = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/flow_softness = null
+shader_parameter/flow_wobble = null
+shader_parameter/flow_wobble_scale = null
+shader_parameter/flow_wobble_speed = null
+shader_parameter/flow_rim_width = null
+shader_parameter/flow_rim_energy = null
+shader_parameter/flow_trail_length = null
+shader_parameter/flow_trail_energy = null
+shader_parameter/flow_fresnel_energy = null
+shader_parameter/ash_albedo = null
+shader_parameter/ash_roughness = null
+shader_parameter/ash_speck_scale = null

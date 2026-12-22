@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bmt44kjhqviey"]
+
+[ext_resource type="Shader" path="res://rendering/shaders/world_mono.gdshader" id="1_brass"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_brass")
+shader_parameter/albedo_tint = Color(0.69, 0.54, 0.29, 1)
+shader_parameter/roughness_scale = 0.34
+shader_parameter/metallic_scale = 1.0

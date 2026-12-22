@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://duhpsoyf2uj1"]
+
+[ext_resource type="Shader" path="res://rendering/shaders/world_mono.gdshader" id="1_i2n87"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_i2n87")
+shader_parameter/albedo_tint = Color(0.9, 0.9, 0.9, 1)
+shader_parameter/normal_scale = null
+shader_parameter/ao_strength = null
+shader_parameter/ao_light_affect = null
+shader_parameter/roughness_scale = 0.3
+shader_parameter/metallic_scale = null
+shader_parameter/specular_level = null
+shader_parameter/uv_scale = null
+shader_parameter/uv_offset = null
+shader_parameter/triplanar = null
+shader_parameter/triplanar_tile = null
+shader_parameter/triplanar_sharpness = null
+shader_parameter/grime_amount = null
+shader_parameter/grime_tile = null
+shader_parameter/grime_height = null
+shader_parameter/grime_floor = null
+shader_parameter/grime_base = null
+shader_parameter/emission_color = Color(1, 1, 1, 1)
+shader_parameter/emission_energy = 5.0
+shader_parameter/chroma = null

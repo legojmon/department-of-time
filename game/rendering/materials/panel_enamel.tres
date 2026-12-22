@@ -1,0 +1,71 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ca1emdexqlrhr"]
+
+[ext_resource type="Shader" uid="uid://cocyyfw1a71pj" path="res://rendering/shaders/world_mono.gdshader" id="1_6kni4"]
+[ext_resource type="Texture2D" uid="uid://2ppbg7wov2cq" path="res://rendering/materials/textures/grime_mask.tres" id="2_6s58t"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_8ltv0"]
+seed = 133
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_j0j64"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_8ltv0")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.15
+bump_strength = 1.0
+
+[sub_resource type="Gradient" id="Gradient_uit0s"]
+colors = PackedColorArray(1, 0.2, 0, 1, 1, 0.42, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_qx60m"]
+seed = 141
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_nopuw"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_qx60m")
+color_ramp = SubResource("Gradient_uit0s")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6kni4")
+shader_parameter/albedo_tint = Color(0.16470589, 0.36078432, 0.3764706, 1)
+shader_parameter/normal_tex = SubResource("NoiseTexture2D_j0j64")
+shader_parameter/normal_scale = 0.18
+shader_parameter/orm_tex = SubResource("NoiseTexture2D_nopuw")
+shader_parameter/ao_strength = 1.0
+shader_parameter/ao_light_affect = 0.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/metallic_scale = 0.0
+shader_parameter/specular_level = 0.5
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/triplanar = true
+shader_parameter/triplanar_tile = 2.0
+shader_parameter/triplanar_sharpness = 6.0
+shader_parameter/grime_tex = ExtResource("2_6s58t")
+shader_parameter/grime_amount = 0.55
+shader_parameter/grime_tile = 2.2
+shader_parameter/grime_height = 0.7
+shader_parameter/grime_floor = 0.0
+shader_parameter/grime_base = 0.25
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_energy = 1.0
+shader_parameter/panel_size = Vector2(2, 1.6)
+shader_parameter/panel_offset = Vector2(0, 0)
+shader_parameter/panel_joint_width = 0.014
+shader_parameter/panel_joint_color = Color(0.02, 0.02, 0.02, 1)
+shader_parameter/panel_joint_roughness = 0.9
+shader_parameter/panel_joint_metallic = 0.0
+shader_parameter/panel_bevel = 0.7
+shader_parameter/panel_bevel_width = 0.012
+shader_parameter/panel_tone = 0.08
+shader_parameter/panel_roughness_tone = 0.2
+shader_parameter/chroma = 0.0

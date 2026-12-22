@@ -1,0 +1,54 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cr81ktbp335xk"]
+
+[ext_resource type="Shader" uid="uid://cocyyfw1a71pj" path="res://rendering/shaders/world_mono.gdshader" id="1_r31r7"]
+
+[sub_resource type="Gradient" id="Gradient_3p3jt"]
+colors = PackedColorArray(1, 0.3, 0, 1, 1, 0.5, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_5n67q"]
+seed = 41
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tl3tn"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_5n67q")
+color_ramp = SubResource("Gradient_3p3jt")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_r31r7")
+shader_parameter/albedo_tint = Color(0.12, 0.12, 0.12, 1)
+shader_parameter/normal_scale = 1.0
+shader_parameter/orm_tex = SubResource("NoiseTexture2D_tl3tn")
+shader_parameter/ao_strength = 1.0
+shader_parameter/ao_light_affect = 0.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/metallic_scale = 0.0
+shader_parameter/specular_level = 0.5
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/triplanar = true
+shader_parameter/triplanar_tile = 1.0
+shader_parameter/triplanar_sharpness = 6.0
+shader_parameter/grime_amount = 0.0
+shader_parameter/grime_tile = 1.5
+shader_parameter/grime_height = 0.5
+shader_parameter/grime_floor = 0.0
+shader_parameter/grime_base = 0.3
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_energy = 1.0
+shader_parameter/panel_size = Vector2(0, 0)
+shader_parameter/panel_offset = Vector2(0, 0)
+shader_parameter/panel_joint_width = 0.012
+shader_parameter/panel_joint_color = Color(0.04, 0.04, 0.04, 1)
+shader_parameter/panel_joint_roughness = 0.9
+shader_parameter/panel_joint_metallic = 0.0
+shader_parameter/panel_bevel = 0.6
+shader_parameter/panel_bevel_width = 0.01
+shader_parameter/panel_tone = 0.05
+shader_parameter/panel_roughness_tone = 0.0
+shader_parameter/chroma = 0.0
