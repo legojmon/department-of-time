@@ -93,6 +93,43 @@ func test_pause_resume_and_leave() -> void:
 	await monitor.wait_until(2000).is_emitted("quit_to_title_requested")
 
 
+func test_pause_offers_the_four_lines_in_order() -> void:
+	var pause: PauseMenu = _pause()
+	var keys: Array[String] = []
+	for item: PauseMenu.Item in PauseMenu.Item.values():
+		keys.append(pause.row(item).text_key)
+	assert_array(keys).is_equal(
+		["menu.pause.resume", "menu.pause.restart", "menu.pause.settings", "menu.pause.quit"]
+	)
+	for key: String in keys:
+		assert_str(tr(key)).is_not_equal(key)
+
+
+func test_pause_restart_is_ruled_out_until_something_listens() -> void:
+	var unheard: PauseMenu = _pause()
+	assert_bool(unheard.row(PauseMenu.Item.RESTART).disabled).is_true()
+	var pause: PauseMenu = (load(PAUSE_SCENE) as PackedScene).instantiate() as PauseMenu
+	var heard: Array[int] = [0]
+	pause.restart_stage_requested.connect(func() -> void: heard[0] += 1)
+	add_child(pause)
+	auto_free(pause)
+	assert_bool(pause.row(PauseMenu.Item.RESTART).disabled).is_false()
+	pause.choose(PauseMenu.Item.RESTART)
+	assert_bool(pause.row(PauseMenu.Item.RESTART).is_stamped()).is_true()
+	await await_millis(roundi(PauseMenu.CHOICE_DELAY_S * 1000.0) + 200)
+	assert_int(heard[0]).is_equal(1)
+
+
+func test_title_counts_first_days() -> void:
+	var title: TitleMenu = _title()
+	assert_int(title.shift_count()).is_equal(TitleMenu.FIRST_SHIFT_COUNT)
+	# Death by age assigns a new employee (P37).
+	title.set_shift_count(1849)
+	assert_str(title.row(TitleMenu.Item.CONTINUE).note).contains("1,849")
+	title.set_shift_count(0)
+	assert_int(title.shift_count()).is_equal(1)
+
+
 func test_settings_quality_goes_through_settings_and_events() -> void:
 	var settings: SettingsMenu = _settings()
 	Settings.set_value(&"video", &"quality_tier", 1)

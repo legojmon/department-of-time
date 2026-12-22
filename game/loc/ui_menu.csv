@@ -19,6 +19,8 @@ menu.seal.lower,DEPARTMENT · OF · TIME,DEPARTMENT · OF · TIME
 menu.pause.heading,근무 중단,Shift on Hold
 menu.pause.sub,PAUSED,근무 중단
 menu.pause.resume,근무 재개,Resume shift
+menu.pause.restart,교육실 처음부터,Restart the room
+menu.pause.restart_note,반출·말소된 물체를 포함해 진입 상태로 되돌립니다,"Returns the room to its entry state, removed and voided objects included"
 menu.pause.settings,환경설정,Settings
 menu.pause.quit,조퇴,Leave early
 menu.pause.note,조퇴하면 이 방의 진행은 반려됩니다,Leaving early returns this room to its last approval

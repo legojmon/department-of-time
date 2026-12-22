@@ -46,6 +46,7 @@ var _shade: TextureRect
 var _rows: Array[FormRow] = []
 var _settings: SettingsMenu
 var _busy: bool = false
+var _shift_count: int = FIRST_SHIFT_COUNT
 
 
 func _init() -> void:
@@ -114,6 +115,19 @@ func reset() -> void:
 		line.reset()
 		line.set_locked(false)
 	focus_first()
+
+
+## Sets how many first days there have been, today included. It rises by one each time the
+## wearer dies of age and a new employee is assigned (P37): 1,848 becomes 1,849.
+func set_shift_count(count: int) -> void:
+	_shift_count = maxi(count, 1)
+	if not _rows.is_empty():
+		_write_note()
+
+
+## The number on the 이어서 근무 line ([method set_shift_count]).
+func shift_count() -> int:
+	return _shift_count
 
 
 ## The settings form the title opens.
@@ -231,7 +245,7 @@ func _notification(what: int) -> void:
 
 
 func _write_note() -> void:
-	var count: String = UiFormat.thousands(FIRST_SHIFT_COUNT)
+	var count: String = UiFormat.thousands(_shift_count)
 	_rows[Item.CONTINUE].note = tr("menu.title.first_shift").format({"count": count})
 
 

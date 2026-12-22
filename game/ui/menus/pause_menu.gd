@@ -1,26 +1,34 @@
 class_name PauseMenu
 extends Control
 ## The pause screen: the room blurs and dims behind a small paper slip, "근무 중단", that
-## names the room on hold and offers 근무 재개 / 환경설정 / 조퇴 as lines of the same kind of
-## form as the title. A seal is struck on the chosen line before the choice is carried out.
+## names the room on hold and offers 근무 재개 / 교육실 처음부터 / 환경설정 / 조퇴 (doc 20 §4)
+## as lines of the same kind of form as the title. A seal is struck on the chosen line before
+## the choice is carried out.
 ## [br][br]
 ## The App shell connects [signal resume_requested] and [signal quit_to_title_requested] and
 ## resumes on the pause key itself; while the settings form is open, the pause key closes
-## that form instead.
+## that form instead. 교육실 처음부터 (P34) asks through [signal restart_stage_requested]; the
+## line is ruled out while nothing is connected to that signal when the slip is shown, so it
+## never offers something that would not happen.
 
 ## The player chose 근무 재개.
 signal resume_requested
+## The player chose 교육실 처음부터 (P34): put the stage back in its entry state, with the
+## objects that were carried out or struck off, and resume.
+signal restart_stage_requested
 ## The player chose 조퇴.
 signal quit_to_title_requested
 
 ## Lines of the slip, in order.
-enum Item { RESUME, SETTINGS, QUIT }
+enum Item { RESUME, RESTART, SETTINGS, QUIT }
 
 ## Seconds between the seal and the choice being carried out.
 const CHOICE_DELAY_S: float = 0.22
 ## Width of the slip.
 const SLIP_WIDTH: float = 560.0
-const ITEM_KEYS: Array[String] = ["menu.pause.resume", "menu.pause.settings", "menu.pause.quit"]
+const ITEM_KEYS: Array[String] = [
+	"menu.pause.resume", "menu.pause.restart", "menu.pause.settings", "menu.pause.quit"
+]
 
 var _dim: ColorRect
 var _slip_holder: Control
@@ -110,6 +118,8 @@ func _build_slip() -> void:
 		line.chosen.connect(_on_row_chosen.bind(index as Item))
 		column.add_child(line)
 		_rows.append(line)
+	_rows[Item.RESTART].note = tr("menu.pause.restart_note")
+	_rows[Item.RESTART].disabled = restart_stage_requested.get_connections().is_empty()
 	column.add_child(_gap(14.0))
 	var note: Label = UiBuild.label("menu.pause.note", &"PrintCaptionLabel")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -187,10 +197,17 @@ func _carry_out(item: Item) -> void:
 	match item:
 		Item.RESUME:
 			resume_requested.emit()
+		Item.RESTART:
+			restart_stage_requested.emit()
 		Item.SETTINGS:
 			_settings.open()
 		Item.QUIT:
 			quit_to_title_requested.emit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and not _rows.is_empty():
+		_rows[Item.RESTART].note = tr("menu.pause.restart_note")
 
 
 func _on_settings_closed() -> void:
