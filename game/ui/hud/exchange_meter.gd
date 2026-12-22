@@ -9,6 +9,10 @@ extends Control
 ## Without a coupling the whole meter goes away. Past and future carry their glyphs
 ## ([constant UiStyle.PAST_GLYPH], [constant UiStyle.FUTURE_GLYPH]) and arrow patterns as
 ## well as their colours, so the meter reads without colour vision.
+## [br][br]
+## Both lines are barcode level strips like the ones on the T-01 itself (C21) and share one
+## scale, chosen by [ExchangeMeterModel]: the same amount moves both needles the same
+## distance. [method level] gives the two levels as numbers for the tool's own strips.
 
 ## Width of the meter.
 const WIDTH: float = 780.0
@@ -26,6 +30,7 @@ var _key: KeyCap
 var _key_label: Label
 var _sides: Dictionary[UiStyle.Role, Dictionary] = {}
 var _middle: Label
+var _scale_label: Label
 
 
 func _init() -> void:
@@ -95,6 +100,13 @@ func middle_text() -> String:
 	return _middle.text
 
 
+## Level of [param role]'s strip, 0..1 (see [method ExchangeMeterModel.level]). The
+## integrator can feed it to [code]T01ArtRig.set_level(side, fill)[/code] so the tool and the
+## HUD show the same thing.
+func level(role: UiStyle.Role) -> float:
+	return _model.level(role)
+
+
 ## Signed amount text shown for [param role].
 func amount_text(role: UiStyle.Role) -> String:
 	var amount: Label = _sides[role]["amount"]
@@ -117,8 +129,11 @@ func _refresh() -> void:
 	_show(status != ExchangeMeterModel.Status.HIDDEN)
 	if status == ExchangeMeterModel.Status.HIDDEN:
 		return
+	if not _model.is_transferring() and not _model.windows_hold():
+		_model.refit_windows()
 	_refresh_side(UiStyle.Role.PAST, _model.past)
 	_refresh_side(UiStyle.Role.FUTURE, _model.future)
+	_refresh_scale()
 	var active: bool = status == ExchangeMeterModel.Status.TRANSFERRING
 	var keeps_trail: bool = active or status == ExchangeMeterModel.Status.STOPPED
 	for role: UiStyle.Role in _sides:
@@ -139,10 +154,25 @@ func _refresh_side(role: UiStyle.Role, reading: VesselReading) -> void:
 		name_label.modulate.a = 0.5
 		bar.show_state(null, 0)
 		bar.clear_ghost()
+		bar.clear_window()
 		return
 	name_label.text = reading.name
 	name_label.modulate.a = 1.0
 	bar.show_state(reading.lifeline(), reading.age_ms())
+	var start: int = (
+		_model.past_window_start_ms if role == UiStyle.Role.PAST else _model.future_window_start_ms
+	)
+	bar.set_window(start, _model.window_span_ms)
+
+
+## The shared scale in words: how much time lies between two major ticks.
+func _refresh_scale() -> void:
+	var step: int = 0
+	for role: UiStyle.Role in _sides:
+		step = maxi(step, _side_bar(role).major_tick_ms())
+	_scale_label.visible = step > 0
+	if step > 0:
+		_scale_label.text = tr("hud.meter.scale").format({"amount": UiFormat.amount(step)})
 
 
 func _refresh_amounts(status: ExchangeMeterModel.Status) -> void:
@@ -258,6 +288,9 @@ func _build() -> void:
 	title.custom_minimum_size = Vector2(0.0, 26.0)
 	column.add_child(title)
 	title.add_child(UiBuild.label("hud.meter.title", &"TrackedLabel"))
+	_scale_label = UiBuild.value_label("", &"CaptionLabel")
+	_scale_label.modulate.a = 0.75
+	title.add_child(_scale_label)
 	title.add_child(UiBuild.spacer())
 	_key = KeyCap.new()
 	_key.label = "F"
@@ -300,6 +333,8 @@ func _build_side_row(role: UiStyle.Role) -> Control:
 func _build_bar(role: UiStyle.Role) -> LifelineBar:
 	var bar: LifelineBar = LifelineBar.new()
 	bar.role = role
+	bar.barcode = true
+	bar.barcode_seed = 11 if role == UiStyle.Role.PAST else 29
 	bar.show_event_labels = false
 	if not _sides.has(role):
 		_sides[role] = {}

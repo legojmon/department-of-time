@@ -64,3 +64,62 @@ func test_hud_answers_events() -> void:
 	Events.stage_loaded.emit(&"edu_01")
 	var stage_id: StringName = hud.papers.order()["stage_id"]
 	assert_str(String(stage_id)).is_equal("edu_01")
+
+
+func test_meter_strips_are_barcodes_on_one_shared_scale() -> void:
+	var meter: ExchangeMeter = auto_free(ExchangeMeter.new())
+	add_child(meter)
+	var year: int = TimeUnits.MS_PER_YEAR
+	var cabinet: VesselState = Fixtures.vessel(&"cabinet", 40 * year, 22 * year)
+	var cake: VesselState = Fixtures.vessel(
+		&"cake", 12 * DAY, 2 * HOUR, ObjectClass.Kind.CONSUMABLE
+	)
+	meter.set_coupling(
+		VesselReading.from_state(cabinet, "cabinet"), VesselReading.from_state(cake, "cake")
+	)
+	var past: LifelineBar = meter.side_bar(UiStyle.Role.PAST)
+	var future: LifelineBar = meter.side_bar(UiStyle.Role.FUTURE)
+	assert_bool(past.barcode and future.barcode).is_true()
+	assert_bool(past.barcode_bars() == future.barcode_bars()).is_false()
+	assert_bool(past.has_window() and future.has_window()).is_true()
+	assert_int(past.major_tick_ms()).is_equal(future.major_tick_ms())
+	# The same two days are the same distance on both strips, forty years or twelve days.
+	var past_step: float = (
+		past.age_to_x(float(cabinet.age_ms)) - past.age_to_x(float(cabinet.age_ms - 2 * DAY))
+	)
+	var future_step: float = (
+		future.age_to_x(float(cake.age_ms + 2 * DAY)) - future.age_to_x(float(cake.age_ms))
+	)
+	assert_float(past_step).is_greater(4.0)
+	assert_float(past_step).is_equal_approx(future_step, 0.01)
+	# The levels the T-01's own strips can mirror: one falls as the other rises.
+	var past_level: float = meter.level(UiStyle.Role.PAST)
+	var future_level: float = meter.level(UiStyle.Role.FUTURE)
+	meter.begin_transfer()
+	cabinet.age_ms -= 2 * DAY
+	cake.age_ms += 2 * DAY
+	meter.progress(2 * DAY)
+	assert_float(meter.level(UiStyle.Role.PAST)).is_less(past_level)
+	assert_float(meter.level(UiStyle.Role.FUTURE)).is_greater(future_level)
+	assert_float(past_level - meter.level(UiStyle.Role.PAST)).is_equal_approx(
+		meter.level(UiStyle.Role.FUTURE) - future_level, 0.000001
+	)
+
+
+func test_readout_strip_is_a_barcode_over_the_whole_line() -> void:
+	var readout: TargetReadout = auto_free(TargetReadout.new())
+	add_child(readout)
+	var state: VesselState = Fixtures.vessel(&"clock", 18 * HOUR, 6 * HOUR)
+	readout.show_vessel(VesselReading.from_state(state, "clock"))
+	assert_bool(readout.bar().barcode).is_true()
+	assert_bool(readout.bar().has_window()).is_false()
+
+
+func test_hair_rule_is_never_thinner_than_a_screen_pixel() -> void:
+	var rule: HairRule = auto_free(UiBuild.rule(UiStyle.PRINT_RULE))
+	add_child(rule)
+	assert_float(rule.custom_minimum_size.y).is_equal(1.0)
+	assert_float(UiBuild.hairline(rule)).is_greater_equal(1.0)
+	assert_float(UiBuild.hairline(rule, 2.0)).is_greater_equal(2.0)
+	var loose: HairRule = auto_free(HairRule.new())
+	assert_float(UiBuild.hairline(loose, 1.5)).is_equal(1.5)

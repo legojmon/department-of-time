@@ -178,6 +178,8 @@ func _build() -> void:
 	header.add_child(_kind_label)
 	column.add_child(UiBuild.rule(Color(UiStyle.BRASS, 0.35)))
 	_bar = LifelineBar.new()
+	_bar.barcode = true
+	_bar.barcode_seed = 5
 	_bar.show_scale = true
 	_bar.max_label_rows = 2
 	column.add_child(_bar)

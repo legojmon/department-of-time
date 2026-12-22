@@ -1,298 +1,191 @@
 class_name LifelineBar
-extends Control
+extends LifelineTrack
 ## An object's line of life drawn as an instrument scale: end stops, a tick scale, the
 ## lived part of the line, event marks with their labels, the current age as a needle and,
-## optionally, a ghost needle at a preview age (docs/design/10-time-exchange.md §5).
+## optionally, a ghost needle at a preview age (docs/design/10-time-exchange.md §5). The
+## state and the scale are [LifelineTrack]'s; this class only draws.
 ##
-## [method show_state] sets the lifeline and the age. The needle moves smoothly to a new age
-## (about 200 ms) and follows a running transfer exactly, trembling slightly like a meter
-## needle under load ([method set_active]). In a transfer the part of the line the needle has
-## crossed carries arrow chevrons that point the way it moves, so the direction reads without
-## colour: inward ([constant UiStyle.PAST_GLYPH]) for the past side, outward
-## ([constant UiStyle.FUTURE_GLYPH]) for the future side.
+## The needle trembles slightly like a meter needle under load while a transfer runs. The
+## part of the line the needle has crossed carries arrow chevrons that point the way it
+## moves, so the direction reads without colour: inward ([constant UiStyle.PAST_GLYPH]) for
+## the past side, outward ([constant UiStyle.FUTURE_GLYPH]) for the future side.
+## [br][br]
+## With [member LifelineTrack.barcode] on, the line is drawn as the T-01 draws its levels
+## (C21): a strip of thin bars of varying width ([BarcodePattern]) that is filled up to the
+## needle, blue for the past side and orange for the future side. Bars a running transfer has
+## just filled glow, bars it has just emptied stay faintly lit, and both shimmer the way the
+## time flows. Where a window cuts the line, the strip fades out and three dots say that it
+## goes on.
 
-## Height of one row of event labels.
-const LABEL_ROW_HEIGHT: float = 18.0
-## Height of the band that holds the line, ticks and needle.
-const TRACK_HEIGHT: float = 28.0
-## Height of the row under the line that holds the scale ends ("0", "40년").
-const SCALE_HEIGHT: float = 16.0
-## Horizontal room kept at both ends for the needle head and end stops.
-const PAD_X: float = 10.0
-## Smallest gap between two event labels on the same row.
-const LABEL_GAP: float = 10.0
-## How far a label starts left of its mark.
-const LABEL_LEAD: float = 3.0
 ## Spacing of the chevrons on the moved part of the line.
 const CHEVRON_SPACING: float = 9.0
-
-## Whose side this line shows; sets the tint and the needle shape.
-@export var role: UiStyle.Role = UiStyle.Role.NEUTRAL:
-	set(value):
-		role = value
-		queue_redraw()
-## Draw event labels above the line.
-@export var show_event_labels: bool = true:
-	set(value):
-		show_event_labels = value
-		_relayout()
-## Draw the scale ends under the line.
-@export var show_scale: bool = false:
-	set(value):
-		show_scale = value
-		_relayout()
-## Most rows of event labels; labels that do not fit are left out (their marks stay).
-@export_range(1, 3, 1) var max_label_rows: int = 2
-
-## The lifeline shown; null draws an empty, muted line.
-var lifeline: Lifeline
-## Age the needle is moving to, in milliseconds.
-var age_ms: int = 0
-
-var _shown_age: float = 0.0
-var _ghost_ms: int = -1
-var _origin_ms: int = -1
-var _active: bool = false
-var _struck: bool = false
-var _time: float = 0.0
-var _label_rows_used: int = 0
-var _label_font: Font
-var _gauge_font: Font
-
-
-func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-func _ready() -> void:
-	_label_font = UiStyle.font(UiStyle.Face.BODY_SEMIBOLD)
-	_gauge_font = UiStyle.font(UiStyle.Face.GAUGE)
-	_relayout()
-	# Godot turns processing on for scripts with _process; run only while animating.
-	set_process(_active or not is_equal_approx(_shown_age, float(age_ms)))
-
-
-func _get_minimum_size() -> Vector2:
-	var height: float = TRACK_HEIGHT + float(_label_rows_used) * LABEL_ROW_HEIGHT
-	if show_scale:
-		height += SCALE_HEIGHT
-	return Vector2(160.0, height)
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	var target: float = float(age_ms)
-	if _active:
-		_shown_age = target
-	else:
-		_shown_age = UiMotion.approach(_shown_age, target, delta, 18.0)
-		if absf(_shown_age - target) <= _ms_per_px() * 0.05:
-			_shown_age = target
-			set_process(false)
-	queue_redraw()
-
-
-## Shows [param line] with the needle at [param age]. A new lifeline places the needle at
-## once; a new age on the same lifeline moves it smoothly.
-func show_state(line: Lifeline, age: int) -> void:
-	var is_new_line: bool = line != lifeline
-	lifeline = line
-	var life: int = line.life_ms if line != null else 0
-	age_ms = clampi(age, 0, maxi(life, 0))
-	if is_new_line:
-		_shown_age = float(age_ms)
-		_relayout()
-	set_process(true)
-	queue_redraw()
-
-
-## Places the needle on the target age now, without animation.
-func snap() -> void:
-	_shown_age = float(age_ms)
-	queue_redraw()
-
-
-## Shows a ghost needle at [param preview_age]: where the object would stand after the
-## preview transfer.
-func set_ghost(preview_age: int) -> void:
-	_ghost_ms = preview_age
-	queue_redraw()
-
-
-## Removes the ghost needle.
-func clear_ghost() -> void:
-	_ghost_ms = -1
-	queue_redraw()
-
-
-## Marks [param start_age] as where the running transfer started; the line between it and
-## the needle carries direction chevrons.
-func set_origin(start_age: int) -> void:
-	_origin_ms = start_age
-	queue_redraw()
-
-
-## True while a transfer origin is set.
-func has_origin() -> bool:
-	return _origin_ms >= 0
-
-
-## Removes the transfer origin.
-func clear_origin() -> void:
-	_origin_ms = -1
-	queue_redraw()
-
-
-## Switches the transfer look: the needle follows the age exactly, trembles, and the
-## chevrons flow.
-func set_active(active: bool) -> void:
-	_active = active
-	if active:
-		set_process(true)
-	queue_redraw()
-
-
-## Shows the line as struck off the register: greyed, the needle hollow.
-func set_struck(struck: bool) -> void:
-	_struck = struck
-	queue_redraw()
-
-
-## True while the struck-off look is on.
-func is_struck() -> bool:
-	return _struck
-
-
-## Age the needle is drawn at right now (it lags [member age_ms] while animating).
-func shown_age_ms() -> int:
-	return roundi(_shown_age)
-
-
-## Number of label rows the current layout uses.
-func label_rows_used() -> int:
-	return _label_rows_used
-
-
-## Horizontal position of [param age] on the line, in local pixels.
-func age_to_x(age: float) -> float:
-	var left: float = PAD_X
-	var right: float = maxf(size.x - PAD_X, left + 1.0)
-	if lifeline == null or lifeline.life_ms <= 0:
-		return left
-	return lerpf(left, right, clampf(age / float(lifeline.life_ms), 0.0, 1.0))
-
-
-## The span of a label [param width] wide that starts just left of its mark at
-## [param anchor], moved left when it would run past [param right] but never past
-## [param left].
-static func label_span(anchor: float, width: float, left: float, right: float) -> Vector2:
-	var start: float = clampf(anchor - LABEL_LEAD, left, maxf(right - width, left))
-	return Vector2(start, start + width)
-
-
-## Rows for labels spanning [param spans] (x = left, y = right) whose marks are at
-## [param anchors], in the order of their marks. Each label takes the lowest of
-## [param max_rows] rows where it keeps [param gap] from every label already on that row,
-## where no label on a lower row covers its mark (its leader runs down through those rows)
-## and where it covers no mark of a label on a higher row. -1 when no row has room.
-static func assign_label_rows(
-	spans: Array[Vector2], anchors: PackedFloat32Array, max_rows: int, gap: float = LABEL_GAP
-) -> PackedInt32Array:
-	var rows: PackedInt32Array = []
-	for index: int in spans.size():
-		var chosen: int = -1
-		for row: int in max_rows:
-			if _row_has_room(spans, anchors, rows, index, row, gap):
-				chosen = row
-				break
-		rows.append(chosen)
-	return rows
-
-
-## Number of rows [param rows] (from [method assign_label_rows]) occupy.
-static func rows_needed(rows: PackedInt32Array) -> int:
-	var highest: int = -1
-	for row: int in rows:
-		highest = maxi(highest, row)
-	return highest + 1
-
-
-static func _row_has_room(
-	spans: Array[Vector2],
-	anchors: PackedFloat32Array,
-	rows: PackedInt32Array,
-	index: int,
-	row: int,
-	gap: float
-) -> bool:
-	var span: Vector2 = spans[index]
-	for other: int in rows.size():
-		var other_row: int = rows[other]
-		if other_row < 0:
-			continue
-		var other_span: Vector2 = spans[other]
-		if other_row == row and span.x < other_span.y + gap and other_span.x < span.y + gap:
-			return false
-		if other_row < row and _covers(other_span, anchors[index]):
-			return false
-		if other_row > row and _covers(span, anchors[other]):
-			return false
-	return true
-
-
-static func _covers(span: Vector2, x: float) -> bool:
-	return x >= span.x - 3.0 and x <= span.y + 3.0
+## Distance over which a strip fades towards an edge where a window cuts the line.
+const CUT_FADE_PX: float = 30.0
 
 
 func _draw() -> void:
-	var track_y: float = float(_label_rows_used) * LABEL_ROW_HEIGHT + TRACK_HEIGHT * 0.5
+	var track_y: float = float(_label_rows_used) * LABEL_ROW_HEIGHT + _track_height() * 0.5
 	var left: float = age_to_x(0.0)
 	var right: float = maxf(size.x - PAD_X, left + 1.0)
 	var tint: Color = _tint()
 	if lifeline == null or lifeline.life_ms <= 0:
-		draw_line(Vector2(left, track_y), Vector2(right, track_y), UiStyle.MUTED, 1.0, true)
+		_draw_empty(left, right, track_y)
 		return
 	var needle_x: float = age_to_x(_shown_age)
 	if _active and not _struck:
 		needle_x += UiMotion.jitter(_time)
+	var first_x: float = _line_start_x()
+	var last_x: float = _line_end_x()
 	_draw_ticks(left, right, track_y)
-	draw_line(Vector2(needle_x, track_y), Vector2(right, track_y), _remaining_color(), 1.0, true)
-	draw_line(Vector2(left, track_y), Vector2(needle_x, track_y), tint, 2.0, true)
-	_draw_end_stops(left, right, track_y)
+	if barcode:
+		_draw_barcode(left, right, track_y, needle_x, tint)
+	else:
+		var rest: Color = _remaining_color()
+		draw_line(Vector2(needle_x, track_y), Vector2(last_x, track_y), rest, 1.0, true)
+		draw_line(Vector2(first_x, track_y), Vector2(needle_x, track_y), tint, 2.0, true)
+	_draw_end_stops(first_x, last_x, track_y)
 	_draw_events(track_y)
 	_draw_moved(needle_x, track_y, tint)
 	_draw_ghost(needle_x, track_y, tint)
-	_draw_needle(needle_x, track_y, tint)
+	if barcode:
+		_draw_barcode_needle(needle_x, track_y, tint)
+	else:
+		_draw_needle(needle_x, track_y, tint)
 	if show_scale:
 		_draw_scale(left, right, track_y)
 
 
+## A line with nothing to show: a muted rule, or an unlit strip in barcode mode.
+func _draw_empty(left: float, right: float, track_y: float) -> void:
+	if not barcode:
+		draw_line(Vector2(left, track_y), Vector2(right, track_y), UiStyle.MUTED, 1.0, true)
+		return
+	var bars: PackedFloat32Array = _bar_layout(right - left)
+	for index: int in range(0, bars.size(), 2):
+		draw_rect(
+			Rect2(left + bars[index], track_y - BARCODE_HALF, bars[index + 1], BARCODE_HALF * 2.0),
+			Color(UiStyle.ASH, 0.1)
+		)
+
+
+## The level strip: every bar left of the needle is filled. Around the needle the bars show
+## what a transfer did or would do: just filled (hot), just emptied (faint), or on offer.
+func _draw_barcode(left: float, right: float, track_y: float, needle_x: float, tint: Color) -> void:
+	var bars: PackedFloat32Array = _bar_layout(right - left)
+	var top: float = track_y - BARCODE_HALF
+	var height: float = BARCODE_HALF * 2.0
+	var first_x: float = _line_start_x()
+	var last_x: float = _line_end_x()
+	var cut_left: bool = _is_cut_at_start()
+	var cut_right: bool = _is_cut_at_end()
+	draw_rect(
+		Rect2(first_x - 3.0, top - 3.0, last_x - first_x + 6.0, height + 6.0),
+		Color(UiStyle.INK, 0.42)
+	)
+	var unlit: Color = Color(UiStyle.ASH, 0.12 if _struck else 0.2)
+	var lit: Color = Color(tint, 0.82 if role == UiStyle.Role.NEUTRAL else 0.96)
+	var origin_x: float = needle_x
+	var ghost_x: float = needle_x
+	if not _struck:
+		if _origin_ms >= 0:
+			origin_x = age_to_x(float(_origin_ms))
+		if _ghost_ms >= 0:
+			ghost_x = age_to_x(float(_ghost_ms))
+	for index: int in range(0, bars.size(), 2):
+		var x: float = left + bars[index]
+		var mid: float = x + bars[index + 1] * 0.5
+		if mid < first_x or mid > last_x:
+			continue
+		var color: Color = unlit
+		if _struck:
+			pass
+		elif mid <= needle_x:
+			color = lit
+			if mid > origin_x:
+				color = lit.lerp(UiStyle.PAPER, 0.3 + 0.4 * _shimmer(mid, 1.0))
+			elif mid > ghost_x:
+				color = Color(tint, 0.5)
+		elif mid <= origin_x:
+			color = Color(tint, 0.2 + 0.22 * _shimmer(mid, -1.0))
+		elif mid <= ghost_x:
+			color = Color(tint, 0.36)
+		if cut_left:
+			color.a *= smoothstep(0.0, CUT_FADE_PX, mid - left)
+		if cut_right:
+			color.a *= smoothstep(0.0, CUT_FADE_PX, right - mid)
+		draw_rect(Rect2(x, top, bars[index + 1], height), color)
+
+
+## 0..1 brightness wave over the bars a transfer has crossed: it travels the way the time
+## flows ([param direction] 1 forward, -1 back) while the transfer runs and rests after.
+func _shimmer(x: float, direction: float) -> float:
+	if not _active:
+		return 0.5
+	return 0.5 + 0.5 * sin(x * 0.11 - direction * _time * 15.0)
+
+
+## The needle over a barcode strip: a paper-white hairline through the bars with the role's
+## pointer above them (back for the past side, forward for the future side, down otherwise).
+func _draw_barcode_needle(needle_x: float, track_y: float, tint: Color) -> void:
+	var color: Color = Color(UiStyle.PAPER, 0.98) if not _struck else UiStyle.MUTED
+	var top: float = track_y - BARCODE_HALF - 3.0
+	var bottom: float = track_y + BARCODE_HALF + 3.0
+	draw_line(Vector2(needle_x, top), Vector2(needle_x, bottom), Color(UiStyle.INK, 0.9), 4.0)
+	draw_line(Vector2(needle_x, top), Vector2(needle_x, bottom), color, 2.0)
+	var head: PackedVector2Array = _pointer_shape(needle_x, _pointer_y(track_y))
+	var outline: PackedVector2Array = head.duplicate()
+	outline.append(head[0])
+	if _struck:
+		draw_polyline(outline, color, 1.5, true)
+		return
+	draw_colored_polygon(head, tint if role != UiStyle.Role.NEUTRAL else color)
+	draw_polyline(outline, Color(UiStyle.INK, 0.85), 1.25, true)
+
+
 func _draw_ticks(left: float, right: float, track_y: float) -> void:
-	var steps: PackedInt64Array = UiFormat.tick_steps(lifeline.life_ms, right - left)
+	var steps: PackedInt64Array = UiFormat.tick_steps(roundi(_span_ms()), right - left)
 	var minor: int = steps[0]
 	var major: int = steps[1]
 	if minor <= 0:
 		return
 	var color_minor: Color = Color(UiStyle.ASH, 0.32 if not _struck else 0.18)
 	var color_major: Color = Color(UiStyle.ASH, 0.62 if not _struck else 0.3)
-	var at: int = minor
-	while at < lifeline.life_ms:
+	var view_start: float = _view_start_ms if has_window() else 0.0
+	var shown_from: float = maxf(view_start, 0.0)
+	var shown_to: float = minf(view_start + _span_ms(), float(lifeline.life_ms))
+	var hair: float = UiBuild.hairline(self)
+	var at: int = maxi(ceili(shown_from / float(minor)) * minor, minor)
+	while float(at) < shown_to:
 		var x: float = age_to_x(float(at))
 		var is_major: bool = major > 0 and at % major == 0
 		var length: float = 6.0 if is_major else 3.5
+		var tick_top: float = track_y + _half() + 3.0
 		draw_line(
-			Vector2(x, track_y + 3.0),
-			Vector2(x, track_y + 3.0 + length),
+			Vector2(x, tick_top),
+			Vector2(x, tick_top + length),
 			color_major if is_major else color_minor,
-			1.0
+			hair
 		)
 		at += minor
 
 
-func _draw_end_stops(left: float, right: float, track_y: float) -> void:
+## A stop at each end of the line; where a window cuts the line, three dots instead.
+func _draw_end_stops(first_x: float, last_x: float, track_y: float) -> void:
 	var color: Color = Color(UiStyle.PAPER, 0.78) if not _struck else UiStyle.MUTED
-	for x: float in [left, right]:
-		draw_line(Vector2(x, track_y - 6.0), Vector2(x, track_y + 7.0), color, 1.5, true)
+	var reach: float = _half() + (3.0 if barcode else 6.0)
+	var ends: Array[Vector3] = [
+		Vector3(first_x - _half() * 0.5, -1.0, 1.0 if _is_cut_at_start() else 0.0),
+		Vector3(last_x + _half() * 0.5, 1.0, 1.0 if _is_cut_at_end() else 0.0),
+	]
+	for end: Vector3 in ends:
+		if end.z > 0.5:
+			for dot: int in 3:
+				var dot_x: float = end.x + end.y * (1.0 + 3.5 * float(dot))
+				draw_circle(Vector2(dot_x, track_y), 1.0, Color(color, 0.7 - 0.2 * float(dot)))
+			continue
+		draw_line(
+			Vector2(end.x, track_y - reach), Vector2(end.x, track_y + reach + 1.0), color, 1.5, true
+		)
 
 
 func _draw_events(track_y: float) -> void:
@@ -300,16 +193,28 @@ func _draw_events(track_y: float) -> void:
 		return
 	var marks: Array[LifelineEvent] = _sorted_events()
 	var mark_color: Color = Color(UiStyle.BRASS, 0.95) if not _struck else UiStyle.MUTED
+	if barcode and not _struck:
+		# Lifted so a mark stays apart from the orange bars of a future-side strip.
+		mark_color = UiStyle.BRASS.lightened(0.35)
+	var reach: float = _half() + (2.0 if barcode else 5.0)
+	var gem_y: float = _pointer_y(track_y) if barcode else track_y - 6.0
 	for event: LifelineEvent in marks:
 		var x: float = age_to_x(float(event.at_ms))
-		draw_line(Vector2(x, track_y - 5.0), Vector2(x, track_y + 5.0), mark_color, 1.5, true)
+		if barcode:
+			draw_line(
+				Vector2(x, track_y - reach),
+				Vector2(x, track_y + reach),
+				Color(UiStyle.INK, 0.8),
+				3.5
+			)
+		draw_line(Vector2(x, track_y - reach), Vector2(x, track_y + reach), mark_color, 1.5, true)
 		draw_colored_polygon(
 			PackedVector2Array(
 				[
-					Vector2(x, track_y - 9.0),
-					Vector2(x + 3.0, track_y - 6.0),
-					Vector2(x, track_y - 3.0),
-					Vector2(x - 3.0, track_y - 6.0)
+					Vector2(x, gem_y - 3.0),
+					Vector2(x + 3.0, gem_y),
+					Vector2(x, gem_y + 3.0),
+					Vector2(x - 3.0, gem_y)
 				]
 			),
 			mark_color
@@ -335,9 +240,9 @@ func _draw_event_labels(marks: Array[LifelineEvent], track_y: float) -> void:
 		)
 		var anchor: float = age_to_x(float(event.at_ms))
 		anchors.append(anchor)
-		spans.append(label_span(anchor, width, 0.0, size.x))
-	var rows: PackedInt32Array = assign_label_rows(spans, anchors, max_label_rows)
-	_fit_label_rows(rows_needed(rows))
+		spans.append(LifelineLabels.place(anchor, width, 0.0, size.x))
+	var rows: PackedInt32Array = LifelineLabels.assign_rows(spans, anchors, max_label_rows)
+	_fit_label_rows(LifelineLabels.rows_needed(rows))
 	for index: int in marks.size():
 		var row: int = rows[index]
 		if row < 0 or row >= _label_rows_used:
@@ -349,7 +254,7 @@ func _draw_event_labels(marks: Array[LifelineEvent], track_y: float) -> void:
 		if _struck:
 			name_color = UiStyle.MUTED
 			amount_color = UiStyle.MUTED
-		var baseline: float = track_y - TRACK_HEIGHT * 0.5 - float(row) * LABEL_ROW_HEIGHT - 4.0
+		var baseline: float = track_y - _track_height() * 0.5 - float(row) * LABEL_ROW_HEIGHT - 4.0
 		var x: float = spans[index].x
 		draw_string(
 			_label_font,
@@ -374,19 +279,10 @@ func _draw_event_labels(marks: Array[LifelineEvent], track_y: float) -> void:
 		)
 		draw_line(
 			Vector2(anchors[index], baseline + 3.0),
-			Vector2(anchors[index], track_y - 10.0),
+			Vector2(anchors[index], (_pointer_y(track_y) if barcode else track_y - 6.0) - 4.0),
 			Color(UiStyle.BRASS, 0.4 if not _struck else 0.15),
 			1.0
 		)
-
-
-## Grows or shrinks the label band to [param rows] rows (at least one while labels show).
-func _fit_label_rows(rows: int) -> void:
-	var wanted: int = clampi(rows, 1, max_label_rows)
-	if wanted != _label_rows_used:
-		_label_rows_used = wanted
-		update_minimum_size.call_deferred()
-		queue_redraw.call_deferred()
 
 
 func _draw_moved(needle_x: float, track_y: float, tint: Color) -> void:
@@ -402,14 +298,16 @@ func _draw_moved(needle_x: float, track_y: float, tint: Color) -> void:
 	var stop: float = maxf(origin_x, needle_x)
 	var x: float = start + 4.0 + (flow if direction > 0.0 else CHEVRON_SPACING - flow)
 	var color: Color = Color(tint, 0.9)
+	# Over a barcode strip the chevrons run in the lane under the bars.
+	var lane_y: float = track_y + (BARCODE_HALF + 7.5 if barcode else 0.0)
 	while x < stop - 3.0:
-		var tip: Vector2 = Vector2(x + direction * 2.5, track_y)
+		var tip: Vector2 = Vector2(x + direction * 2.5, lane_y)
 		draw_polyline(
 			PackedVector2Array(
 				[
-					Vector2(x - direction * 2.0, track_y - 3.5),
+					Vector2(x - direction * 2.0, lane_y - 3.5),
 					tip,
-					Vector2(x - direction * 2.0, track_y + 3.5)
+					Vector2(x - direction * 2.0, lane_y + 3.5)
 				]
 			),
 			color,
@@ -424,6 +322,19 @@ func _draw_ghost(needle_x: float, track_y: float, tint: Color) -> void:
 		return
 	var ghost_x: float = age_to_x(float(_ghost_ms))
 	if absf(ghost_x - needle_x) < 1.0:
+		return
+	if barcode:
+		var reach: float = BARCODE_HALF + 3.0
+		draw_dashed_line(
+			Vector2(ghost_x, track_y - reach),
+			Vector2(ghost_x, track_y + reach),
+			Color(tint, 0.9),
+			1.5,
+			3.0
+		)
+		var pointer: PackedVector2Array = _pointer_shape(ghost_x, _pointer_y(track_y))
+		pointer.append(pointer[0])
+		draw_polyline(pointer, Color(tint, 0.9), 1.25, true)
 		return
 	var band: Rect2 = Rect2(
 		Vector2(minf(needle_x, ghost_x), track_y - 3.0), Vector2(absf(ghost_x - needle_x), 6.0)
@@ -466,8 +377,32 @@ func _head_shape(x: float, y: float) -> PackedVector2Array:
 	return disc
 
 
+## Pointer above a barcode strip: back for the past side, forward for the future side and
+## down for a neutral line.
+func _pointer_shape(x: float, y: float) -> PackedVector2Array:
+	match role:
+		UiStyle.Role.PAST:
+			return PackedVector2Array(
+				[Vector2(x - 6.5, y), Vector2(x + 3.5, y - 5.0), Vector2(x + 3.5, y + 5.0)]
+			)
+		UiStyle.Role.FUTURE:
+			return PackedVector2Array(
+				[Vector2(x + 6.5, y), Vector2(x - 3.5, y + 5.0), Vector2(x - 3.5, y - 5.0)]
+			)
+	return PackedVector2Array(
+		[Vector2(x, y + 4.5), Vector2(x - 5.0, y - 3.5), Vector2(x + 5.0, y - 3.5)]
+	)
+
+
+## Height of the pointer lane above a barcode strip.
+func _pointer_y(track_y: float) -> float:
+	return track_y - BARCODE_HALF - 8.0
+
+
 func _draw_scale(left: float, right: float, track_y: float) -> void:
-	var baseline: float = track_y + TRACK_HEIGHT * 0.5 + SCALE_HEIGHT - 3.0
+	if has_window():
+		return
+	var baseline: float = track_y + _track_height() * 0.5 + SCALE_HEIGHT - 3.0
 	var color: Color = Color(UiStyle.ASH, 0.8) if not _struck else UiStyle.MUTED
 	var size_px: int = UiStyle.SIZE_CAPTION
 	draw_string(
@@ -502,28 +437,3 @@ func _tint() -> Color:
 
 func _remaining_color() -> Color:
 	return Color(UiStyle.ASH, 0.5 if not _struck else 0.22)
-
-
-func _sorted_events() -> Array[LifelineEvent]:
-	var marks: Array[LifelineEvent] = []
-	for event: LifelineEvent in lifeline.events:
-		if event != null and event.at_ms >= 0 and event.at_ms <= lifeline.life_ms:
-			marks.append(event)
-	marks.sort_custom(func(a: LifelineEvent, b: LifelineEvent) -> bool: return a.at_ms < b.at_ms)
-	return marks
-
-
-func _ms_per_px() -> float:
-	if lifeline == null or lifeline.life_ms <= 0:
-		return 1.0
-	return float(lifeline.life_ms) / maxf(size.x - PAD_X * 2.0, 1.0)
-
-
-func _relayout() -> void:
-	var rows: int = 0
-	if show_event_labels and lifeline != null and not lifeline.events.is_empty():
-		rows = 1
-	if rows != _label_rows_used:
-		_label_rows_used = rows
-		update_minimum_size()
-	queue_redraw()

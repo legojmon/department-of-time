@@ -34,6 +34,7 @@ hud.meter.title,T-01 계량창,T-01 METER
 hud.meter.unassigned,미지정,Unassigned
 hud.meter.moved,이동,moved
 hud.meter.max,최대,max
+hud.meter.scale,눈금 {amount},tick {amount}
 hud.meter.hold,길게 눌러 이체,Hold to transfer
 hud.meter.transferring,이체 중,Transferring
 hud.meter.need_past,과거 대상을 지정하십시오,Select a past target
