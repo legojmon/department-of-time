@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dpaacleqb0ree"]
+
+[ext_resource type="Script" path="res://tests/integration/player/fixtures/player_latency_bench.gd" id="1_bench"]
+
+[node name="PlayerLatency" type="Node3D"]
+script = ExtResource("1_bench")
