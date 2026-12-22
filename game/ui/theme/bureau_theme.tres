@@ -1,0 +1,354 @@
+[gd_resource type="Theme" format=3 uid="uid://bipq0wmthcrk"]
+
+[ext_resource type="FontVariation" path="res://ui/fonts/body.tres" id="1_lxq70"]
+[ext_resource type="FontVariation" path="res://ui/fonts/body_semibold.tres" id="2_07jum"]
+[ext_resource type="FontVariation" path="res://ui/fonts/official_bold.tres" id="3_42d4m"]
+[ext_resource type="FontVariation" path="res://ui/fonts/gauge.tres" id="4_bdtbf"]
+[ext_resource type="FontVariation" path="res://ui/fonts/hand.tres" id="5_0rxxw"]
+[ext_resource type="FontVariation" path="res://ui/fonts/display.tres" id="6_f35d5"]
+[ext_resource type="FontVariation" path="res://ui/fonts/official.tres" id="7_tkwr2"]
+[ext_resource type="FontVariation" path="res://ui/fonts/tracked.tres" id="8_odvqj"]
+[ext_resource type="FontVariation" path="res://ui/fonts/body_bold.tres" id="9_rs0n3"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lxq70"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_07jum"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_42d4m"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bdtbf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0rxxw"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_f35d5"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tkwr2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_odvqj"]
+content_margin_left = 20.0
+content_margin_top = 7.0
+content_margin_right = 20.0
+content_margin_bottom = 7.0
+bg_color = Color(0.09019608, 0.14901961, 0.17254902, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09019608, 0.14901961, 0.17254902, 0.55)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rs0n3"]
+content_margin_left = 20.0
+content_margin_top = 7.0
+content_margin_right = 20.0
+content_margin_bottom = 7.0
+bg_color = Color(0.09019608, 0.14901961, 0.17254902, 0)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.69803923, 0.22745098, 0.18039216, 1)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lqh3i"]
+content_margin_left = 20.0
+content_margin_top = 7.0
+content_margin_right = 20.0
+content_margin_bottom = 7.0
+bg_color = Color(0.09019608, 0.14901961, 0.17254902, 0.05)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09019608, 0.14901961, 0.17254902, 0.55)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqbdr"]
+content_margin_left = 20.0
+content_margin_top = 7.0
+content_margin_right = 20.0
+content_margin_bottom = 7.0
+bg_color = Color(0.09019608, 0.14901961, 0.17254902, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09019608, 0.14901961, 0.17254902, 0.55)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8dt4g"]
+content_margin_left = 20.0
+content_margin_top = 7.0
+content_margin_right = 20.0
+content_margin_bottom = 7.0
+bg_color = Color(0.69803923, 0.22745098, 0.18039216, 0.08)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.09019608, 0.14901961, 0.17254902, 0.55)
+corner_radius_top_left = 1
+corner_radius_top_right = 1
+corner_radius_bottom_right = 1
+corner_radius_bottom_left = 1
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_28xem"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jx2e3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eyrwq"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03137255, 0.09019608, 0.11372549, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78039217, 0.5921569, 0.33333334, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_quehe"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.63529414, 0.7019608, 0.7254902, 0.5)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7777s"]
+content_margin_left = 2.0
+content_margin_right = 2.0
+bg_color = Color(0.03137255, 0.09019608, 0.11372549, 0.25)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[resource]
+default_font = ExtResource("1_lxq70")
+default_font_size = 18
+BodyLabel/base_type = &"Label"
+BodyLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+BodyLabel/font_sizes/font_size = 18
+BodyLabel/fonts/font = ExtResource("1_lxq70")
+Bureau/colors/ash = Color(0.63529414, 0.7019608, 0.7254902, 1)
+Bureau/colors/brass = Color(0.78039217, 0.5921569, 0.33333334, 1)
+Bureau/colors/future = Color(1, 0.6509804, 0.34901962, 1)
+Bureau/colors/ink = Color(0.03137255, 0.09019608, 0.11372549, 1)
+Bureau/colors/mint = Color(0.32156864, 0.9490196, 0.8627451, 1)
+Bureau/colors/paper = Color(0.9607843, 0.95686275, 0.9137255, 1)
+Bureau/colors/past = Color(0.40392157, 0.7294118, 1, 1)
+Bureau/colors/print = Color(0.09019608, 0.14901961, 0.17254902, 1)
+Bureau/colors/stamp = Color(0.69803923, 0.22745098, 0.18039216, 1)
+Bureau/colors/teal = Color(0.15686275, 0.3764706, 0.39215687, 1)
+Button/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+Button/colors/font_disabled_color = Color(0.63529414, 0.7019608, 0.7254902, 0.45)
+Button/colors/font_focus_color = Color(0.78039217, 0.5921569, 0.33333334, 1)
+Button/colors/font_hover_color = Color(0.78039217, 0.5921569, 0.33333334, 1)
+Button/colors/font_pressed_color = Color(0.78039217, 0.5921569, 0.33333334, 1)
+Button/font_sizes/font_size = 18
+Button/styles/disabled = SubResource("StyleBoxEmpty_lxq70")
+Button/styles/focus = SubResource("StyleBoxEmpty_07jum")
+Button/styles/hover = SubResource("StyleBoxEmpty_42d4m")
+Button/styles/normal = SubResource("StyleBoxEmpty_bdtbf")
+Button/styles/pressed = SubResource("StyleBoxEmpty_0rxxw")
+CaptionLabel/base_type = &"Label"
+CaptionLabel/colors/font_color = Color(0.63529414, 0.7019608, 0.7254902, 1)
+CaptionLabel/font_sizes/font_size = 13
+CaptionLabel/fonts/font = ExtResource("2_07jum")
+DisplayLabel/base_type = &"Label"
+DisplayLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+DisplayLabel/font_sizes/font_size = 64
+DisplayLabel/fonts/font = ExtResource("3_42d4m")
+GaugeHeadingLabel/base_type = &"Label"
+GaugeHeadingLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+GaugeHeadingLabel/font_sizes/font_size = 28
+GaugeHeadingLabel/fonts/font = ExtResource("4_bdtbf")
+GaugeLabel/base_type = &"Label"
+GaugeLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+GaugeLabel/font_sizes/font_size = 18
+GaugeLabel/fonts/font = ExtResource("4_bdtbf")
+GaugeLeadLabel/base_type = &"Label"
+GaugeLeadLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+GaugeLeadLabel/font_sizes/font_size = 22
+GaugeLeadLabel/fonts/font = ExtResource("4_bdtbf")
+GaugeSmallLabel/base_type = &"Label"
+GaugeSmallLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+GaugeSmallLabel/font_sizes/font_size = 15
+GaugeSmallLabel/fonts/font = ExtResource("4_bdtbf")
+GaugeTitleLabel/base_type = &"Label"
+GaugeTitleLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+GaugeTitleLabel/font_sizes/font_size = 40
+GaugeTitleLabel/fonts/font = ExtResource("4_bdtbf")
+HBoxContainer/constants/separation = 8
+HandLabel/base_type = &"Label"
+HandLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+HandLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+HandLabel/font_sizes/font_size = 28
+HandLabel/fonts/font = ExtResource("5_0rxxw")
+HeadingLabel/base_type = &"Label"
+HeadingLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+HeadingLabel/font_sizes/font_size = 28
+HeadingLabel/fonts/font = ExtResource("3_42d4m")
+Label/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+Label/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0.55)
+Label/constants/line_spacing = 4
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 1
+Label/constants/shadow_outline_size = 3
+LeadLabel/base_type = &"Label"
+LeadLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+LeadLabel/font_sizes/font_size = 22
+LeadLabel/fonts/font = ExtResource("2_07jum")
+NumeralDisplayLabel/base_type = &"Label"
+NumeralDisplayLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+NumeralDisplayLabel/font_sizes/font_size = 64
+NumeralDisplayLabel/fonts/font = ExtResource("6_f35d5")
+NumeralLabel/base_type = &"Label"
+NumeralLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+NumeralLabel/font_sizes/font_size = 28
+NumeralLabel/fonts/font = ExtResource("6_f35d5")
+NumeralTitleLabel/base_type = &"Label"
+NumeralTitleLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+NumeralTitleLabel/font_sizes/font_size = 40
+NumeralTitleLabel/fonts/font = ExtResource("6_f35d5")
+OfficialLabel/base_type = &"Label"
+OfficialLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+OfficialLabel/font_sizes/font_size = 18
+OfficialLabel/fonts/font = ExtResource("7_tkwr2")
+OfficialLeadLabel/base_type = &"Label"
+OfficialLeadLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+OfficialLeadLabel/font_sizes/font_size = 22
+OfficialLeadLabel/fonts/font = ExtResource("7_tkwr2")
+Panel/styles/panel = SubResource("StyleBoxEmpty_f35d5")
+PanelContainer/styles/panel = SubResource("StyleBoxEmpty_tkwr2")
+PrintButton/base_type = &"Button"
+PrintButton/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintButton/colors/font_disabled_color = Color(0.09019608, 0.14901961, 0.17254902, 0.28)
+PrintButton/colors/font_focus_color = Color(0.69803923, 0.22745098, 0.18039216, 1)
+PrintButton/colors/font_hover_color = Color(0.69803923, 0.22745098, 0.18039216, 1)
+PrintButton/colors/font_hover_pressed_color = Color(0.69803923, 0.22745098, 0.18039216, 1)
+PrintButton/colors/font_outline_color = Color(0.09019608, 0.14901961, 0.17254902, 0)
+PrintButton/colors/font_pressed_color = Color(0.69803923, 0.22745098, 0.18039216, 1)
+PrintButton/font_sizes/font_size = 15
+PrintButton/fonts/font = ExtResource("2_07jum")
+PrintButton/styles/disabled = SubResource("StyleBoxFlat_odvqj")
+PrintButton/styles/focus = SubResource("StyleBoxFlat_rs0n3")
+PrintButton/styles/hover = SubResource("StyleBoxFlat_lqh3i")
+PrintButton/styles/normal = SubResource("StyleBoxFlat_hqbdr")
+PrintButton/styles/pressed = SubResource("StyleBoxFlat_8dt4g")
+PrintCaptionLabel/base_type = &"Label"
+PrintCaptionLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 0.62)
+PrintCaptionLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintCaptionLabel/font_sizes/font_size = 13
+PrintCaptionLabel/fonts/font = ExtResource("2_07jum")
+PrintGaugeLabel/base_type = &"Label"
+PrintGaugeLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintGaugeLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintGaugeLabel/font_sizes/font_size = 18
+PrintGaugeLabel/fonts/font = ExtResource("4_bdtbf")
+PrintGaugeSmallLabel/base_type = &"Label"
+PrintGaugeSmallLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintGaugeSmallLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintGaugeSmallLabel/font_sizes/font_size = 15
+PrintGaugeSmallLabel/fonts/font = ExtResource("4_bdtbf")
+PrintHeadingLabel/base_type = &"Label"
+PrintHeadingLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintHeadingLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintHeadingLabel/font_sizes/font_size = 28
+PrintHeadingLabel/fonts/font = ExtResource("3_42d4m")
+PrintLabel/base_type = &"Label"
+PrintLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintLabel/font_sizes/font_size = 18
+PrintLabel/fonts/font = ExtResource("1_lxq70")
+PrintLeadLabel/base_type = &"Label"
+PrintLeadLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintLeadLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintLeadLabel/font_sizes/font_size = 22
+PrintLeadLabel/fonts/font = ExtResource("2_07jum")
+PrintNumeralLabel/base_type = &"Label"
+PrintNumeralLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintNumeralLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintNumeralLabel/font_sizes/font_size = 28
+PrintNumeralLabel/fonts/font = ExtResource("6_f35d5")
+PrintOfficialLabel/base_type = &"Label"
+PrintOfficialLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintOfficialLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintOfficialLabel/font_sizes/font_size = 18
+PrintOfficialLabel/fonts/font = ExtResource("7_tkwr2")
+PrintOfficialLeadLabel/base_type = &"Label"
+PrintOfficialLeadLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintOfficialLeadLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintOfficialLeadLabel/font_sizes/font_size = 22
+PrintOfficialLeadLabel/fonts/font = ExtResource("7_tkwr2")
+PrintRichText/base_type = &"RichTextLabel"
+PrintRichText/colors/default_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintSmallLabel/base_type = &"Label"
+PrintSmallLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 0.62)
+PrintSmallLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintSmallLabel/font_sizes/font_size = 15
+PrintSmallLabel/fonts/font = ExtResource("1_lxq70")
+PrintTitleLabel/base_type = &"Label"
+PrintTitleLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 1)
+PrintTitleLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintTitleLabel/font_sizes/font_size = 40
+PrintTitleLabel/fonts/font = ExtResource("3_42d4m")
+PrintTrackedLabel/base_type = &"Label"
+PrintTrackedLabel/colors/font_color = Color(0.09019608, 0.14901961, 0.17254902, 0.62)
+PrintTrackedLabel/colors/font_shadow_color = Color(0.03137255, 0.09019608, 0.11372549, 0)
+PrintTrackedLabel/font_sizes/font_size = 13
+PrintTrackedLabel/fonts/font = ExtResource("8_odvqj")
+RichTextLabel/colors/default_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+RichTextLabel/constants/line_separation = 4
+RichTextLabel/font_sizes/bold_font_size = 18
+RichTextLabel/font_sizes/mono_font_size = 18
+RichTextLabel/font_sizes/normal_font_size = 18
+RichTextLabel/fonts/bold_font = ExtResource("9_rs0n3")
+RichTextLabel/fonts/mono_font = ExtResource("4_bdtbf")
+RichTextLabel/fonts/normal_font = ExtResource("1_lxq70")
+RichTextLabel/styles/focus = SubResource("StyleBoxEmpty_28xem")
+RichTextLabel/styles/normal = SubResource("StyleBoxEmpty_jx2e3")
+SmallLabel/base_type = &"Label"
+SmallLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+SmallLabel/font_sizes/font_size = 15
+SmallLabel/fonts/font = ExtResource("1_lxq70")
+SubtitleLabel/base_type = &"Label"
+SubtitleLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+SubtitleLabel/font_sizes/font_size = 22
+SubtitleLabel/fonts/font = ExtResource("2_07jum")
+TagLabel/base_type = &"Label"
+TagLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+TagLabel/font_sizes/font_size = 13
+TagLabel/fonts/font = ExtResource("8_odvqj")
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+TitleLabel/font_sizes/font_size = 40
+TitleLabel/fonts/font = ExtResource("3_42d4m")
+TooltipLabel/colors/font_color = Color(0.9607843, 0.95686275, 0.9137255, 1)
+TooltipLabel/font_sizes/font_size = 15
+TooltipPanel/styles/panel = SubResource("StyleBoxFlat_eyrwq")
+TrackedLabel/base_type = &"Label"
+TrackedLabel/colors/font_color = Color(0.63529414, 0.7019608, 0.7254902, 1)
+TrackedLabel/font_sizes/font_size = 13
+TrackedLabel/fonts/font = ExtResource("8_odvqj")
+VBoxContainer/constants/separation = 6
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_quehe")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_quehe")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_quehe")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_7777s")

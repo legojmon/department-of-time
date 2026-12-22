@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://boqbin1ukimc1"
+
+[deps]
+
+files=["res://loc/ui_menu.ko.translation", "res://loc/ui_menu.en.translation"]
+
+source_file="res://loc/ui_menu.csv"
+dest_files=["res://loc/ui_menu.ko.translation", "res://loc/ui_menu.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

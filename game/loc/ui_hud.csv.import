@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bhvb2oadgwkdd"
+
+[deps]
+
+files=["res://loc/ui_hud.ko.translation", "res://loc/ui_hud.en.translation"]
+
+source_file="res://loc/ui_hud.csv"
+dest_files=["res://loc/ui_hud.ko.translation", "res://loc/ui_hud.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
