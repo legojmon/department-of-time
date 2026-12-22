@@ -62,6 +62,8 @@ var _kick_rotation: ViewSpring = ViewSpring.new()
 var _air: ViewSpring = ViewSpring.new()
 var _lower: ViewSpring = ViewSpring.new()
 var _tuck: ViewSpring = ViewSpring.new()
+## Every spring, listed once so the per-frame loop allocates nothing.
+var _springs: Array[ViewSpring] = [_sway, _kick_position, _kick_rotation, _air, _lower, _tuck]
 var _clock: float = 0.0
 var _latch_shown: bool = true
 var _transfer_shown: bool = true
@@ -291,7 +293,7 @@ func _update_springs(step: float) -> void:
 		var tuck: float = clampf((feel.tuck_distance - distance) / (feel.tuck_distance * 0.6), 0, 1)
 		_tuck.target = Vector3(tuck, 0.0, 0.0)
 	_lower.target = Vector3(1.0 if _wants_lowered() else 0.0, 0.0, 0.0)
-	for spring: ViewSpring in [_sway, _kick_position, _kick_rotation, _air, _lower, _tuck]:
+	for spring: ViewSpring in _springs:
 		spring.step(step)
 
 
