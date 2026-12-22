@@ -19,6 +19,7 @@
 - PA가 나오는 동안 세계 소리는 6dB 내려간다. 줄이 겹치면 줄을 세운다(끊지 않는다).
 - 풀이 직후의 줄은 물건의 마지막 소리가 끝나고 1.5초 침묵 뒤에 온다.
 - 자막은 항상 켜져 있고 22px 이상, 띠 불투명도 75% 이상. 자막은 늙지 않는다.
+- 퍼즐이 없는 구간(계단, 회랑, 중앙 홀)에는 힌트 사다리가 없다. 20초 동안 다음 단계로 가지 않으면 그 단계의 줄을 한 번만 되풀이한다. 새 녹음은 없다.
 
 ### 1.2 연기 지시 공통
 
@@ -92,18 +93,19 @@
 | `pa.edu03.pot_struck` | 화분 한 점이 말소되었습니다. 변상은 필요 없습니다. 기록만 남습니다. | One potted plant has been struck off. No repayment is required. Only the record remains. | 반응. 화분 말소. | |
 | `pa.edu03.solve` | 잘하셨습니다. | Well done. | 셔터가 다 올라가고 **3초** 뒤. | 평소보다 긴 침묵. 플레이어가 자기 손을 볼 시간. |
 | `pa.edu03.service` | 장기 근속을 축하드립니다. | Congratulations on your long service. | `solve` 뒤 1.5초. | P35. 진심으로 축하한다. |
-| `pa.edu03.reclose` | 출구가 다시 닫혔습니다. 지나가시려면 지고 가셔야 합니다. | The exit has closed again. To pass, you must carry it. | 반응. 연 뒤에 되돌려 줘서 셔터가 닫혔을 때. 한 번. | |
+| `pa.edu03.reclose` | 출구가 다시 닫혔습니다. 반납은 정산대에서 받습니다. | The exit has closed again. Returns are accepted at the settlement stand. | 반응. 연 뒤에 되돌려 줘서 셔터가 닫혔을 때. 한 번. | 답("지고 가라")을 말하지 않는다. 창구가 다르다고만 한다. |
 | `pa.edu03.threshold` | 반출 결재. | Removal approved. | 문턱을 넘는 순간. | P28. 도장 소리와 함께. 두 낱말뿐. |
 
 ### 2.6 회랑, 다리, 중앙 홀 (§12~§14)
 
 | 키 | 한국어 | English | 방아쇠 | 연기·처리 |
 |---|---|---|---|---|
-| `pa.stairs.old` | 계단은 스물네 단입니다. 어르신, 천천히 오르십시오. | There are twenty-four steps. Take your time. | 계단 첫 단. | **PA는 늙은 귀에도 또렷하다.** 세계 소리만 먹먹하다. |
+| `pa.stairs.old` | 계단은 스물네 단입니다. 장기 근속 사원께서는 천천히 오르십시오. | There are twenty-four steps. Long-serving staff may take their time. | 계단 첫 단. | 큐 둘. **PA는 늙은 귀에도 또렷하다.** 세계 소리만 먹먹하다. 관리국은 "어르신"이라고 하지 않는다. 주름은 직급이다. |
 | `pa.remit.prompt` | 납부기입니다. 오늘 맡으신 교육실의 시간을 납부하십시오. | This is the remittance unit. Remit the time held in your training rooms. | 계단을 다 올랐을 때. | |
 | `pa.remit.done` | 납부가 완료되었습니다. 관리국은 귀하의 실적에 감사드립니다. | Remittance complete. The Department thanks you for your performance. | 납부 장면이 끝나고 음악 M1의 마지막 화음 뒤. | 숫자는 말하지 않는다(풀이마다 다르다). 숫자는 전표에. |
 | `pa.remit.you` | 귀하는 납부 대상이 아닙니다. 정산 대상입니다. 중앙 홀로 이동하십시오. | You are not subject to remittance. You are subject to settlement. Proceed to the central hall. | `done` 뒤 2초. 필수 대사. | 큐 셋. |
 | `pa.gallery.gate` | 근속이 확인되었습니다. 장기 근속자 전용 통로입니다. | Service confirmed. This passage is for long-serving staff. | 회랑 끝 검표기가 열릴 때. | 3분 전의 "근속이 부족합니다"와 짝. |
+| `pa.gallery.unpaid` | 납부가 확인되지 않습니다. 납부기는 계단 위에 있습니다. | Remittance not confirmed. The remittance unit is at the top of the stairs. | 반응. 납부하지 않고 회랑 끝 검표기에 손목을 댔을 때. | 검표기의 작은 스피커. |
 | `pa.bridge.old` | 직원 여러분, 장기 근속 사원이 지나가십니다. 예를 갖추십시오. | Attention all staff. A long-serving employee is passing. Show your respect. | 다리에 발을 디딜 때. | 갱 전체 스피커. 건너편 고리의 회색 직원들이 고개를 숙인 채 멈춰 있다. |
 | `pa.bridge.lean` | 난간에 기대셔도 좋습니다. | You may lean on the railing. | 다리 가운데(20m). | 젊을 때의 "기대지 마십시오"와 짝. |
 | `pa.b2.colour` | 용모가 단정하지 않습니다. 색이 묻었습니다. | Your appearance is not in order. There is colour on you. | 거울 앞 2m(두 번째 방문). | |
@@ -169,7 +171,7 @@
 | `reason.last` | 말소 직전 | ONE STEP FROM STRIKE-OFF | K3로 멈췄을 때 |
 | `reason.clearance` | 통로 확보 필요 | CLEAR THE DOORWAY | K6 |
 | `reason.closed` | 결재 완료 · 장부 마감 | APPROVED · BOOKS CLOSED | K7 |
-| `reason.relay` | 중계 범위 밖 | OUT OF RELAY RANGE | 납부 뒤의 방 |
+| `reason.relay` | 중계 범위 밖 | OUT OF RELAY RANGE | 다른 방의 물건(K8). 회랑에서 내려다본 교육실, 복도에서 본 제3교육실 |
 | `reason.retire` | 정년 도달 — 추가 부담 불가 | RETIREMENT AGE — NO FURTHER LIABILITY | 자르는 순서 2 |
 | `event.stamp` | (사건 이름) — 성립 / 해제 | (event) — IN EFFECT / LIFTED | 사건을 넘을 때 200ms |
 
@@ -188,7 +190,8 @@
 | `sign.mirror` | 중앙 홀 | 용모 단정 | TIDY APPEARANCE |
 | `sign.stand` | 중앙 홀 바닥 | 여기 서십시오 | STAND HERE |
 | `sign.longservice` | 액자 벽 | 장기 근속 사원 | LONG-SERVICE STAFF |
-| `sign.frame` | 액자 캡션 | 제1,848회 · 근속 {년}년 {일}일 | No. 1,848 · SERVICE {y} YEARS {d} DAYS |
+| `sign.frame` | 액자 캡션 | 제{n}회 · 근속 {년}년 {일}일 | No. {n} · SERVICE {y} YEARS {d} DAYS |
+| `sign.card` | 출근 카드의 도장 셋 | 검수 필 / 첫 출근 / 납부 필 | INSPECTED / FIRST DAY / REMITTED |
 | `sign.gate_old` | 다리 끝 검표기 | 장기 근속자 전용 · 근속 20년 이상 | LONG-SERVICE STAFF ONLY · 20 YEARS OR MORE |
 | `sign.cabinet` | 서류함 꼬리표 | 넘어짐 — 2일 전 | FELL — 2 DAYS AGO |
 | `sign.cake` | 케이크 카드 | 축 첫 출근 — 총무과 일동 | CONGRATULATIONS ON YOUR FIRST DAY — GENERAL AFFAIRS |
@@ -210,7 +213,7 @@
 
 | 키 | 한국어 | English | 처리 |
 |---|---|---|---|
-| `title.count` | 1,848번째 첫 출근 | FIRST DAY NO. 1,848 | 검은 화면, 종이색 `#F5F4E9`, 마루 부리. 2초. 부스 계수기가 켜져 있으면 숫자가 오른다. |
+| `title.count` | {n}번째 첫 출근 (기본 1,848) | FIRST DAY NO. {n} | 검은 화면, 종이색 `#F5F4E9`, 마루 부리. 2초. 숫자는 출근 계수기에서 읽는다. P37 재배정이 있었으면 1,849. 부스 계수기가 켜져 있으면 판마다 오른다. |
 | `title.name` | 시간 관리국 | DEPARTMENT OF TIME | 그 아래. 도장 빨강 `#B23A2E` 도장이 "쾅" 찍힌다. |
 | `end.thanks` | 수고 반납하십시오. | Please return your effort. | 마지막 장면 뒤. 유인 화면으로 넘어가기 전 2초. |
 | `attract.next` | 다음 출근: {n}번째 | NEXT ARRIVAL: No. {n} | 유인 화면. |
@@ -250,7 +253,7 @@
 
 ## 7. 녹음 목록 요약
 
-- 필수 대사 43줄(§2.1~2.6에서 "반응"이 아닌 것. `pa.welcome`은 파일 하나), 반응 대사 14줄, 어디서나 6줄, 힌트 12줄, 강의 녹음 2토막(각 25초). 합계 77개 파일, 총 길이 약 6분.
+- 필수 대사 43줄(§2.1~2.6에서 "반응"이 아닌 것. `pa.welcome`은 파일 하나), 반응 대사 15줄, 어디서나 6줄, 힌트 12줄, 강의 녹음 2토막(각 25초). 합계 78개 파일, 총 길이 약 6분.
 - `pa.welcome`은 한 번만 녹음한다. 두 번 쓰는 것이 이 대본의 반전이다.
 - 숫자가 들어간 줄(`pa.hall.reserve`, `pa.end.surface`, `pa.rest.coffee`)은 세계 설정이 바뀌면 다시 녹음해야 한다. 전광판 숫자와 한 쌍으로 관리한다.
 - 목소리를 사람으로 할지 합성으로 할지는 O4. 어느 쪽이든 마른 48kHz 원본을 받아 [43](43-showcase-audio.md) §4의 체인을 거친다.
