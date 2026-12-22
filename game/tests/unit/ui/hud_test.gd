@@ -123,3 +123,79 @@ func test_hair_rule_is_never_thinner_than_a_screen_pixel() -> void:
 	assert_float(UiBuild.hairline(rule, 2.0)).is_greater_equal(2.0)
 	var loose: HairRule = auto_free(HairRule.new())
 	assert_float(UiBuild.hairline(loose, 1.5)).is_equal(1.5)
+
+
+func test_struck_off_flags_outlive_a_freed_vessel() -> void:
+	var hud: Hud = (load(HUD_SCENE) as PackedScene).instantiate() as Hud
+	hud.hint_ledger_path = HINT_FILE
+	add_child(hud)
+	auto_free(hud)
+	# Destruction strikes an object off and may free its node in the same breath (P30).
+	var destroyed: Node = Node.new()
+	hud.set_vessel_struck_off(true, destroyed)
+	destroyed.free()
+	var other: Node = auto_free(Node.new())
+	hud.set_vessel_struck_off(true, other)
+	hud.set_vessel_struck_off(false, other)
+	hud.set_vessel_struck_off(true, null)
+	Events.focus_changed.emit(null, null)
+	assert_bool(hud.readout().is_struck_off()).is_false()
+
+
+func test_meter_rests_inside_the_screen_margin() -> void:
+	var hud: Hud = (load(HUD_SCENE) as PackedScene).instantiate() as Hud
+	hud.hint_ledger_path = HINT_FILE
+	add_child(hud)
+	auto_free(hud)
+	var cabinet: VesselState = Fixtures.vessel(&"cabinet", 40 * TimeUnits.MS_PER_YEAR, 22 * DAY)
+	hud.meter().set_coupling(VesselReading.from_state(cabinet, "cabinet"), null)
+	await await_millis(400)
+	var meter: ExchangeMeter = hud.meter()
+	var frame: Control = meter.get_parent() as Control
+	var bottom: float = meter.position.y + meter.get_combined_minimum_size().y
+	# Measured with the bureau theme, whatever the project's default theme is: the meter's
+	# lower edge keeps the margin and its text is the theme's, not the engine's.
+	assert_float(bottom).is_equal_approx(frame.size.y - UiStyle.SCREEN_MARGIN, 1.0)
+	assert_object(frame.theme).is_same(UiStyle.theme())
+	assert_float(meter.get_combined_minimum_size().y).is_greater(230.0)
+
+
+func test_idle_lifeline_neither_processes_nor_redraws() -> void:
+	var bar: LifelineBar = auto_free(LifelineBar.new())
+	add_child(bar)
+	var line: Lifeline = Fixtures.lifeline(18 * HOUR)
+	bar.show_state(line, 6 * HOUR)
+	bar.snap()
+	await await_idle_frame()
+	await await_idle_frame()
+	assert_bool(bar.is_processing()).is_false()
+	var draws: Array[int] = [0]
+	bar.draw.connect(func() -> void: draws[0] += 1)
+	# The meter repeats the same state every frame; that must cost nothing.
+	for frame: int in 3:
+		bar.show_state(line, 6 * HOUR)
+		bar.set_window(0, 0)
+		bar.clear_ghost()
+		bar.clear_origin()
+		bar.set_active(false)
+		await await_idle_frame()
+	assert_bool(bar.is_processing()).is_false()
+	assert_int(draws[0]).is_equal(0)
+	bar.show_state(line, 7 * HOUR)
+	assert_bool(bar.is_processing()).is_true()
+	await await_idle_frame()
+	assert_int(draws[0]).is_greater(0)
+
+
+func test_tint_is_set_once_per_colour() -> void:
+	var label: Label = auto_free(Label.new())
+	add_child(label)
+	var changes: Array[int] = [0]
+	label.theme_changed.connect(func() -> void: changes[0] += 1)
+	UiBuild.tint(label, UiStyle.BRASS)
+	UiBuild.tint(label, UiStyle.BRASS)
+	UiBuild.tint(label, UiStyle.BRASS)
+	assert_int(changes[0]).is_equal(1)
+	UiBuild.tint(label, UiStyle.ASH)
+	assert_int(changes[0]).is_equal(2)
+	assert_bool(label.get_theme_color(&"font_color").is_equal_approx(UiStyle.ASH)).is_true()

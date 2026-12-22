@@ -4,7 +4,8 @@ extends Node3D
 ## the HUD over it and drives every widget only through [code]Events[/code] on a fixed
 ## timeline: focus, coupling, a full two-day transfer by a real [TransferDriver], an
 ## objective, a notice and a subtitle, a struck-off object, an interactable, the clipboard
-## (opened with the badge action), a remittance and the cleared stamp.
+## (opened with the badge action), a remittance and the cleared stamp. With only the cabinet
+## chosen, a stand-in wearer of 51 years takes the meter's empty line (P33).
 ##
 ## With [code]-- --shots=<absolute folder>[/code] it saves PNGs at the timeline points named
 ## in [constant SHOTS] (suffixed with the window size) and quits; without, it loops the
@@ -22,6 +23,7 @@ const TRANSFER_MS: int = 2 * TimeUnits.MS_PER_DAY
 ## Timeline points to capture: seconds -> name.
 const SHOTS: Dictionary[float, String] = {
 	2.0: "01_focus",
+	3.2: "01b_burden",
 	4.0: "02_coupled",
 	6.4: "03_transfer",
 	9.0: "04_stopped",
@@ -47,6 +49,7 @@ var _clock: TimeVessel
 var _door: Interactable
 var _driver: TransferDriver
 var _hud: Hud
+var _wearer: DemoWearer
 
 
 func _ready() -> void:
@@ -60,6 +63,10 @@ func _ready() -> void:
 	_hud = HUD_SCENE.instantiate() as Hud
 	_hud.hint_ledger_path = HINT_FILE
 	add_child(_hud)
+	_wearer = DemoWearer.new()
+	_wearer.name = "Wearer"
+	add_child(_wearer)
+	_hud.set_wearer(_wearer)
 	_shot_times.assign(SHOTS.keys())
 	_shot_times.sort()
 	_plan()
@@ -96,7 +103,7 @@ func _plan() -> void:
 	_at(1.2, _focus.bind(_cabinet))
 	_at(2.4, Events.beam_fired.emit.bind(true, Vector3.ZERO, _cabinet))
 	_at(2.4, Events.coupling_changed.emit.bind(_cabinet, null))
-	_at(3.0, _focus.bind(_cake))
+	_at(3.3, _focus.bind(_cake))
 	_at(3.4, Events.beam_fired.emit.bind(false, Vector3.ZERO, _cake))
 	_at(3.4, Events.coupling_changed.emit.bind(_cabinet, _cake))
 	_at(4.4, _start_transfer)
@@ -231,3 +238,24 @@ func _prop(prop_name: String, archetype: StringName, age: String, where: Vector3
 	root.add_child(port)
 	_stage.add_child(root)
 	return vessel
+
+
+## A stand-in for the wearer's own port: a person of 51 printed at 31, on a line of 90 years.
+## It keeps off the stage's ledger so the demo's remittance stays the three props'.
+class DemoWearer:
+	extends TimeVessel
+
+	func _ready() -> void:
+		var line: Lifeline = Lifeline.new()
+		line.life_ms = 90 * TimeUnits.MS_PER_YEAR
+		state = VesselState.new(
+			&"wearer", ObjectClass.Kind.PERSON, line, 51 * TimeUnits.MS_PER_YEAR
+		)
+		state.locked = false
+		state.rewind_floor_ms = 31 * TimeUnits.MS_PER_YEAR
+
+	func display_name() -> String:
+		return "직원 000001"
+
+	func dominant_color() -> Color:
+		return Color(0.86, 0.64, 0.52)

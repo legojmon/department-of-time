@@ -98,6 +98,32 @@ func is_irreversible() -> bool:
 	return state.is_irreversible()
 
 
+## Age below which nothing can be rewound out. For a person this is the age the body was
+## printed at: the years before it were never lived (P33).
+func floor_ms() -> int:
+	return state.rewind_floor_ms
+
+
+## True for a person: the wearer's own port, when the T-01 trades with the wearer (P33).
+func is_person() -> bool:
+	return state.kind == ObjectClass.Kind.PERSON
+
+
+## Whole years lived (a person's age is written in years).
+func age_years() -> int:
+	@warning_ignore("integer_division")
+	return state.age_ms / TimeUnits.MS_PER_YEAR
+
+
+## True once the record is struck off the register (P30, P37). Records that cannot be
+## struck off answer false.
+func is_struck_off() -> bool:
+	if not state.has_method(&"is_struck_off"):
+		return false
+	var struck: Variant = state.call(&"is_struck_off")
+	return struck is bool and struck
+
+
 ## True behind the safety lock.
 func is_locked() -> bool:
 	return state.locked

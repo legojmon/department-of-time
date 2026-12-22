@@ -26,7 +26,9 @@ var _focus: VesselReading
 var _interactable: Node
 var _past: VesselReading
 var _future: VesselReading
-var _struck: Dictionary[Node, bool] = {}
+var _wearer: VesselReading
+## Struck-off flags by vessel instance id: an id stays safe to hold after its node is freed.
+var _struck: Dictionary[int, bool] = {}
 
 @onready var _frame: Control = $Frame
 @onready var _badge: BadgePanel = $Frame/Badge
@@ -41,10 +43,14 @@ var _struck: Dictionary[Node, bool] = {}
 @onready var _papers: PapersScreen = $Frame/Papers
 
 
+func _enter_tree() -> void:
+	# Before the widgets build themselves: they read translated text when they are made, and
+	# the frame's theme (set in hud.tscn) is what they measure themselves with.
+	UiText.ensure_translations()
+
+
 func _ready() -> void:
 	layer = LAYER
-	UiText.ensure_translations()
-	_frame.theme = UiStyle.theme()
 	_hints.set_ledger(KeyHintLedger.new(hint_ledger_path))
 	papers.bind_events(Events)
 	papers.changed.connect(_on_papers_changed)
@@ -53,6 +59,7 @@ func _ready() -> void:
 	Settings.changed.connect(_on_setting_changed)
 	_subtitles.set_text_scale(Settings.get_float(&"interface", &"subtitle_scale"))
 	_frame.resized.connect(_layout)
+	_meter.minimum_size_changed.connect(_layout)
 	_layout()
 	_sync_from_stage()
 	_refresh_hints()
@@ -74,10 +81,21 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Shows [param vessel] as struck off (P30) or restores it. Signature fits
 ## [code]struck_off_changed.connect(hud.set_vessel_struck_off.bind(vessel))[/code].
 func set_vessel_struck_off(struck: bool, vessel: Node) -> void:
-	if vessel == null:
+	if vessel == null or not is_instance_valid(vessel):
 		return
-	_struck[vessel] = struck
 	_prune_struck()
+	_struck[vessel.get_instance_id()] = struck
+	_refresh_focus()
+	_refresh_hints()
+
+
+## Tells the HUD which vessel is the wearer's own port (P33, "직원 부담"). With one target
+## chosen, the meter's empty line then shows the wearer, so the player sees who pays before
+## pressing F. Null forgets it. The HUD also learns the wearer by itself from the first
+## [code]transfer_started[/code] that carries a person on the side nobody chose.
+func set_wearer(vessel: Node) -> void:
+	_wearer = VesselReading.from_node(vessel)
+	_meter.set_wearer(_wearer)
 	_refresh_focus()
 	_refresh_hints()
 
@@ -157,11 +175,25 @@ func _on_beam_fired(rewind: bool, _hit_position: Vector3, _vessel: Node) -> void
 func _on_transfer_started(past: Node, future: Node) -> void:
 	var past_reading: VesselReading = VesselReading.from_node(past)
 	var future_reading: VesselReading = VesselReading.from_node(future)
-	if not _same(past_reading, _past) or not _same(future_reading, _future):
+	if _past == null and _future != null:
+		_learn_wearer(past_reading)
+	elif _future == null and _past != null:
+		_learn_wearer(future_reading)
+	var model: ExchangeMeterModel = _meter.model()
+	if not _same(past_reading, model.past_side()) or not _same(future_reading, model.future_side()):
 		_on_coupling_changed(past, future)
 	_meter.begin_transfer()
 	_refresh_focus()
 	_refresh_hints()
+
+
+## Takes [param reading] as the wearer when it is a person and no wearer is known yet: the
+## tool filled the side nobody chose with the wearer's own port.
+func _learn_wearer(reading: VesselReading) -> void:
+	if reading == null or not reading.is_person() or _same(reading, _wearer):
+		return
+	_wearer = reading
+	_meter.set_wearer(reading)
 
 
 func _on_transfer_stopped(moved_ms: int, reason: int) -> void:
@@ -301,10 +333,11 @@ func _verb() -> String:
 
 
 func _is_struck(vessel: Node) -> bool:
-	if vessel == null:
+	if vessel == null or not is_instance_valid(vessel):
 		return false
-	if _struck.has(vessel):
-		return _struck[vessel]
+	var id: int = vessel.get_instance_id()
+	if _struck.has(id):
+		return _struck[id]
 	var value: Variant = null
 	if vessel.has_method(&"is_struck_off"):
 		value = vessel.call(&"is_struck_off")
@@ -322,9 +355,9 @@ func _watch_struck_off(vessel: Node) -> void:
 
 
 func _prune_struck() -> void:
-	for vessel: Node in _struck.keys():
-		if not is_instance_valid(vessel):
-			_struck.erase(vessel)
+	for id: int in _struck.keys():
+		if not is_instance_id_valid(id):
+			_struck.erase(id)
 
 
 func _layout() -> void:
