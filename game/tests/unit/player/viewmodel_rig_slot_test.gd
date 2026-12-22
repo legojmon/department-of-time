@@ -44,6 +44,27 @@ func test_match_projection_passes_through_without_an_override() -> void:
 	assert_vector(ViewmodelMotion.match_projection(point, 50.0, 0.0)).is_equal(point)
 
 
+func test_a_shader_materials_field_of_view_is_read_and_its_switch_is_honoured() -> void:
+	var shader: Shader = Shader.new()
+	shader.code = (
+		"shader_type spatial;\nuniform bool viewmodel = true;\n"
+		+ "uniform float fov_override = 52.0;\nvoid fragment() { ALBEDO = vec3(0.5); }\n"
+	)
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter(&"fov_override", 52.0)
+	var mesh: MeshInstance3D = auto_free(MeshInstance3D.new())
+	mesh.mesh = BoxMesh.new()
+	mesh.set_surface_override_material(0, material)
+	# No switch set: the override counts (a shader without the uniform reads the same way).
+	assert_float(ViewmodelMotion.find_fov_override(mesh)).is_equal(52.0)
+	material.set_shader_parameter(&"viewmodel", true)
+	assert_float(ViewmodelMotion.find_fov_override(mesh)).is_equal(52.0)
+	# Switched to the world projection (a mirror copy): no override to match.
+	material.set_shader_parameter(&"viewmodel", false)
+	assert_float(ViewmodelMotion.find_fov_override(mesh)).is_equal(0.0)
+
+
 func test_the_fallback_rig_is_shown_when_the_slot_is_empty() -> void:
 	_make(null)
 	assert_object(_view.rig()).is_instanceof(T01FallbackRig)

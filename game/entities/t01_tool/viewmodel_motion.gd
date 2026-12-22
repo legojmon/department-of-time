@@ -224,7 +224,8 @@ static func apply_view_layer(root: Node) -> void:
 
 ## The field of view, in degrees, that the meshes under [param root] are drawn with when
 ## their materials override it ([member BaseMaterial3D.use_fov_override], or a shader
-## uniform named [code]fov_override[/code]); 0 when none does.
+## uniform named [code]fov_override[/code], unless a bool uniform [code]viewmodel[/code]
+## next to it is off); 0 when none does.
 static func find_fov_override(root: Node) -> float:
 	var nodes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
 	if root is MeshInstance3D:
@@ -257,6 +258,12 @@ static func _material_fov(material: Material) -> float:
 		return base.fov_override if base.use_fov_override else 0.0
 	var shader: ShaderMaterial = material as ShaderMaterial
 	if shader != null:
+		# A shader may carry a switch for the override, as BaseMaterial3D does.
+		var enabled: Variant = shader.get_shader_parameter(&"viewmodel")
+		if enabled is bool:
+			var on: bool = enabled
+			if not on:
+				return 0.0
 		var value: Variant = shader.get_shader_parameter(&"fov_override")
 		if value is float:
 			var degrees: float = value
