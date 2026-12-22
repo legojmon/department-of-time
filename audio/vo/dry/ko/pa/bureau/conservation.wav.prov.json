@@ -1,0 +1,101 @@
+{
+  "schema": "dot.audiogen.provenance/1",
+  "ai_generated": true,
+  "created": "2026-12-22",
+  "request_digest": "8a4274adf133707baaa9e6d97950cd989a423b5ec3f6eaadc5c173ab44c2de8a",
+  "line": {
+    "id": "pa.bureau.conservation",
+    "language": "ko",
+    "script": "audio/vo/scripts/prologue_ko.yaml",
+    "text": "시간은 만들 수도 없앨 수도 없습니다. 그러니 당신 것을 주십시오.",
+    "reading": "시간은 만들 수도 없앨 수도 없습니다. 그러니 당신 것을 주십시오.",
+    "speaker": "pa",
+    "source": "docs/story/01-bureau.md §4"
+  },
+  "seed": 1848,
+  "segments": [
+    {
+      "index": 0,
+      "text": "시간은 만들 수도 없앨 수도 없습니다. 그러니 당신 것을 주십시오.",
+      "seed": 417035353,
+      "speed": 0.86,
+      "emphasis": false,
+      "pause_after_ms": 0,
+      "engine_seconds": 6.618
+    }
+  ],
+  "engine": {
+    "name": "supertonic3",
+    "package": "supertonic",
+    "package_version": "1.3.1",
+    "runtime": {
+      "onnxruntime": "1.32.0",
+      "numpy": "2.5.5"
+    },
+    "checkpoint": {
+      "repo": "Supertone/supertonic-3",
+      "revision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "sha256": {
+        "config.json": "4099082b107a9d4029849ac76b89eca65e03732660969c2babe5bf308c7357f2",
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/tts.json": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+        "onnx/unicode_indexer.json": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      }
+    },
+    "voice": {
+      "id": "M2",
+      "kind": "builtin",
+      "sha256": "b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50"
+    },
+    "params": {
+      "steps": 12,
+      "natural_speed": 1.0
+    },
+    "threads": 3
+  },
+  "licence": {
+    "code": {
+      "id": "MIT",
+      "url": "https://github.com/supertone-inc/supertonic-py/blob/main/LICENSE"
+    },
+    "weights": {
+      "id": "BigScience-OpenRAIL-M",
+      "url": "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE"
+    },
+    "reviewed": "2026-12-22",
+    "obligations": [
+      "Say that the announcer voice is machine generated: Steam AI disclosure and the in-game credits (Attachment A (e)).",
+      "Do not use the voice to impersonate a person or to state false information meant to harm (Attachment A (c), (g)).",
+      "The weights are not redistributed with the game; if they ever are, ship the licence and pass on the use restrictions (section 4)."
+    ]
+  },
+  "tools": {
+    "audiogen": "1.0.0",
+    "ffmpeg": "9.1-full_build-www.gyan.dev"
+  },
+  "role": "master",
+  "file": "conservation.wav",
+  "sha256": "f3886bcb288ad4cdac72c91034b5a0b986945564224cbb39bab42b026f42c8a6",
+  "bytes": 795960,
+  "master": {
+    "path": "audio/vo/dry/ko/pa/bureau/conservation.wav",
+    "sha256": "f3886bcb288ad4cdac72c91034b5a0b986945564224cbb39bab42b026f42c8a6",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 1,
+    "seconds": 5.527,
+    "target_lufs": -23.0,
+    "measured": {
+      "integrated_lufs": -23.0,
+      "true_peak_dbtp": -3.64,
+      "range_lu": 1.8
+    },
+    "commands": [
+      "ffmpeg -hide_banner -nostdin -nostats -y -i <work>/seg_00.wav -filter_complex \"[0:a]aformat=sample_fmts=flt:channel_layouts=mono,aresample=48000:resampler=soxr:precision=28,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02:detection=peak,afade=t=in:d=0.005,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04:detection=peak,afade=t=in:d=0.01,areverse,apad=pad_dur=0.220[s0];[s0]anull,adelay=60:all=1[out]\" -map \"[out]\" -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ar 48000 -ac 1 -c:a pcm_f32le <work>/assembled.wav",
+      "ffmpeg -hide_banner -nostdin -nostats -y -i <work>/assembled.wav -map 0:a:0 -af volume=0.85dB -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ar 48000 -ac 1 -c:a pcm_s24le audio/vo/dry/ko/pa/bureau/conservation.wav"
+    ]
+  }
+}
