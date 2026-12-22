@@ -269,6 +269,9 @@ static func _print_box(fill: Color, border: int) -> StyleBoxFlat:
 	box.bg_color = fill
 	box.border_color = Color(UiStyle.PRINT, 0.55)
 	box.set_border_width_all(border)
+	# A corner radius turns on edge smoothing, which keeps a 1 px border whole where the
+	# window scales the interface down (square boxes lose edges at 1280x720).
+	box.set_corner_radius_all(1)
 	box.content_margin_left = 20.0
 	box.content_margin_right = 20.0
 	box.content_margin_top = 7.0

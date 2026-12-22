@@ -46,13 +46,24 @@ static func spacer() -> Control:
 	return node
 
 
-## A hairline rule of [param color], [param thickness] pixels thick.
-static func rule(color: Color, thickness: float = 1.0) -> ColorRect:
-	var line: ColorRect = ColorRect.new()
+## A hairline rule of [param color], [param thickness] pixels thick, that stays visible
+## however far the window scales the interface down.
+static func rule(color: Color, thickness: float = 1.0) -> HairRule:
+	var line: HairRule = HairRule.new()
 	line.color = color
 	line.custom_minimum_size = Vector2(0.0, thickness)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line
+
+
+## Width, in interface pixels, of a line [param thickness] pixels thick drawn by
+## [param item], never less than one pixel of the screen. Where the window scales the
+## interface down (at 1280x720 a pixel here is two thirds of a screen pixel) a 1 px line
+## would otherwise fall between pixel rows and vanish.
+static func hairline(item: CanvasItem, thickness: float = 1.0) -> float:
+	if not item.is_inside_tree():
+		return thickness
+	var stretch: Vector2 = item.get_viewport().get_stretch_transform().get_scale()
+	return maxf(thickness, 1.0 / maxf(minf(stretch.x, stretch.y), 0.01))
 
 
 ## A small filled tag (for example "비가역" on stamp red) with paper-coloured tracked text.

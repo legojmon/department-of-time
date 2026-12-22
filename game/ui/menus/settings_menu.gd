@@ -153,7 +153,7 @@ func _build() -> void:
 	var column: VBoxContainer = UiBuild.vbox(0)
 	_sheet.add_child(column)
 	column.add_child(_build_header())
-	var heavy: ColorRect = UiBuild.rule(UiStyle.PRINT, 2.0)
+	var heavy: HairRule = UiBuild.rule(UiStyle.PRINT, 2.0)
 	column.add_child(heavy)
 	column.add_child(_gap(26.0))
 	var sections: HBoxContainer = UiBuild.hbox(64)

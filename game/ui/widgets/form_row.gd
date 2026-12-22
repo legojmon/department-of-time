@@ -100,6 +100,11 @@ func _init() -> void:
 	sort_children.connect(queue_redraw)
 
 
+func _ready() -> void:
+	# The rules are drawn one screen pixel thick; redraw when the window's scale changes.
+	get_viewport().size_changed.connect(queue_redraw)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if disabled:
 		return
@@ -130,8 +135,9 @@ func _draw() -> void:
 				1.0,
 				true
 			)
-	draw_line(Vector2(0.0, size.y - 0.5), Vector2(size.x, size.y - 0.5), UiStyle.PRINT_RULE, 1.0)
-	draw_line(Vector2(cell_left, 0.0), Vector2(cell_left, size.y), UiStyle.PRINT_RULE, 1.0)
+	var hair: float = UiBuild.hairline(self)
+	draw_line(Vector2(0.0, size.y - 0.5), Vector2(size.x, size.y - 0.5), UiStyle.PRINT_RULE, hair)
+	draw_line(Vector2(cell_left, 0.0), Vector2(cell_left, size.y), UiStyle.PRINT_RULE, hair)
 	if disabled:
 		_draw_ruled_out()
 

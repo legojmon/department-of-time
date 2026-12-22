@@ -169,7 +169,7 @@ func _build_header() -> Control:
 	UiBuild.tint(_floor, UiStyle.PRINT)
 	_floor.custom_minimum_size = Vector2(54.0, 0.0)
 	header.add_child(_floor)
-	var divider: ColorRect = UiBuild.rule(UiStyle.PRINT_RULE)
+	var divider: HairRule = UiBuild.rule(UiStyle.PRINT_RULE)
 	divider.custom_minimum_size = Vector2(1.0, 40.0)
 	divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	header.add_child(divider)

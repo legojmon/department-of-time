@@ -28,7 +28,7 @@ func _ready() -> void:
 	add_child(_strip)
 	var row: HBoxContainer = UiBuild.hbox(14)
 	_strip.add_child(row)
-	var accent: ColorRect = UiBuild.rule(UiStyle.BRASS, 2.0)
+	var accent: HairRule = UiBuild.rule(UiStyle.BRASS, 2.0)
 	accent.custom_minimum_size = Vector2(3.0, 22.0)
 	row.add_child(accent)
 	_text = UiBuild.label("", &"LeadLabel")

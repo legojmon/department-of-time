@@ -102,12 +102,13 @@ func _draw() -> void:
 		)
 	var rule: Color = Color(UiStyle.MINT if _remit_row.visible else UiStyle.WARNING, 0.35)
 	rule.a *= _band_alpha
-	draw_line(Vector2(left, top + edge), Vector2(left + width, top + edge), rule, 1.0)
+	var hair: float = UiBuild.hairline(self)
+	draw_line(Vector2(left, top + edge), Vector2(left + width, top + edge), rule, hair)
 	draw_line(
 		Vector2(left, top + BAND_HEIGHT - edge),
 		Vector2(left + width, top + BAND_HEIGHT - edge),
 		rule,
-		1.0
+		hair
 	)
 
 

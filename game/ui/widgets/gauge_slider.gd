@@ -44,6 +44,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_font = UiStyle.font(UiStyle.Face.GAUGE)
+	get_viewport().size_changed.connect(queue_redraw)
 
 
 func _get_minimum_size() -> Vector2:
@@ -76,11 +77,12 @@ func _draw() -> void:
 	var right: float = _track_right()
 	var y: float = size.y * 0.5 + 2.0
 	var accent: Color = UiStyle.PRINT.lerp(UiStyle.STAMP_RED, highlight)
-	draw_line(Vector2(left, y), Vector2(right, y), UiStyle.PRINT_RULE, 1.0)
+	var hair: float = UiBuild.hairline(self)
+	draw_line(Vector2(left, y), Vector2(right, y), UiStyle.PRINT_RULE, hair)
 	for index: int in TICKS + 1:
 		var x: float = lerpf(left, right, float(index) / float(TICKS))
 		var tall: float = 7.0 if index % 5 == 0 else 3.5
-		draw_line(Vector2(x, y), Vector2(x, y - tall), Color(UiStyle.PRINT, 0.4), 1.0)
+		draw_line(Vector2(x, y), Vector2(x, y - tall), Color(UiStyle.PRINT, 0.4), hair)
 	var x_value: float = lerpf(left, right, ratio)
 	draw_line(Vector2(left, y), Vector2(x_value, y), accent, 3.0)
 	var pointer: PackedVector2Array = [

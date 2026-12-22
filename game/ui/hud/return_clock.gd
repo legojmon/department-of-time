@@ -24,7 +24,7 @@ func _ready() -> void:
 	_time_label = UiBuild.value_label(UiFormat.clock(_ms_of_day), &"GaugeHeadingLabel")
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(_time_label)
-	var rule: ColorRect = UiBuild.rule(Color(UiStyle.BRASS, 0.6))
+	var rule: HairRule = UiBuild.rule(Color(UiStyle.BRASS, 0.6))
 	rule.custom_minimum_size = Vector2(72.0, 1.0)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_END
 	column.add_child(rule)

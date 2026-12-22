@@ -309,13 +309,13 @@ func _build_bar(role: UiStyle.Role) -> LifelineBar:
 
 func _build_middle() -> Control:
 	var row: HBoxContainer = UiBuild.hbox(12)
-	var left: ColorRect = UiBuild.rule(Color(UiStyle.ASH, 0.22))
+	var left: HairRule = UiBuild.rule(Color(UiStyle.ASH, 0.22))
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(left)
 	_middle = UiBuild.value_label("", &"GaugeLabel")
 	row.add_child(_middle)
-	var right: ColorRect = UiBuild.rule(Color(UiStyle.ASH, 0.22))
+	var right: HairRule = UiBuild.rule(Color(UiStyle.ASH, 0.22))
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(right)
