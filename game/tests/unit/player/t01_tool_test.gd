@@ -168,7 +168,12 @@ func test_refusal_keys_follow_the_exchange_check() -> void:
 	assert_str(_tool.refusal_key()).is_equal("t01.notice.past_empty")
 	_cabinet.state.age_ms = TimeUnits.MS_PER_YEAR
 	_cake.state.age_ms = _cake.state.lifeline.life_ms
-	assert_str(_tool.refusal_key()).is_equal("t01.notice.future_full")
+	# Under the destruction rules (DECISIONS P30) a cake at the end of its lifeline is
+	# struck off, which is checked before the full future; without them it is only full.
+	var at_the_end: String = "t01.notice.future_full"
+	if T01Tool.is_struck_off(_cake.state):
+		at_the_end = T01Tool.notice_key(T01Tool.REASON_STRUCK_OFF)
+	assert_str(_tool.refusal_key()).is_equal(at_the_end)
 
 
 func test_every_notice_key_is_translated() -> void:
