@@ -1,0 +1,64 @@
+# Voice pipeline gate: the engine registry and script manifests validate, the test suite passes, and
+# every file in game/assets/audio/vo and audio/vo/dry has a current, cleared, hash-matching
+# provenance sidecar (tools/audiogen/audit.py).
+# No job runs a speech model, ffmpeg or a network call: the tests use a fake engine and a fake
+# ffmpeg, and the audit only reads files. The one test that needs the real ffmpeg is deselected
+# here and runs on the development machine.
+name: audiogen-audit
+
+on:
+  push:
+    paths:
+      - "tools/audiogen/**"
+      - "audio/**"
+      - "game/assets/audio/vo/**"
+      - "game/loc/vo.csv"
+      - "game/export_presets.cfg"
+      - "docs/legal/ai-disclosure-audio.md"
+      - ".github/workflows/audiogen-audit.yml"
+  pull_request:
+    paths:
+      - "tools/audiogen/**"
+      - "audio/**"
+      - "game/assets/audio/vo/**"
+      - "game/loc/vo.csv"
+      - "game/export_presets.cfg"
+      - "docs/legal/ai-disclosure-audio.md"
+      - ".github/workflows/audiogen-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audiogen-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Same action versions and runner as ci.yml. LFS objects are not downloaded: the audit reads
+      # sha256 from the LFS pointers (no LFS bandwidth).
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/audiogen/requirements-dev.txt
+
+      - name: Install dependencies (pinned)
+        run: python -m pip install -r tools/audiogen/requirements-dev.txt
+
+      - name: Validate the engine registry and script manifests
+        run: python tools/audiogen/audiogen.py validate
+
+      - name: Test suite (fake engine, fake ffmpeg)
+        run: python -m pytest tools/audiogen/tests -q -m "not ffmpeg"
+
+      - name: Audit voice files, subtitles, licences and the disclosure
+        run: python tools/audiogen/audit.py
