@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://bc1v1qno5ro0x"]
+
+[ext_resource type="Script" path="res://entities/player/player_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://entities/player/item_carrier.gd" id="2_carrier"]
+[ext_resource type="Script" path="res://entities/player/interaction_probe.gd" id="3_probe"]
+[ext_resource type="Script" path="res://entities/t01_tool/t01_tool.gd" id="4_tool"]
+[ext_resource type="Script" path="res://entities/t01_tool/viewmodel_motion.gd" id="5_view"]
+[ext_resource type="Script" path="res://entities/player/player_body.gd" id="6_body"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_player"]
+margin = 0.0
+height = 1.8
+radius = 0.35
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 13
+floor_constant_speed = true
+floor_snap_length = 0.35
+script = ExtResource("1_controller")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CylinderShape3D_player")
+
+[node name="Carrier" type="Node" parent="."]
+script = ExtResource("2_carrier")
+anchor_path = NodePath("../Head/HookAnchor")
+
+[node name="Head" type="Node3D" parent="."]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+cull_mask = 1048567
+current = true
+fov = 70.0
+near = 0.05
+far = 200.0
+
+[node name="InteractionProbe" type="RayCast3D" parent="Head/Camera3D"]
+target_position = Vector3(0, 0, -12)
+collision_mask = 5
+script = ExtResource("3_probe")
+
+[node name="T01Tool" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("4_tool")
+
+[node name="ViewmodelMotion" type="Node3D" parent="Head/Camera3D/T01Tool"]
+script = ExtResource("5_view")
+
+[node name="HookAnchor" type="Marker3D" parent="Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, -0.44, -0.42)
+
+[node name="Body" type="Node3D" parent="Head"]
+script = ExtResource("6_body")
