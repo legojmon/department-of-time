@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://ui/hud/subtitle_band.gd" id="9_subtitles"]
 [ext_resource type="Script" path="res://ui/hud/remit_display.gd" id="10_remit"]
 [ext_resource type="Script" path="res://ui/papers/papers_screen.gd" id="11_papers"]
+[ext_resource type="Theme" uid="uid://bipq0wmthcrk" path="res://ui/theme/bureau_theme.tres" id="12_theme"]
 
 [node name="Hud" type="CanvasLayer"]
 layer = 5
@@ -24,6 +25,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("12_theme")
 
 [node name="Badge" type="Control" parent="Frame"]
 layout_mode = 0

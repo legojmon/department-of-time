@@ -96,6 +96,11 @@ static func dimmer(amount: float = 0.6, blur_lod: float = 3.0) -> ColorRect:
 	return dim
 
 
-## Sets a run-time role colour (past, future, warning) on [param node].
+## Sets a run-time role colour (past, future, warning) on [param node]. Setting the colour it
+## already has does nothing: an override makes the label shape its text again, and the meter
+## calls this every frame.
 static func tint(node: Label, color: Color) -> void:
+	if node.has_theme_color_override(&"font_color"):
+		if node.get_theme_color(&"font_color").is_equal_approx(color):
+			return
 	node.add_theme_color_override(&"font_color", color)

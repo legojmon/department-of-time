@@ -17,24 +17,28 @@ const TRANSLATION_PATHS: PackedStringArray = [
 const PROBE_KEYS: PackedStringArray = ["hud.time.now", "menu.title.heading"]
 
 static var _checked: bool = false
+static var _added: Array[Translation] = []
 
 
 ## Registers the interface translations when the project settings did not. Cheap after the
-## first call.
+## first call. Text that was already on screen is translated again: controls translate when
+## their text is set, and one built before this call would keep showing its key.
 static func ensure_translations() -> void:
 	if _checked:
 		return
 	_checked = true
 	if not missing():
 		return
-	var added: int = 0
 	for path: String in TRANSLATION_PATHS:
 		if not ResourceLoader.exists(path):
 			continue
 		var translation: Translation = load(path) as Translation
 		if translation != null:
 			TranslationServer.add_translation(translation)
-			added += 1
+			_added.append(translation)
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.propagate_notification(Node.NOTIFICATION_TRANSLATION_CHANGED)
 	Log.warn(
 		&"ui",
 		(
@@ -42,9 +46,23 @@ static func ensure_translations() -> void:
 				"interface translations were not registered; added %d at run time. List %s in "
 				+ "internationalization/locale/translations."
 			)
-			% [added, ", ".join(TRANSLATION_PATHS)]
+			% [_added.size(), ", ".join(TRANSLATION_PATHS)]
 		)
 	)
+
+
+## Number of translations [method ensure_translations] had to add itself (0 when the
+## project settings list them).
+static func added_count() -> int:
+	return _added.size()
+
+
+## Takes back what [method ensure_translations] added and lets it run again. For tests.
+static func forget() -> void:
+	for translation: Translation in _added:
+		TranslationServer.remove_translation(translation)
+	_added.clear()
+	_checked = false
 
 
 ## True when a probe key of the interface CSVs has no translation in the current locale.
