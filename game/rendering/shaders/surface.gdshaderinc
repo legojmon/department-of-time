@@ -14,7 +14,7 @@ uniform vec4 albedo_tint : source_color = vec4(1.0);
 uniform sampler2D albedo_tex : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float normal_scale : hint_range(-4.0, 4.0) = 1.0;
-uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;   // low contrast: anisotropy does not show
 uniform float ao_strength : hint_range(0.0, 1.0) = 1.0;
 uniform float ao_light_affect : hint_range(0.0, 1.0) = 0.0;
 uniform float roughness_scale : hint_range(0.0, 2.0) = 1.0;
@@ -58,28 +58,57 @@ struct DotSurface {
 };
 
 // Samples every surface input. uv0 is the mesh UV; p (metres) and n (unit normal) are the
-// triplanar mapping space; height is the world height above grime_floor.
+// triplanar mapping space; height is the world height above grime_floor. Each projection
+// plane is one branch around all of its textures, so a flat wall pays for one plane.
 DotSurface dot_sample_surface(vec2 uv0, vec3 p, vec3 n, float height) {
 	DotSurface s;
 	vec2 uv = uv0 * uv_scale + uv_offset;
 	vec3 w = dot_triplanar_weights(n, triplanar_sharpness);
-	vec4 albedo;
-	vec3 orm;
-	s.normal = n;
+	bool dirty = grime_amount > 0.0;
+	vec4 albedo = vec4(0.0);
+	vec3 orm = vec3(0.0);
+	vec3 bent = vec3(0.0);
+	float mask = 0.0;
+	vec3 tp = dot_triplanar_position(p, triplanar_tile);
+	vec3 gp = dot_triplanar_position(p, grime_tile);
+	if (w.x > 0.0) {
+		if (triplanar) {
+			albedo += texture(albedo_tex, tp.zy) * w.x;
+			orm += texture(orm_tex, tp.zy).rgb * w.x;
+			bent += dot_plane_normal_x(dot_unpack_normal(texture(normal_tex, tp.zy), normal_scale), n) * w.x;
+		}
+		if (dirty) {
+			mask += texture(grime_tex, gp.zy).r * w.x;
+		}
+	}
+	if (w.y > 0.0) {
+		if (triplanar) {
+			albedo += texture(albedo_tex, tp.xz) * w.y;
+			orm += texture(orm_tex, tp.xz).rgb * w.y;
+			bent += dot_plane_normal_y(dot_unpack_normal(texture(normal_tex, tp.xz), normal_scale), n) * w.y;
+		}
+		if (dirty) {
+			mask += texture(grime_tex, gp.xz).r * w.y;
+		}
+	}
+	if (w.z > 0.0) {
+		if (triplanar) {
+			albedo += texture(albedo_tex, tp.xy) * w.z;
+			orm += texture(orm_tex, tp.xy).rgb * w.z;
+			bent += dot_plane_normal_z(dot_unpack_normal(texture(normal_tex, tp.xy), normal_scale), n) * w.z;
+		}
+		if (dirty) {
+			mask += texture(grime_tex, gp.xy).r * w.z;
+		}
+	}
 	if (triplanar) {
-		vec3 tp = p / triplanar_tile;
-		albedo = DOT_TRIPLANAR(albedo_tex, tp, w);
-		orm = DOT_TRIPLANAR(orm_tex, tp, w).rgb;
-		s.normal = dot_triplanar_normal(normal_tex, tp, n, w, normal_scale);
+		s.normal = normalize(bent);
 	} else {
 		albedo = texture(albedo_tex, uv);
 		orm = texture(orm_tex, uv).rgb;
+		s.normal = n;
 	}
-	s.grime = 0.0;
-	if (grime_amount > 0.0) {
-		float g = DOT_TRIPLANAR(grime_tex, p / grime_tile, w).r;
-		s.grime = dot_grime_mask(g, height, grime_height, grime_base) * grime_amount;
-	}
+	s.grime = dirty ? dot_grime_mask(mask, height, grime_height, grime_base) * grime_amount : 0.0;
 	s.albedo = albedo.rgb * albedo_tint.rgb * (1.0 - s.grime * 0.55);
 	s.alpha = albedo.a * albedo_tint.a;
 	s.ao = mix(1.0, orm.r, ao_strength) * (1.0 - s.grime * 0.25);

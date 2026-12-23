@@ -12,13 +12,13 @@ global uniform float dead_zone;
 uniform float mote_size : hint_range(0.0005, 0.02) = 0.0016;     // metres
 uniform float drift : hint_range(0.0, 0.2) = 0.04;               // metres of wander
 uniform float drift_speed : hint_range(0.0, 2.0) = 0.15;
-uniform bool freeze = false;
 uniform vec3 mote_color : source_color = vec3(1.0, 0.98, 0.95);
 uniform float brightness : hint_range(0.0, 4.0) = 0.07;   // per unit of light energy
 uniform float glint : hint_range(0.0, 8.0) = 1.2;
 uniform float min_pixels : hint_range(0.5, 4.0) = 1.3;    // a mote never draws thinner than this
 uniform float near_fade : hint_range(0.1, 4.0) = 1.0;     // metres: motes fade out close to the eye
 
+instance uniform float freeze = 0.0;                      // 1 = still even outside dead zones
 instance uniform vec3 light_dir = vec3(0.0, -1.0, 0.0);   // world direction the shaft travels
 instance uniform vec3 light_color : source_color = vec3(1.0);
 instance uniform vec3 shaft_origin = vec3(0.0);
@@ -37,7 +37,7 @@ void vertex() {
 	vec3 centre = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float seed = float(INSTANCE_ID) * 0.6180339 + INSTANCE_CUSTOM.x;
 	v_seed = seed;
-	float still = (freeze || dead_zone > 0.5) ? 0.0 : 1.0;
+	float still = (freeze > 0.5 || dead_zone > 0.5) ? 0.0 : 1.0;
 	float t = TIME * drift_speed;
 	centre += still * drift * vec3(sin(t + seed * 6.28), sin(t * 0.7 + seed * 3.1) * 0.6, cos(t * 0.9 + seed * 4.7));
 	// Inside the shaft cone? (soft edge, fades along the length)

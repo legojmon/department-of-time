@@ -20,7 +20,8 @@ uniform float triplanar_sharpness = 6.0;
 uniform float inflate : hint_range(0.0, 0.02) = 0.003;
 uniform float body_alpha : hint_range(0.0, 1.0) = 0.22;
 uniform float rim_power : hint_range(0.5, 8.0) = 2.5;
-uniform float rim_energy : hint_range(0.0, 16.0) = 2.2;
+uniform float rim_energy : hint_range(0.0, 16.0) = 1.8;
+uniform float rim_alpha : hint_range(0.0, 1.0) = 0.4;
 uniform float scan_density : hint_range(1.0, 200.0) = 60.0;   // lines per metre
 
 instance uniform float chroma : hint_range(0.0, 1.5) = 1.0;
@@ -43,7 +44,10 @@ void fragment() {
 	vec3 base;
 	if (triplanar) {
 		vec3 w = dot_triplanar_weights(normalize(v_obj_normal), triplanar_sharpness);
-		base = DOT_TRIPLANAR(albedo_tex, v_obj_pos / triplanar_tile, w).rgb;
+		vec3 tp = dot_triplanar_position(v_obj_pos, triplanar_tile);
+		vec4 texel = vec4(0.0);
+		DOT_TRIPLANAR(texel, albedo_tex, tp, w)
+		base = texel.rgb;
 	} else {
 		base = texture(albedo_tex, UV * uv_scale + uv_offset).rgb;
 	}
@@ -56,5 +60,5 @@ void fragment() {
 	// without the lines it would be one solid slab of the side's colour.
 	float rim_lines = 0.675 + 0.325 * wave;
 	ALBEDO = base * 0.6 + ghost_color.rgb * rim * rim_energy * rim_lines;
-	ALPHA = clamp((body_alpha * scan + rim * 0.8 * rim_lines) * ghost_fade, 0.0, 1.0);
+	ALPHA = clamp((body_alpha * scan + rim * rim_alpha * rim_lines) * ghost_fade, 0.0, 1.0);
 }

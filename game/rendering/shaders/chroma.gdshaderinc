@@ -63,15 +63,39 @@ float dot_noise2(vec3 p) {
 
 // ---- triplanar mapping -------------------------------------------------------------------
 
-// Blend weights for the three projection planes from a unit normal.
+// Projections with less than this share of the blend are not sampled at all.
+const float DOT_TRIPLANAR_CUTOFF = 0.02;
+
+// Blend weights for the three projection planes from a unit normal. Shares below the cutoff
+// become exactly 0 and the rest is shifted down to match, so the blend stays continuous and
+// flat walls, floors and box props need one projection instead of three.
 vec3 dot_triplanar_weights(vec3 n, float sharpness) {
 	vec3 w = pow(abs(n), vec3(sharpness));
+	w /= max(w.x + w.y + w.z, 0.00001);
+	w = max(w - vec3(DOT_TRIPLANAR_CUTOFF), vec3(0.0));
 	return w / max(w.x + w.y + w.z, 0.00001);
 }
 
-// Samples tex on the planes facing X (zy), Y (xz) and Z (xy) at position p (in tiles).
+// The position to sample a triplanar texture at, in tiles. Y points down so textures stand
+// upright on walls (V runs down a texture), as in StandardMaterial3D.
+vec3 dot_triplanar_position(vec3 p, float tile) {
+	return p * vec3(1.0, -1.0, 1.0) / tile;
+}
+
+// Adds to `result` (a vec4) the samples of tex on the planes facing X (zy), Y (xz) and Z (xy)
+// at position p (in tiles). Planes without weight are skipped: where a weight reaches 0 its
+// sample no longer counts, so the undefined mip level at the branch edge is never visible.
 // A macro, not a function: a sampler argument must keep one filter and hint per function.
-#define DOT_TRIPLANAR(tex, p, w) (texture(tex, (p).zy) * (w).x + texture(tex, (p).xz) * (w).y + texture(tex, (p).xy) * (w).z)
+#define DOT_TRIPLANAR(result, tex, p, w) \
+	if ((w).x > 0.0) { \
+		result += texture(tex, (p).zy) * (w).x; \
+	} \
+	if ((w).y > 0.0) { \
+		result += texture(tex, (p).xz) * (w).y; \
+	} \
+	if ((w).z > 0.0) { \
+		result += texture(tex, (p).xy) * (w).z; \
+	}
 
 // Unpacks a tangent-space normal map texel. The blue channel is rebuilt because Godot may
 // store normal maps as two-channel (RGTC) textures.
@@ -80,20 +104,45 @@ vec3 dot_unpack_normal(vec4 texel, float strength) {
 	return vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0)));
 }
 
-// Triplanar normal mapping with the whiteout blend: returns the perturbed unit normal in the
-// same space as n and p (world space for static geometry, object space for props).
-vec3 dot_triplanar_normal(sampler2D tex, vec3 p, vec3 n, vec3 w, float strength) {
-	vec3 s = vec3(n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
-	vec3 tx = dot_unpack_normal(texture(tex, p.zy), strength);
-	vec3 ty = dot_unpack_normal(texture(tex, p.xz), strength);
-	vec3 tz = dot_unpack_normal(texture(tex, p.xy), strength);
-	tx.x *= s.x;
-	ty.x *= s.y;
-	tz.x *= -s.z;
-	tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
-	ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
-	tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-	return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+// One plane's share of a triplanar normal map (whiteout blend). t is the unpacked texel (Y+)
+// of the plane sampled at dot_triplanar_position(), n the unit surface normal in the mapping
+// space. Weight the planes that count and normalise the sum: the perturbed normal in the same
+// space. Each function adds the texel's tilt along the plane's own U and against its V, so
+// a bump stays a bump on all six sides.
+vec3 dot_plane_normal_x(vec3 t, vec3 n) {
+	return vec3(abs(t.z) * n.x, n.y + t.y, n.z + t.x);
+}
+
+vec3 dot_plane_normal_y(vec3 t, vec3 n) {
+	return vec3(n.x + t.x, abs(t.z) * n.y, n.z - t.y);
+}
+
+vec3 dot_plane_normal_z(vec3 t, vec3 n) {
+	return vec3(n.x + t.x, n.y + t.y, abs(t.z) * n.z);
+}
+
+// Normal mapping without vertex tangents: the tangent frame is the gradient of the UV on the
+// surface, taken from screen derivatives, so it works on any mesh with a UV and costs nothing
+// where it is not called (writing NORMAL_MAP makes the engine interpolate a tangent frame for
+// every pixel of the material, about 5 % of a frame in the lookdev chamber). p and n share one
+// space. Same orientation as NORMAL_MAP: green points up the texture, against V.
+vec3 dot_uv_normal(vec4 texel, float strength, vec3 p, vec3 n, vec2 uv) {
+	vec3 dpx = dFdx(p);
+	vec3 dpy = dFdy(p);
+	vec2 dx = dFdx(uv);
+	vec2 dy = dFdy(uv);
+	vec3 px = cross(dpy, n);
+	vec3 py = cross(n, dpx);
+	float side = dot(dpx, px) < 0.0 ? -1.0 : 1.0;   // screen handedness
+	vec3 grad_u = (px * dx.x + py * dy.x) * side;
+	vec3 grad_v = (px * dx.y + py * dy.y) * side;
+	float longest = max(dot(grad_u, grad_u), dot(grad_v, grad_v));
+	if (longest <= 0.0) {
+		return n;
+	}
+	float inv = inversesqrt(longest);
+	vec3 t = dot_unpack_normal(texel, strength);
+	return normalize(grad_u * (inv * t.x) - grad_v * (inv * t.y) + n * t.z);
 }
 
 // ---- panel joints ------------------------------------------------------------------------

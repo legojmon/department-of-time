@@ -39,7 +39,11 @@ void vertex() {
 void fragment() {
 	vec3 n = normalize(v_world_normal);
 	DotSurface s = dot_sample_surface(UV, v_world_pos, n, v_world_pos.y - grime_floor);
-	vec3 shading_normal = triplanar ? s.normal : n;
+	vec3 shading_normal = s.normal;
+	if (!triplanar) {
+		vec2 uv = UV * uv_scale + uv_offset;
+		shading_normal = dot_uv_normal(texture(normal_tex, uv), normal_scale, v_world_pos, n, uv);
+	}
 	if (panel_size.x > 0.0 && panel_size.y > 0.0) {
 		vec3 axis_u;
 		vec3 axis_v;
@@ -59,11 +63,6 @@ void fragment() {
 	METALLIC = s.metallic;
 	SPECULAR = specular_level;
 	EMISSION = dot_chroma_emission(s.emission, k);
+	// Not NORMAL_MAP: see dot_uv_normal() in chroma.gdshaderinc.
 	NORMAL = normalize((VIEW_MATRIX * vec4(shading_normal, 0.0)).xyz);
-	if (triplanar) {
-		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
-	} else {
-		NORMAL_MAP = texture(normal_tex, UV * uv_scale + uv_offset).rgb;
-		NORMAL_MAP_DEPTH = normal_scale;
-	}
 }
