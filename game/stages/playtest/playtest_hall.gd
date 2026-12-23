@@ -14,6 +14,7 @@ var hud: PlaytestHud
 var shutter: PlaytestShutter
 var arcs: T01ArcPresenter
 var aging: PlaytestAging
+var things: PlaytestThings
 ## Walking north past this line with the shutter up marks the [code]exit[/code] objective.
 var exit_line_z: float = -INF
 ## Inner size of the hall: half width, height, half length.
@@ -33,6 +34,9 @@ func _ready() -> void:
 	_scripted = OS.get_cmdline_user_args().has("--autopilot")
 	_environment = PlaytestDressing.build_environment(self)
 	_build_room()
+	PlaytestDressing.build_reflection(
+		self, Vector3.ZERO, Vector3(half_size.x, half_size.y, half_size.z) * Vector3(2.0, 1.0, 2.0)
+	)
 	_quality = PlaytestRoom._quality_from_arguments()
 	PlaytestDressing.apply_quality(self, _environment, _quality)
 	super._ready()
@@ -56,6 +60,10 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(player, self)
 	hud.hide_basics()
+	things = PlaytestThings.new()
+	things.name = "Reactions"
+	add_child(things)
+	things.bind(self, player, hud)
 	if _scripted:
 		var pilot: PlaytestHallAutopilot = PlaytestHallAutopilot.new()
 		pilot.name = "Autopilot"
@@ -96,10 +104,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_controls()
 			get_viewport().set_input_as_handled()
 		elif key.keycode == KEY_F3:
-			var count: int = PlaytestDressing.QUALITY_NAMES.size()
+			var count: int = PlaytestDressing.QUALITY_COUNT
 			_quality = ((_quality + 1) % count) as PlaytestDressing.Quality
 			PlaytestDressing.apply_quality(self, _environment, _quality)
-			hud.show_notice("그래픽 품질: %s" % PlaytestDressing.QUALITY_NAMES[_quality], 1.5)
+			hud.show_quality(_quality)
 			get_viewport().set_input_as_handled()
 	if event.is_action_pressed(&"pause") and not _scripted:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -130,7 +138,7 @@ func shutter_centre() -> Vector3:
 ## Walls, ceiling and the painted room number; the floor is the room's own.
 func build_shell() -> void:
 	var shell: Node3D = group("Shell")
-	var wall: ShaderMaterial = PlaytestKit.panel_material(Color(0.6, 0.6, 0.58))
+	var wall: ShaderMaterial = PlaytestKit.wall_material(Color(0.6, 0.6, 0.58))
 	var roof: ShaderMaterial = PlaytestKit.panel_material(Color(0.3, 0.3, 0.3), Vector2(2.4, 2.4))
 	var pilaster: ShaderMaterial = PlaytestKit.panel_material(
 		Color(0.52, 0.52, 0.5), Vector2(0.6, 1.2)
@@ -231,42 +239,32 @@ func _build_corridor() -> void:
 		"Lamp",
 		Vector3(0.0, exit_height + height - 0.03, start - CORRIDOR_LENGTH + 1.0),
 		Vector3(1.6, 0.04, 0.3),
-		PlaytestKit.emissive_material(Color(1.0, 0.86, 0.66), 3.0),
+		PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0),
 		PlaytestKit.NO_COLLISION
 	)
 	var light: OmniLight3D = OmniLight3D.new()
 	light.position = Vector3(0.0, exit_height + height - 0.5, start - CORRIDOR_LENGTH + 1.4)
-	light.light_color = Color(1.0, 0.86, 0.66)
+	light.light_color = PlaytestTone.WAY_OUT
 	light.light_energy = 2.2
 	light.omni_range = 7.0
 	corridor.add_child(light)
 	exit_line_z = start - 2.5
 
 
-## Ceiling strips with shadowed spots under them, and a warm lamp on the exit.
+## Hanging lamps in [param rows] along the hall, the steel above them, and a lamp on the exit.
 func build_lights(rows: Array[float]) -> void:
 	var lights: Node3D = group("Lights")
-	var strip: StandardMaterial3D = PlaytestKit.emissive_material(Color(0.92, 0.95, 1.0), 2.6)
-	for x: float in [-half_size.x * 0.5, half_size.x * 0.5]:
-		PlaytestKit.box(
-			lights,
-			"Strip",
-			Vector3(x, half_size.y - 0.03, 0.0),
-			Vector3(0.35, 0.05, half_size.z * 2.0 - 3.0),
-			strip,
-			PlaytestKit.NO_COLLISION
-		)
-		for z: float in rows:
-			var spot: SpotLight3D = spot_light(
-				lights, Vector3(x, half_size.y - 0.4, z), -90.0, Color(0.9, 0.94, 1.0)
-			)
-			spot.light_energy = 5.5
-			spot.spot_range = 14.0
-			spot.spot_angle = 50.0
-			spot.light_volumetric_fog_energy = 0.6
-			spot.add_to_group(PlaytestDressing.SPOT_GROUP)
+	PlaytestAir.roof(lights, Vector2(half_size.x, half_size.z), half_size.y, half_size.x * 0.62)
+	var spots: Array[Vector4] = []
+	for index: int in rows.size():
+		for side: float in [-1.0, 1.0]:
+			var energy: float = 16.0 if (side > 0.0) == (index % 2 == 0) else 10.0
+			if index == rows.size() - 1 and side < 0.0:
+				energy = 0.0  # one lamp of every hall has gone out
+			spots.append(Vector4(side * half_size.x * 0.46, half_size.y - 2.3, rows[index], energy))
+	PlaytestAir.lamps(lights, half_size.y, spots, 50.0)
 	var lamp: SpotLight3D = spot_light(
-		lights, Vector3(0.0, exit_height + 5.0, -half_size.z + 3.0), -57.0, Color(1.0, 0.82, 0.6)
+		lights, Vector3(0.0, exit_height + 5.0, -half_size.z + 3.0), -57.0, PlaytestTone.WAY_OUT
 	)
 	lamp.light_energy = 4.5
 	lamp.spot_range = 9.0

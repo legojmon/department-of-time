@@ -34,6 +34,7 @@ var shutter: PlaytestShutter
 var wearer: WearerVessel
 var arcs: T01ArcPresenter
 var aging: PlaytestAging
+var things: PlaytestThings
 var face_cut: PlaytestFaceCut
 ## Walking north past this line with the shutter open marks the [code]exit[/code] objective.
 var exit_line_z: float = -INF
@@ -53,6 +54,9 @@ func _ready() -> void:
 	_build_signage()
 	_build_lights()
 	_build_props()
+	PlaytestDressing.build_reflection(
+		self, Vector3.ZERO, Vector3(HALF_WIDTH * 2.0, CEILING, HALF_LENGTH * 2.0)
+	)
 	_quality = PlaytestRoom._quality_from_arguments()
 	PlaytestDressing.apply_quality(self, _environment, _quality)
 	super._ready()
@@ -76,6 +80,11 @@ func _ready() -> void:
 	hud.show_capture_hint = not _autopilot
 	add_child(hud)
 	hud.bind(player, self)
+	hud.hide_basics()
+	things = PlaytestThings.new()
+	things.name = "Reactions"
+	add_child(things)
+	things.bind(self, player, hud)
 	wearer.struck_off_changed.connect(_on_wearer_struck_off)
 	if _autopilot:
 		var pilot: PlaytestWearerAutopilot = PlaytestWearerAutopilot.new()
@@ -128,11 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
-		_quality = (
-			((_quality + 1) % PlaytestDressing.QUALITY_NAMES.size()) as PlaytestDressing.Quality
-		)
+		_quality = (((_quality + 1) % PlaytestDressing.QUALITY_COUNT) as PlaytestDressing.Quality)
 		PlaytestDressing.apply_quality(self, _environment, _quality)
-		hud.show_notice("그래픽 품질: %s" % PlaytestDressing.QUALITY_NAMES[_quality], 1.5)
+		hud.show_quality(_quality)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"pause") and not _autopilot:
@@ -190,15 +197,13 @@ func _on_wearer_struck_off(struck: bool) -> void:
 	player.teleport(Transform3D(Basis.IDENTITY, SPAWN))
 	player.set_look(0.0, 2.0)
 	aging.set_age(wearer.age_years(), true)
-	hud.show_notice("새 직원이 배정되었습니다 — %d번째 첫 출근" % attendance, 3.0)
+	hud.show_notice("새 직원이 배정되었습니다. %d번째 첫 출근" % attendance, 3.0)
 
 
 func _build_shell() -> void:
 	var shell: Node3D = _group("Shell")
-	var floor_material: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.25, 0.25, 0.25), Vector2(1.2, 1.2), 0.78
-	)
-	var wall_material: ShaderMaterial = PlaytestKit.panel_material(Color(0.6, 0.6, 0.58))
+	var floor_material: ShaderMaterial = PlaytestKit.floor_material()
+	var wall_material: ShaderMaterial = PlaytestKit.wall_material(Color(0.6, 0.6, 0.58))
 	var ceiling_material: ShaderMaterial = PlaytestKit.panel_material(
 		Color(0.3, 0.3, 0.3), Vector2(2.4, 2.4)
 	)
@@ -261,7 +266,7 @@ func _build_shell() -> void:
 				pilaster
 			)
 	var skirting: StandardMaterial3D = PlaytestKit.plain_material(Color(0.08, 0.08, 0.08), 0.6)
-	var paint: StandardMaterial3D = PlaytestKit.plain_material(Color(0.3, 0.2, 0.12), 0.55)
+	var paint: StandardMaterial3D = PlaytestKit.plain_material(PlaytestTone.DARK_STEEL, 0.4)
 	for sign_x: float in [-1.0, 1.0]:
 		PlaytestKit.box(
 			shell,
@@ -320,7 +325,7 @@ func _build_corridor() -> void:
 		Vector3(width + WALL * 2.0, CORRIDOR_HEIGHT, WALL),
 		concrete
 	)
-	var lamp: StandardMaterial3D = PlaytestKit.emissive_material(Color(1.0, 0.86, 0.66), 3.0)
+	var lamp: StandardMaterial3D = PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0)
 	PlaytestKit.box(
 		corridor,
 		"LobbyLamp",
@@ -332,7 +337,7 @@ func _build_corridor() -> void:
 	var light: OmniLight3D = OmniLight3D.new()
 	light.name = "LobbyLight"
 	light.position = Vector3(0, CORRIDOR_HEIGHT - 0.4, end_z + 1.2)
-	light.light_color = Color(1.0, 0.86, 0.66)
+	light.light_color = PlaytestTone.WAY_OUT
 	light.light_energy = 2.2
 	light.omni_range = 7.0
 	corridor.add_child(light)
@@ -342,14 +347,14 @@ func _build_corridor() -> void:
 func _build_signage() -> void:
 	var signs: Node3D = _group("Signage")
 	PlaytestDressing.room_number(signs, "09", Vector3(HALF_WIDTH - 0.012, 5.4, 2.4))
-	var yellow: StandardMaterial3D = PlaytestKit.plain_material(Color(0.78, 0.6, 0.1), 0.7)
+	var paint: StandardMaterial3D = PlaytestKit.plain_material(PlaytestTone.LINE_PAINT, 0.7)
 	for index: int in 11:
 		var stripe: MeshInstance3D = PlaytestKit.box(
 			signs,
 			"Hatch%d" % index,
 			Vector3(-2.0 + index * 0.4, 0.004, -HALF_LENGTH + 1.0),
 			Vector3(0.12, 0.008, 0.8),
-			yellow,
+			paint,
 			PlaytestKit.NO_COLLISION
 		)
 		stripe.rotation = Vector3(0.0, 0.6, 0.0)
@@ -368,43 +373,33 @@ func _build_signage() -> void:
 		"RelayLamp",
 		Vector3(HALF_WIDTH - 0.5, CEILING - 0.68, -HALF_LENGTH + 0.56),
 		Vector3(0.05, 0.05, 0.02),
-		PlaytestKit.emissive_material(Color(1.0, 0.15, 0.1), 4.0),
+		PlaytestKit.emissive_material(Color(1.0, 1.0, 1.0), 4.0),
 		PlaytestKit.NO_COLLISION
 	)
 
 
 func _build_lights() -> void:
 	var lights: Node3D = _group("Lights")
-	var strip: StandardMaterial3D = PlaytestKit.emissive_material(Color(0.92, 0.95, 1.0), 2.6)
-	for x: float in [-3.5, 3.5]:
-		PlaytestKit.box(
+	PlaytestAir.roof(lights, Vector2(HALF_WIDTH, HALF_LENGTH), CEILING, 4.2)
+	(
+		PlaytestAir
+		. lamps(
 			lights,
-			"Strip",
-			Vector3(x, CEILING - 0.03, 0.0),
-			Vector3(0.35, 0.05, HALF_LENGTH * 2.0 - 3.0),
-			strip,
-			PlaytestKit.NO_COLLISION
+			CEILING,
+			[
+				Vector4(-3.2, CEILING - 2.3, -4.6, 13.0),
+				Vector4(3.2, CEILING - 2.3, -4.6, 0.0),
+				Vector4(-3.2, CEILING - 2.3, 2.0, 10.0),
+				Vector4(3.2, CEILING - 2.3, 2.0, 16.0),
+			],
+			50.0
 		)
-	for x: float in [-3.5, 3.5]:
-		for z: float in [-5.0, 2.0]:
-			var spot: SpotLight3D = SpotLight3D.new()
-			spot.name = "Spot"
-			spot.position = Vector3(x, CEILING - 0.4, z)
-			spot.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
-			spot.light_color = Color(0.9, 0.94, 1.0)
-			spot.light_energy = 6.0
-			spot.spot_range = 15.0
-			spot.spot_angle = 50.0
-			spot.spot_angle_attenuation = 0.8
-			spot.shadow_enabled = true
-			spot.light_volumetric_fog_energy = 0.6
-			spot.add_to_group(PlaytestDressing.SPOT_GROUP)
-			lights.add_child(spot)
+	)
 	var shutter_lamp: SpotLight3D = SpotLight3D.new()
 	shutter_lamp.name = "ShutterLamp"
 	shutter_lamp.position = Vector3(0.0, 5.0, -HALF_LENGTH + 3.0)
 	shutter_lamp.rotation = Vector3(-1.0, 0.0, 0.0)
-	shutter_lamp.light_color = Color(1.0, 0.82, 0.6)
+	shutter_lamp.light_color = PlaytestTone.WAY_OUT
 	shutter_lamp.light_energy = 4.5
 	shutter_lamp.spot_range = 9.0
 	shutter_lamp.spot_angle = 32.0
@@ -418,6 +413,7 @@ func _build_props() -> void:
 	shutter.setup(&"seized_shutter", "", Vector3(PlaytestShutter.WIDTH * 0.5 + 0.05, 1.15, 0.09))
 	shutter.position = Vector3(0.0, 0.0, -HALF_LENGTH - WALL * 0.5)
 	add_child(shutter)
+	PlaytestSets.intake_room(self)
 
 
 func _group(group_name: String) -> Node3D:

@@ -63,6 +63,7 @@ func _ready() -> void:
 	hud.show_capture_hint = not _autopilot
 	add_child(hud)
 	hud.bind(player, null)
+	hud.hide_basics()
 	if _autopilot:
 		_auto_start = INF
 		_out_dir = PlaytestAutopilot._argument(
@@ -141,10 +142,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			call_cage()
 		KEY_F3:
 			_quality = (
-				((_quality + 1) % PlaytestDressing.QUALITY_NAMES.size()) as PlaytestDressing.Quality
+				((_quality + 1) % PlaytestDressing.QUALITY_COUNT) as PlaytestDressing.Quality
 			)
 			_apply_quality()
-			hud.show_notice("그래픽 품질: %s" % PlaytestDressing.QUALITY_NAMES[_quality], 1.5)
+			hud.show_quality(_quality)
 		_:
 			return
 	get_viewport().set_input_as_handled()

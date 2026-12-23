@@ -19,7 +19,7 @@ var _lamp_open: StandardMaterial3D
 
 func _ready() -> void:
 	var steel: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.36, 0.36, 0.35), Vector2(0.4, 0.4), 0.5
+		Color(0.36, 0.36, 0.35), Vector2(0.4, 0.4), 0.5, &"steel"
 	)
 	var frame: StandardMaterial3D = PlaytestKit.plain_material(Color(0.12, 0.12, 0.12), 0.45, 0.6)
 	for side: int in 2:

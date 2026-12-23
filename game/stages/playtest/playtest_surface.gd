@@ -43,6 +43,7 @@ func _ready() -> void:
 	hud.show_capture_hint = not _autopilot
 	add_child(hud)
 	hud.bind(player, null)
+	hud.hide_basics()
 	if _autopilot:
 		_out_dir = _argument("--out=", ProjectSettings.globalize_path("res://../build/surface"))
 		DirAccess.make_dir_recursive_absolute(_out_dir)

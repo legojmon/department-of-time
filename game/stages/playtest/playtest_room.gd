@@ -45,6 +45,7 @@ var clock: PlaytestClock
 var door: PlaytestDoor
 var arcs: T01ArcPresenter
 var aging: PlaytestAging
+var things: PlaytestThings
 ## Positions of the jump-course blocks (centre of the top face).
 var jump_tops: Array[Vector3] = []
 
@@ -67,6 +68,9 @@ func _ready() -> void:
 	PlaytestDressing.build_furniture(self)
 	PlaytestDressing.build_lights(self)
 	_build_props()
+	PlaytestDressing.build_reflection(
+		self, Vector3.ZERO, Vector3(HALF_WIDTH * 2.0, CEILING, HALF_LENGTH * 2.0)
+	)
 	_quality = _quality_from_arguments()
 	PlaytestDressing.apply_quality(self, _environment, _quality)
 	# Props are in the tree now, so the base method takes the baseline with them.
@@ -86,6 +90,10 @@ func _ready() -> void:
 	hud.show_capture_hint = not _autopilot
 	add_child(hud)
 	hud.bind(player, self)
+	things = PlaytestThings.new()
+	things.name = "Reactions"
+	add_child(things)
+	things.bind(self, player, hud)
 	if _autopilot:
 		var pilot: PlaytestAutopilot = PlaytestAutopilot.new()
 		pilot.name = "Autopilot"
@@ -141,11 +149,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
-		_quality = (
-			((_quality + 1) % PlaytestDressing.QUALITY_NAMES.size()) as PlaytestDressing.Quality
-		)
+		_quality = (((_quality + 1) % PlaytestDressing.QUALITY_COUNT) as PlaytestDressing.Quality)
 		PlaytestDressing.apply_quality(self, _environment, _quality)
-		hud.show_notice("그래픽 품질: %s" % PlaytestDressing.QUALITY_NAMES[_quality], 1.5)
+		hud.show_quality(_quality)
 		get_viewport().set_input_as_handled()
 		return
 	# Esc reaches here only when the T-01 had no targets to clear.
@@ -205,10 +211,8 @@ func _spawn_player() -> void:
 ## Floor, ceiling and four walls; the north wall has the exit opening.
 func _build_shell() -> void:
 	var shell: Node3D = _group("Shell")
-	var floor_material: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.27, 0.27, 0.27), Vector2(1.2, 1.2), 0.78
-	)
-	var wall_material: ShaderMaterial = PlaytestKit.panel_material(Color(0.62, 0.62, 0.6))
+	var floor_material: ShaderMaterial = PlaytestKit.floor_material()
+	var wall_material: ShaderMaterial = PlaytestKit.wall_material(Color(0.62, 0.62, 0.6))
 	var ceiling_material: ShaderMaterial = PlaytestKit.panel_material(
 		Color(0.32, 0.32, 0.32), Vector2(2.4, 2.4)
 	)
@@ -274,7 +278,7 @@ func _build_shell() -> void:
 			)
 	# A dark skirting band and a painted waist line.
 	var skirting: StandardMaterial3D = PlaytestKit.plain_material(Color(0.08, 0.08, 0.08), 0.6)
-	var paint: StandardMaterial3D = PlaytestKit.plain_material(Color(0.12, 0.3, 0.24), 0.55)
+	var paint: StandardMaterial3D = PlaytestKit.plain_material(PlaytestTone.DARK_STEEL, 0.4)
 	for sign_x: float in [-1.0, 1.0]:
 		PlaytestKit.box(
 			shell,
@@ -336,7 +340,7 @@ func _build_corridor() -> void:
 		Vector3(width + WALL * 2.0, CORRIDOR_HEIGHT, WALL),
 		concrete
 	)
-	var lift: StandardMaterial3D = PlaytestKit.plain_material(Color(0.45, 0.42, 0.36), 0.3, 0.9)
+	var lift: StandardMaterial3D = PlaytestKit.plain_material(Color(0.42, 0.42, 0.41), 0.3, 0.9)
 	PlaytestKit.box(
 		corridor,
 		"LiftDoor",
@@ -345,7 +349,7 @@ func _build_corridor() -> void:
 		lift,
 		PlaytestKit.NO_COLLISION
 	)
-	var strip: StandardMaterial3D = PlaytestKit.emissive_material(Color(1.0, 0.93, 0.82), 3.0)
+	var strip: StandardMaterial3D = PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0)
 	PlaytestKit.box(
 		corridor,
 		"LightStrip",
@@ -356,7 +360,7 @@ func _build_corridor() -> void:
 	)
 	var lamp: OmniLight3D = OmniLight3D.new()
 	lamp.name = "CorridorLight"
-	lamp.light_color = Color(1.0, 0.9, 0.78)
+	lamp.light_color = PlaytestTone.WAY_OUT
 	lamp.light_energy = 2.2
 	lamp.omni_range = 7.0
 	lamp.shadow_enabled = true
@@ -370,9 +374,9 @@ func _build_corridor() -> void:
 func _build_mezzanine() -> void:
 	var gallery: Node3D = _group("Mezzanine")
 	var steel: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.2, 0.21, 0.22), Vector2(0.6, 0.6), 0.5
+		Color(0.2, 0.2, 0.2), Vector2(0.6, 0.6), 0.5, &"steel"
 	)
-	var rail: StandardMaterial3D = PlaytestKit.plain_material(Color(0.75, 0.6, 0.12), 0.45, 0.6)
+	var rail: StandardMaterial3D = PlaytestKit.plain_material(PlaytestTone.DARK_STEEL, 0.4, 0.7)
 	var x_min: float = -HALF_WIDTH
 	var x_max: float = -6.0
 	var z_min: float = -6.0
@@ -505,6 +509,7 @@ func _build_props() -> void:
 	clock.setup(&"wall_clock", "", Vector3(0.0, -PlaytestClock.RADIUS - 0.03, PlaytestClock.DEPTH))
 	clock.position = Vector3(-2.8, 2.3, exit_z)
 	add_child(clock)
+	PlaytestSets.records_room(self)
 
 
 func _physics_process(_delta: float) -> void:
