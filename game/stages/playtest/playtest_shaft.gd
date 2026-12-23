@@ -64,6 +64,8 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(player, null)
 	hud.hide_basics()
+	PlaytestAir.film(self)
+	PlaytestSound.attach(self, player, aging, &"bed_shaft")
 	if _autopilot:
 		_auto_start = INF
 		_out_dir = PlaytestAutopilot._argument(

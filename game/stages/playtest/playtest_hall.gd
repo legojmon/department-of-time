@@ -64,6 +64,7 @@ func _ready() -> void:
 	things.name = "Reactions"
 	add_child(things)
 	things.bind(self, player, hud)
+	PlaytestSound.attach(self, player, aging)
 	if _scripted:
 		var pilot: PlaytestHallAutopilot = PlaytestHallAutopilot.new()
 		pilot.name = "Autopilot"

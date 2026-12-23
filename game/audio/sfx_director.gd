@@ -142,7 +142,7 @@ func _ready() -> void:
 
 
 ## Starts following [param player] and [param stage]. Call it once, in the tree, when the
-## stage's props and the player are.
+## stage's props and the player are. [param stage] may be null in a place without objects.
 func bind(player: PlayerController, stage: StageRoot) -> void:
 	_player = player
 	_stage = stage
@@ -158,11 +158,12 @@ func bind(player: PlayerController, stage: StageRoot) -> void:
 		feel.transfer_started.connect(_on_transfer_started)
 		feel.transfer_stopped.connect(_on_transfer_stopped)
 		_tool.beam_fired.connect(_on_beam_fired)
-	for child: Node in stage.get_children():
-		if child is T01ArcPresenter:
-			bind_arcs(child as T01ArcPresenter)
-	props.watch_stage(stage)
-	things.watch_stage(stage)
+	if stage != null:
+		for child: Node in stage.get_children():
+			if child is T01ArcPresenter:
+				bind_arcs(child as T01ArcPresenter)
+		props.watch_stage(stage)
+		things.watch_stage(stage)
 	Events.objective_changed.connect(_on_objective_changed)
 	if not bed.is_empty():
 		set_bed(bed, 1.5)

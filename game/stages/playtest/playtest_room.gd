@@ -94,6 +94,9 @@ func _ready() -> void:
 	things.name = "Reactions"
 	add_child(things)
 	things.bind(self, player, hud)
+	var sfx: SfxDirector = PlaytestSound.attach(self, player, aging)
+	var door_at: Vector3 = door.global_position + Vector3.UP * DOOR_HEIGHT * 0.5
+	sfx.watch_objective(&"clear_door", &"door_open", &"door_close", door_at)
 	if _autopilot:
 		var pilot: PlaytestAutopilot = PlaytestAutopilot.new()
 		pilot.name = "Autopilot"

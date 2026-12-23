@@ -85,6 +85,7 @@ func _ready() -> void:
 	things.name = "Reactions"
 	add_child(things)
 	things.bind(self, player, hud)
+	PlaytestSound.attach(self, player, aging)
 	wearer.struck_off_changed.connect(_on_wearer_struck_off)
 	if _autopilot:
 		var pilot: PlaytestWearerAutopilot = PlaytestWearerAutopilot.new()
