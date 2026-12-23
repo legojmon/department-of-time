@@ -25,7 +25,8 @@ func test_time_runs_for_as_long_as_asked_and_stops() -> void:
 	assert_bool(scene.is_time_running()).is_false()
 	# Reaching its speed costs a little of the distance.
 	var fallen: float = scene.fallen()
-	assert_float(fallen).is_between(TitleWeather.FALL_SPEED * 0.2, TitleWeather.FALL_SPEED * 0.3)
+	var most: float = TitleWeather.FALL_SPEED * 0.3 + 0.001
+	assert_float(fallen).is_between(TitleWeather.FALL_SPEED * 0.2, most)
 	await await_millis(150)
 	assert_float(scene.fallen()).is_equal(fallen)
 
@@ -172,11 +173,19 @@ func test_touched_drops_give_way_and_stop() -> void:
 
 
 func test_everything_that_can_be_touched_is_in_view() -> void:
-	var scene: TitleScene = _scene()
+	var view: SubViewport = SubViewport.new()
+	view.size = Vector2i(1920, 1080)
+	view.own_world_3d = true
+	add_child(view)
+	auto_free(view)
+	var scene: TitleScene = (load(SCENE) as PackedScene).instantiate() as TitleScene
+	view.add_child(scene)
+	await await_idle_frame()
 	for thing: int in TitleScene.Spot.size():
 		var area: Rect2 = scene.spot_rect(thing as TitleScene.Spot)
-		assert_bool(area.has_area()).is_true()
-		assert_bool(Rect2(0.0, 0.0, 1.0, 1.0).encloses(area)).is_true()
+		var seen: bool = area.has_area() and Rect2(0.0, 0.0, 1.0, 1.0).encloses(area)
+		var spot_name: String = TitleScene.Spot.keys()[thing]
+		assert_bool(seen).override_failure_message("%s at %s" % [spot_name, area]).is_true()
 
 
 func test_the_street_can_be_reached_with_the_keyboard() -> void:

@@ -504,12 +504,21 @@ func _carry_out(item: Item) -> void:
 			else:
 				continue_requested.emit()
 		Item.SETTINGS:
+			_put_away(true)
 			_settings.open()
 		Item.QUIT:
 			quit_requested.emit()
 
 
+## Takes the title and its form off the picture while another form lies on it.
+func _put_away(away: bool) -> void:
+	var fade: Tween = create_tween().set_parallel()
+	for part: Control in [_form, _heading]:
+		fade.tween_property(part, ^"modulate:a", 0.0 if away else 1.0, UiStyle.MOTION_BASE)
+
+
 func _on_settings_closed() -> void:
+	_put_away(false)
 	_busy = false
 	for line: FormRow in _rows:
 		line.set_locked(false)

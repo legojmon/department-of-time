@@ -96,7 +96,8 @@ func _draw() -> void:
 	var text: String = reading()
 	var font_size: int = UiStyle.SIZE_BODY
 	var text_width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var baseline: float = y + _font.get_ascent(font_size) * 0.35
+	# On the line of the words beside it, not of the scale.
+	var baseline: float = size.y * 0.5 + _font.get_ascent(font_size) * 0.35
 	draw_string(
 		_font,
 		Vector2(size.x - text_width, baseline),

@@ -34,7 +34,7 @@ menu.pause.sub,PAUSED,근무 중단
 menu.pause.resume,근무 재개,Resume shift
 menu.pause.settings,환경설정,Settings
 menu.pause.quit,조퇴,Leave early
-menu.pause.note,조퇴하면 이 방의 진행은 반려됩니다,Leaving early returns this room to its last approval
+menu.pause.note,조퇴하면 이 방에서 진행한 내용은 사라집니다,Leaving early loses your progress in this room
 menu.settings.heading,환경설정 신청서,Settings Request
 menu.settings.sub,SETTINGS,환경설정 신청서
 menu.settings.form_no,문서번호 관리-0002,Doc. No. ADM-0002
@@ -47,7 +47,7 @@ menu.settings.quality_low,낮음,Low
 menu.settings.quality_default,기본,Default
 menu.settings.quality_high,높음,High
 menu.settings.fullscreen,전체 화면,Fullscreen
-menu.settings.invert_y,상하 반전,Invert Y axis
+menu.settings.invert_y,마우스 상하 반전,Invert mouse Y
 menu.settings.reduced_motion,움직임 줄이기,Reduce motion
 menu.settings.off,끔,Off
 menu.settings.on,켬,On
@@ -60,7 +60,7 @@ menu.settings.subtitle_size,자막 크기,Subtitle size
 menu.settings.language,언어,Language
 menu.settings.lang_ko,한국어,한국어
 menu.settings.lang_en,English,English
-menu.settings.submit,제출,Submit
+menu.settings.submit,저장하고 닫기,Save and close
 menu.settings.reset,기본값,Defaults
 menu.settings.hint_adjust,조정,Adjust
-menu.settings.hint_close,제출 후 닫기,Submit and close
+menu.settings.hint_close,저장하고 닫기,Save and close
