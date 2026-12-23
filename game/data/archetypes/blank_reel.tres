@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://coid1l02mljlm"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_line"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_archetype"]
+
+[sub_resource type="Resource" id="Resource_line"]
+script = ExtResource("2_line")
+life_ms = 37800000
+
+[resource]
+script = ExtResource("3_archetype")
+id = &"blank_reel"
+display_name_key = "object.blank_reel.name"
+kind = 4
+scale = 1
+lifeline = SubResource("Resource_line")
+default_age = "2h"
+scene_path = "res://stages/playtest/playtest_ledge.tscn"
+dominant_color = Color(0.72, 0.3, 0.2, 1)

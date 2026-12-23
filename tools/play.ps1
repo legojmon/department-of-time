@@ -23,14 +23,20 @@
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\play.ps1 -Autopilot -Out build\playtest\check
 #>
 param(
-    # room: the B1-07 test room. wearer: the B1-09 room paid with the wearer's own time (P33).
+    # room: the B1-07 test room; its exit leads on to ledge (B1-08), ice (B1-10) and wearer.
+    # ledge: the fallen locker is the step up. ice: the floor hides the vessel. wearer: the B1-09 room paid with the wearer's own time (P33).
     # surface: the frozen street at 16:47. shaft: the glass lift down the central shaft (C28).
-    [ValidateSet('room', 'wearer', 'surface', 'shaft')]
+    [ValidateSet('room', 'ledge', 'ice', 'wearer', 'surface', 'shaft')]
     [string] $Scene = 'room',
     [ValidateSet('low', 'balanced', 'high')]
     [string] $Quality = 'balanced',
     [switch] $Autopilot,
-    [string] $Out = ''
+    [string] $Out = '',
+    # Autopilot only: drawn frames per simulated second (physics stays at 60 ticks) and the
+    # window size. Fewer and smaller frames make a check run finish sooner on a slow GPU.
+    [ValidateSet(20, 30, 60)]
+    [int] $Fps = 60,
+    [string] $Size = '1600x900'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,6 +52,8 @@ if (-not (Test-Path $Godot)) {
 }
 $scenePath = @{
     room    = 'res://stages/playtest/playtest_room.tscn'
+    ledge   = 'res://stages/playtest/playtest_ledge.tscn'
+    ice     = 'res://stages/playtest/playtest_ice.tscn'
     wearer  = 'res://stages/playtest/playtest_wearer.tscn'
     surface = 'res://stages/playtest/playtest_surface.tscn'
     shaft   = 'res://stages/playtest/playtest_shaft.tscn'
@@ -59,7 +67,7 @@ if ($Autopilot) {
     $Out = [System.IO.Path]::GetFullPath($Out)
     New-Item -ItemType Directory -Force -Path $Out | Out-Null
     # Off-screen so the run never covers the desktop; a fixed step keeps it reproducible.
-    $arguments += @('--position', '-20000,200', '--resolution', '1600x900', '--fixed-fps', '60')
+    $arguments += @('--position', '-20000,200', '--resolution', $Size, '--fixed-fps', "$Fps")
     $userArguments += @('--autopilot', "--out=$($Out -replace '\\', '/')")
 }
 $arguments += @($scenePath, '--') + $userArguments

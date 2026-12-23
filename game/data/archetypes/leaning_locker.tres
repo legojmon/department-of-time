@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://dyh36cdhi2kql"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_line"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_archetype"]
+
+[sub_resource type="Resource" id="Resource_fallen"]
+script = ExtResource("1_event")
+at_ms = 82800000
+id = &"fallen"
+label_key = "event.leaning_locker.fallen"
+
+[sub_resource type="Resource" id="Resource_line"]
+script = ExtResource("2_line")
+life_ms = 86400000
+events = Array[ExtResource("1_event")]([SubResource("Resource_fallen")])
+
+[resource]
+script = ExtResource("3_archetype")
+id = &"leaning_locker"
+display_name_key = "object.leaning_locker.name"
+scale = 1
+lifeline = SubResource("Resource_line")
+default_age = "20h"
+scene_path = "res://stages/playtest/playtest_ledge.tscn"
+dominant_color = Color(0.55, 0.36, 0.2, 1)

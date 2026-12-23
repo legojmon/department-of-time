@@ -30,6 +30,19 @@ object.wearer.name,착용자 (나),Wearer (me)
 event.wearer.printed,찍힌 나이,Print age
 object.seized_shutter.name,녹슨 셔터,Seized shutter
 event.seized_shutter.seized,녹슬어 붙음,Rusted shut
-stage.playtest_wearer.title,"제3교육실 ""직원 부담""","Training Room 3 ""Employee-Borne"""
+stage.playtest_wearer.title,"제4교육실 ""직원 부담""","Training Room 4 ""Employee-Borne"""
 objective.playtest_wearer.open_shutter,녹슨 셔터 올리기,Raise the seized shutter
 objective.playtest_wearer.exit,셔터 너머로 나가기,Leave past the shutter
+object.jammed_shutter.name,걸린 셔터,Jammed shutter
+event.jammed_shutter.jammed,걸림,Jammed
+object.leaning_locker.name,기울어진 보관함,Leaning locker
+event.leaning_locker.fallen,넘어짐,Fell over
+object.blank_reel.name,빈 녹음테이프,Blank tape
+object.ice_floor.name,얼음 바닥,Ice floor
+event.ice_floor.melted,녹음,Melted
+stage.playtest_ledge.title,"제2교육실 ""발판""","Training Room 2 ""Foothold"""
+objective.playtest_ledge.open_shutter,단 위의 셔터 올리기,Raise the shutter on the ledge
+objective.playtest_ledge.exit,셔터 너머로 나가기,Leave past the shutter
+stage.playtest_ice.title,"제3교육실 ""빙판""","Training Room 3 ""Thin Ice"""
+objective.playtest_ice.open_shutter,건너편 셔터 올리기,Raise the shutter on the far side
+objective.playtest_ice.exit,건너가서 나가기,Cross over and leave
