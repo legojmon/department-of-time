@@ -80,10 +80,11 @@ def ground() -> None:
     road.add([(bed_right, -3, z), (12.0, -3, z), (12.0, 80, z), (bed_right, 80, z)], [(0, 1, 2, 3)])
     # Beyond the modelled setts the track bed is the same asphalt.
     road.add([(0.1, 52, z), (bed_right, 52, z), (bed_right, 80, z), (0.1, 80, z)], [(0, 1, 2, 3)])
+    road.add([(bed_right, -3, z - 0.05), (bed_right, 80, z - 0.05), (bed_right, 80, z), (bed_right, -3, z)], [(0, 1, 2, 3)])
     road.build("Asphalt", [asphalt], smooth=None)
 
     water = Mesh()
-    water.add([(0.1, -1, z - 0.0055), (bed_right, -1, z - 0.0055), (bed_right, 52, z - 0.0055),
+    water.add([(0.1, -1, z - 0.0055), (6.2, -1, z - 0.0055), (6.2, 52, z - 0.0055),
                (0.1, 52, z - 0.0055)], [(0, 1, 2, 3)])
     water.build("Film", [film], smooth=None)
 
@@ -136,9 +137,9 @@ def ground() -> None:
         y += size
     paving.build("Paving", [slabs], bevel=0.003, segments=1)
     under = Mesh()
-    under.add([(-8.7, -3, -0.009), (plan.KERB_X - 0.02, -3, -0.009), (plan.KERB_X - 0.02, 80, -0.009),
-               (-8.7, 80, -0.009)], [(0, 1, 2, 3)])
-    under.add([(12.0, -3, -0.02), (17.2, -3, -0.02), (17.2, 80, -0.02), (12.0, 80, -0.02)], [(0, 1, 2, 3)])
+    under.add([(-12.0, -3, -0.009), (plan.KERB_X - 0.02, -3, -0.009), (plan.KERB_X - 0.02, 80, -0.009),
+               (-12.0, 80, -0.009)], [(0, 1, 2, 3)])
+    under.add([(12.0, -3, -0.02), (21.0, -3, -0.02), (21.0, 80, -0.02), (12.0, 80, -0.02)], [(0, 1, 2, 3)])
     under.build("PavingFar", [slabs], smooth=None)
     kerb = Mesh()
     y = 0.2
@@ -338,7 +339,7 @@ def _hall_light(name: str, seen: float, reflected: float) -> bpy.types.Material:
     strength = n.math("ADD", seen, n.math("MULTIPLY", path.outputs["Is Glossy Ray"], reflected - seen))
     height = n.add("ShaderNodeSeparateXYZ")
     n.tree.links.new(n.position(), height.inputs[0])
-    fall = n.ramp(height.outputs[2], 1.6, 10.5, 1.15, 0.55)
+    fall = n.ramp(height.outputs[2], 1.6, 10.5, 1.45, 0.42)
     glow = n.add("ShaderNodeEmission", {"Color": (1.0, 1.0, 1.0, 1.0)})
     n.tree.links.new(n.math("MULTIPLY", strength, fall), glow.inputs["Strength"])
     return finish(mat, n, glow.outputs[0])
@@ -349,7 +350,7 @@ def bureau() -> None:
     dark = solid("bureau_dark", 0.05, 0.4, 0.0, 0.3, 0.8)
     pane = solid("bureau_glass", 0.012, 0.3, 0.0, 0.2, 1.0)
     dim = emitter("bureau_lit", 1.0, 0.33)
-    light = _hall_light("bureau_door", 5.0, 26.0)
+    light = _hall_light("bureau_door", 3.4, 42.0)
     leaf = solid("bureau_leaf", 0.03, 0.3, 0.6)
     y = plan.BUREAU_Y
     cx, half, base, height = BUREAU_X, plan.BUREAU_HALF, 1.65, 25.0
@@ -429,7 +430,7 @@ def bureau() -> None:
     for k in range(12):
         a = 2 * math.pi * k / 12
         ring.box((-0.03, 0.72, -0.01), (0.03, 0.92, 0.01), 0, turn @ Matrix.Rotation(a, 4, "Z"))
-    ring.build("BureauDial", [solid("bureau_metal", 0.5, 0.3, 0.8)], smooth=None)
+    ring.build("BureauDial", [emitter("bureau_metal", 1.0, 0.75)], smooth=None)
     poles = Mesh()
     flags = Mesh()
     for index, px in enumerate((-13.2, -11.6, -10.0)):

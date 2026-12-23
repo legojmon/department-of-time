@@ -35,6 +35,6 @@ TOWER_CLOCK_R = 2.15
 # ---- the person and the light -------------------------------------------------------------
 FIGURE = (0.96, 6.8)
 FIGURE_YAW = 0.16
-LIGHT_DIR = (0.40, 0.60, 0.69)  # Towards the break in the clouds.
+LIGHT_DIR = (0.62, 0.30, 0.72)  # Towards the break in the clouds.
 POOL = (0.82, 6.55)
 POOL_RADIUS = 1.15

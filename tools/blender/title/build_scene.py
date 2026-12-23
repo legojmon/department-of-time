@@ -72,9 +72,9 @@ def lights() -> None:
     pool = Vector((plan.POOL[0], plan.POOL[1], plan.ROAD_Z))
     reach = 30.0
     data = bpy.data.lights.new("Break", "SPOT")
-    data.energy = 26000.0
+    data.energy = 105000.0
     data.spot_size = 2.0 * math.atan(plan.POOL_RADIUS / reach)
-    data.spot_blend = 0.42
+    data.spot_blend = 0.6
     data.shadow_soft_size = 0.16
     obj = bpy.data.objects.new("Break", data)
     obj.location = pool + toward * reach
