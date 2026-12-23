@@ -117,6 +117,14 @@ func test_settings_sliders_write_settings() -> void:
 	assert_float(Settings.get_float(&"interface", &"subtitle_scale")).is_equal_approx(1.3, 0.001)
 
 
+func test_settings_reduced_motion_is_a_switch() -> void:
+	var settings: SettingsMenu = _settings()
+	assert_bool(Settings.get_bool(&"interface", &"reduced_motion")).is_false()
+	settings.switch(&"interface/reduced_motion").pick(1)
+	assert_bool(Settings.get_bool(&"interface", &"reduced_motion")).is_true()
+	settings.switch(&"interface/reduced_motion").pick(0)
+
+
 func test_settings_language_switches_the_locale() -> void:
 	var settings: SettingsMenu = _settings()
 	settings.language_choice().pick(1)

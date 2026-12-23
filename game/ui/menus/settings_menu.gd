@@ -180,22 +180,16 @@ func _build() -> void:
 	column.add_child(UiBuild.rule(UiStyle.PRINT_RULE))
 	column.add_child(_gap(18.0))
 	column.add_child(_build_footer())
-	var seal: BureauSeal = BureauSeal.new()
-	seal.seal_size = 220.0
-	seal.ink_color = Color(UiStyle.PRINT, 0.06)
-	seal.rotation = deg_to_rad(9.0)
-	seal.position = Vector2(SHEET_WIDTH - 300.0, 18.0)
-	_board.add_child(seal)
 
 
 func _build_header() -> Control:
 	var header: HBoxContainer = UiBuild.hbox(16)
 	var names: VBoxContainer = UiBuild.vbox(2)
 	names.add_child(UiBuild.label("menu.settings.heading", &"PrintTitleLabel"))
-	names.add_child(UiBuild.label("menu.settings.sub", &"PrintTrackedLabel"))
+	names.add_child(DutyBoard.small_print("menu.settings.sub", &"PrintTrackedLabel"))
 	header.add_child(names)
 	header.add_child(UiBuild.spacer())
-	var number: Label = UiBuild.label("menu.settings.form_no", &"PrintCaptionLabel")
+	var number: Label = DutyBoard.small_print("menu.settings.form_no", &"PrintCaptionLabel")
 	number.size_flags_vertical = Control.SIZE_SHRINK_END
 	header.add_child(number)
 	var holder: VBoxContainer = UiBuild.vbox(0)
@@ -233,6 +227,7 @@ func _build_audio(parent: VBoxContainer) -> void:
 func _build_interface(parent: VBoxContainer) -> void:
 	var section: VBoxContainer = _section(parent, "menu.settings.interface")
 	_add_slider(section, &"interface/subtitle_scale", "menu.settings.subtitle_size", 0.05)
+	_add_switch(section, &"interface/reduced_motion", "menu.settings.reduced_motion")
 	_language = TickChoice.new()
 	_language.set_options(LANGUAGE_KEYS)
 	_language.selected.connect(_on_language_selected)
@@ -241,20 +236,12 @@ func _build_interface(parent: VBoxContainer) -> void:
 
 func _build_footer() -> Control:
 	var footer: HBoxContainer = UiBuild.hbox(10)
-	var keys: Array[String] = ["←→", "Esc"]
-	var texts: Array[String] = ["menu.settings.hint_adjust", "menu.settings.hint_close"]
-	for index: int in keys.size():
-		var cap: KeyCap = KeyCap.new()
-		cap.label = keys[index]
-		cap.tint = UiStyle.PRINT
-		cap.fill = Color(UiStyle.PRINT, 0.05)
-		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		footer.add_child(cap)
-		var text: Label = UiBuild.label(texts[index], &"PrintCaptionLabel")
-		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		footer.add_child(text)
-		if index == 0:
-			footer.add_child(_gap(0.0, 14.0))
+	var hints: KeyNote = KeyNote.new()
+	hints.setup(
+		["↑↓", "←→", "Esc"],
+		["menu.title.hint_select", "menu.settings.hint_adjust", "menu.settings.hint_close"]
+	)
+	footer.add_child(hints)
 	footer.add_child(UiBuild.spacer())
 	_reset_button = _button("menu.settings.reset")
 	_reset_button.pressed.connect(_on_reset_pressed)
@@ -268,7 +255,7 @@ func _build_footer() -> Control:
 func _section(parent: VBoxContainer, title_key: String) -> VBoxContainer:
 	var section: VBoxContainer = UiBuild.vbox(10)
 	parent.add_child(section)
-	var title: Label = UiBuild.label(title_key, &"PrintTrackedLabel")
+	var title: Label = DutyBoard.small_print(title_key, &"PrintTrackedLabel")
 	section.add_child(title)
 	section.add_child(UiBuild.rule(UiStyle.PRINT_RULE))
 	return section

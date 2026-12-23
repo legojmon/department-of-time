@@ -76,7 +76,8 @@ func _draw() -> void:
 	var left: float = 2.0
 	var right: float = _track_right()
 	var y: float = size.y * 0.5 + 2.0
-	var accent: Color = UiStyle.PRINT.lerp(UiStyle.STAMP_RED, highlight)
+	# Ink all through; red is kept for the seal of approval.
+	var accent: Color = UiStyle.PRINT
 	var hair: float = UiBuild.hairline(self)
 	draw_line(Vector2(left, y), Vector2(right, y), UiStyle.PRINT_RULE, hair)
 	for index: int in TICKS + 1:
@@ -84,7 +85,7 @@ func _draw() -> void:
 		var tall: float = 7.0 if index % 5 == 0 else 3.5
 		draw_line(Vector2(x, y), Vector2(x, y - tall), Color(UiStyle.PRINT, 0.4), hair)
 	var x_value: float = lerpf(left, right, ratio)
-	draw_line(Vector2(left, y), Vector2(x_value, y), accent, 3.0)
+	draw_line(Vector2(left, y), Vector2(x_value, y), accent, 3.0 + highlight)
 	var pointer: PackedVector2Array = [
 		Vector2(x_value, y - 4.0),
 		Vector2(x_value - 6.0, y - 13.0),

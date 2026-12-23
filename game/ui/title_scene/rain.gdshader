@@ -11,6 +11,7 @@ uniform float column = 6.2;
 uniform float column_floor = -0.16;
 uniform float ambient = 0.10;
 uniform float shaft_gain = 2.6;
+uniform float lamp = 0.0;
 
 varying vec2 spot;
 varying flat float glow;
@@ -27,7 +28,7 @@ void vertex() {
 	float drawn = max(radius * 1.35, pixel * 0.85);
 	float kept = min(radius * 1.35 / drawn, 1.0);
 	aspect = 1.0 + smear * 0.5 / drawn;
-	glow = (ambient + shaft_gain * in_shaft(at)) * INSTANCE_CUSTOM.y * kept * kept / sqrt(aspect);
+	glow = (ambient + shaft_gain * in_shaft(at) + lamp * 1.1 * lamp_at(at)) * INSTANCE_CUSTOM.y * kept * kept / sqrt(aspect);
 	spot = VERTEX.xy * 2.0;
 	middle.xy += VERTEX.xy * 2.0 * drawn * vec2(1.0, aspect);
 	VERTEX = middle;

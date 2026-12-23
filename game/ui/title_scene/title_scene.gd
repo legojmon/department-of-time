@@ -7,12 +7,17 @@ extends Node3D
 ## depth as the camera drifts. Everything between the eye and the street is live: the hanging
 ## drops, the shaft of light, rings and splashes caught on the water, and dust at the lens.
 ## [br][br]
-## Nothing in the world moves until [method run_time]: for a moment the rain falls.
+## Time stands still: nothing moves by itself. What the player touches gives way and stops
+## again ([TitleParts], [TitleNearRain], [method attend], [method use]), and with
+## [method run_time] the rain falls for a moment.
 
 ## The rain has fallen for as long as it was asked to.
 signal time_ran
 
 enum Tier { LOW, BALANCED, HIGH }
+
+## What can be touched, from left to right.
+enum Spot { LAMP, SHEET, SIGN, WATER, PERSON, RAIN, CLOCK }
 
 ## Where the picture was taken from, and how. Same numbers as [code]plan.py[/code].
 const EYE: Vector3 = Vector3(0.0, 1.05, 0.0)
@@ -23,20 +28,11 @@ const PLATE_ASPECT: float = 16.0 / 9.0
 const NEAR: float = 0.1
 const FAR: float = 260.0
 
-## Part of the plate the cut-out of the person covers: left, top, width, height
-## (printed by [code]plates.py[/code]).
-const FIGURE_RECT: Vector4 = Vector4(0.627841, 0.487374, 0.09375, 0.366162)
-## Distance to the card the person is drawn on.
-const FIGURE_DISTANCE: float = 6.8
+## Brightness of the plates on the screen; the shaders' own default.
+const EXPOSURE: float = 2.0
 const ROAD: float = -0.16
 const SHAFT_TOWARDS: Vector3 = Vector3(0.62235, 0.72273, -0.30114)
 const SHAFT_FOOT: Vector3 = Vector3(0.82, -0.16, -6.55)
-
-## Speed of the falling rain in metres a second, and how long one exposure smears it.
-const FALL_SPEED: float = 5.4
-const EXPOSURE_S: float = 0.02
-## Seconds the rain takes to reach its speed.
-const FALL_EASE_S: float = 0.07
 
 ## How far the camera wanders from [constant EYE], in metres.
 const DRIFT: Vector3 = Vector3(0.024, 0.009, 0.020)
@@ -45,27 +41,35 @@ const DRIFT_PERIODS: Array[Vector2] = [
 	Vector2(37.0, 61.0), Vector2(43.0, 71.0), Vector2(53.0, 89.0)
 ]
 ## How far the camera leans towards the pointer, in metres.
-const LEAN: Vector2 = Vector2(0.012, 0.005)
+const LEAN: Vector2 = Vector2(0.026, 0.010)
 
-const RAIN_COUNT: Array[int] = [900, 2200, 3200]
-const NEAR_COUNT: Array[int] = [34, 58, 70]
+## Seconds without a touch after which the person looks round, once.
+const IDLE_LOOK_S: float = 40.0
+## Where the keyboard touches the water.
+const WATER_AT: Vector3 = Vector3(1.70, ROAD, -5.6)
+
 const SHAFT_STEPS: Array[int] = [4, 7, 12]
 
 ## Set by the menu: where the pointer is, -1..1 from the centre of the screen.
 var pointer: Vector2 = Vector2.ZERO
 ## Holds the camera still at its middle position (stills and tests).
 var hold_still: bool = false
+## Reduced motion: no drift, no lean, and everything touched moves little.
+var calm: bool = false:
+	set(value):
+		calm = value
+		if _parts != null:
+			_parts.calm = value
+			_weather.calm = value
 
 var _clock: float = 0.0
 var _lean: Vector2 = Vector2.ZERO
-var _run_left: float = 0.0
-var _ran: float = 0.0
-var _fallen: float = 0.0
-var _moving: Array[ShaderMaterial] = []
 var _shaft: ShaderMaterial
-var _rain: MultiMeshInstance3D
-var _near_rain: MultiMeshInstance3D
-var _dust: MultiMeshInstance3D
+var _parts: TitleParts
+var _weather: TitleWeather
+var _lit: Array[ShaderMaterial] = []
+var _idle: float = 0.0
+var _looked: bool = false
 
 @onready var _camera: Camera3D = $Camera
 @onready var _environment: WorldEnvironment = $Environment
@@ -76,11 +80,16 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_dress_vista()
 	_build_shaft()
-	_build_rain()
-	_build_near_rain()
-	_build_splashes()
-	_build_ripples()
-	_build_dust()
+	_weather = TitleWeather.new()
+	_weather.name = "Weather"
+	_weather.time_ran.connect(time_ran.emit)
+	_add(_weather)
+	_parts = TitleParts.new()
+	_parts.name = "Parts"
+	_parts.lamp_changed.connect(_on_lamp_changed)
+	_add(_parts)
+	calm = Settings.get_bool(&"interface", &"reduced_motion")
+	Settings.changed.connect(_on_setting_changed)
 	apply_tier(Settings.get_int(&"video", &"quality_tier") as Tier)
 	Events.quality_changed.connect(_on_quality_changed)
 	get_viewport().size_changed.connect(_frame)
@@ -90,25 +99,152 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_lean = _lean.lerp(pointer.limit_length(1.0), 1.0 - exp(-delta * 2.2))
-	_camera.position = EYE + (Vector3.ZERO if hold_still else drift_at(_clock) + _leaning())
-	if _run_left > 0.0:
-		_advance(delta)
+	var still: bool = hold_still or calm
+	_camera.position = EYE + (Vector3.ZERO if still else drift_at(_clock) + _leaning())
+	_weather.advance(delta)
+	_idle += delta
+	if _idle > IDLE_LOOK_S and not _looked:
+		_looked = true
+		_parts.look_round()
 
 
 ## Lets time run for [param seconds]: the rain falls, rings spread, splashes collapse. Emits
 ## [signal time_ran] at the end; the rain then hangs again.
 func run_time(seconds: float) -> void:
-	_run_left = maxf(seconds, 0.001)
+	_weather.run_time(seconds)
+
+
+## The live rain.
+func weather() -> TitleWeather:
+	return _weather
+
+
+## The parts that move when touched.
+func parts() -> TitleParts:
+	return _parts
+
+
+## The player did something: whoever looks round out of boredom starts waiting again.
+func stir() -> void:
+	_idle = 0.0
+	_looked = false
+
+
+## The pointer or the focus came to [param spot] ([param here]) or left it.
+func attend(spot: Spot, here: bool) -> void:
+	stir()
+	match spot:
+		Spot.LAMP:
+			_parts.hold_lamp(here)
+		Spot.SHEET:
+			_parts.hold_sheet(here)
+		Spot.SIGN:
+			if here:
+				_parts.push_sign(0.7)
+		Spot.WATER:
+			if here:
+				_weather.ring_at(WATER_AT)
+		Spot.PERSON:
+			if here:
+				_parts.look_round(true)
+			else:
+				_parts.let_go_of_person()
+		Spot.RAIN:
+			var drop: int = _weather.near_rain.largest(_camera, fallen())
+			if here and drop >= 0:
+				_weather.near_rain.knock(drop, 1.0)
+		Spot.CLOCK:
+			if here:
+				_parts.strain_clock()
+
+
+## Enter or a click on [param spot].
+func use(spot: Spot) -> void:
+	stir()
+	match spot:
+		Spot.LAMP:
+			_parts.toggle_lamp()
+		Spot.SIGN:
+			_parts.push_sign(-1.0 if _parts.swing() > 0.0 else 1.0)
+		Spot.WATER:
+			var side: float = 0.5 * sin(float(_weather.next_ring()) * 2.4)
+			_weather.ring_at(
+				WATER_AT + Vector3(side, 0.0, 0.6 * cos(float(_weather.next_ring()) * 1.7))
+			)
+		Spot.SHEET:
+			_parts.flick_sheet()
+		Spot.PERSON:
+			_parts.look_round(true)
+		_:
+			attend(spot, true)
+
+
+## The pointer moved to [param at] (pixels of this scene's view) with [param velocity]
+## in picture heights a second.
+func brush(at: Vector2, velocity: Vector2) -> void:
+	stir()
+	_weather.near_rain.touch(_camera, at, velocity, fallen())
+
+
+## A finger put on what lies under [param at]: on the wet ground it leaves a ring. Returns
+## whether there was ground.
+func tap(at: Vector2) -> bool:
+	stir()
+	var from: Vector3 = _camera.project_ray_origin(at)
+	var towards: Vector3 = _camera.project_ray_normal(at)
+	if towards.y > -0.02:
+		return false
+	var road: Vector3 = from + towards * ((ROAD - from.y) / towards.y)
+	if road.x < 0.0:
+		road = from + towards * (-from.y / towards.y)
+	if road.z < -16.0 or (road.x < 0.0 and road.x > -0.4 and road.z > -0.5):
+		return false
+	# Under the shelter's roof the slabs are dry.
+	if road.x < -1.0:
+		return false
+	_weather.ring_at(road)
+	return true
+
+
+## The rain gives way by a finger's breadth and is caught again.
+func slip() -> void:
+	_weather.slip()
+
+
+## True when nothing in the street is moving.
+func is_still() -> bool:
+	return _weather.is_still() and _parts.is_still()
+
+
+## Where [param spot] is seen, in parts of the view (0..1).
+func spot_rect(spot: Spot) -> Rect2:
+	var view: Vector2 = get_viewport().get_visible_rect().size.max(Vector2.ONE)
+	if spot == Spot.RAIN:
+		var drop: int = _weather.near_rain.largest(_camera, fallen())
+		if drop < 0:
+			return Rect2()
+		var at: Vector3 = _weather.near_rain.place(drop, fallen())
+		var middle: Vector2 = _camera.unproject_position(at) / view
+		var reach: float = _weather.near_rain.radius(drop) * FOCAL / absf(at.z)
+		var half: Vector2 = Vector2(reach * view.y / view.x, reach)
+		return Rect2(middle - half, half * 2.0)
+	var points: PackedVector3Array = _parts.bounds(spot)
+	if spot == Spot.WATER:
+		points = [WATER_AT + Vector3(-0.3, 0.0, -0.3), WATER_AT + Vector3(0.3, 0.0, 0.3)]
+	var area: Rect2 = Rect2(_camera.unproject_position(points[0]) / view, Vector2.ZERO)
+	for point: Vector3 in points:
+		area = area.expand(_camera.unproject_position(point) / view)
+	return area
 
 
 ## True while the rain falls.
 func is_time_running() -> bool:
-	return _run_left > 0.0
+	return _weather.is_time_running()
 
 
 ## How far the rain has fallen since the scene opened, in metres.
 func fallen() -> float:
-	return _fallen
+	return _weather.fallen()
 
 
 ## Displacement of the camera after [param seconds].
@@ -125,11 +261,8 @@ static func drift_at(seconds: float) -> Vector3:
 ## Matches the cost of the scene to a quality tier.
 func apply_tier(tier: Tier) -> void:
 	var index: int = clampi(int(tier), 0, 2)
-	_rain.multimesh.visible_instance_count = RAIN_COUNT[index]
-	# The nearest drops come last (they are drawn over the others), so trim from the front.
-	_near_rain.multimesh.visible_instance_count = NEAR_COUNT[index]
+	_weather.set_density(index)
 	_shaft.set_shader_parameter(&"steps", SHAFT_STEPS[index])
-	_dust.visible = tier != Tier.LOW
 	_environment.environment.glow_enabled = tier != Tier.LOW
 
 
@@ -140,19 +273,15 @@ static func frame_height(aspect: float) -> float:
 	return height if aspect <= PLATE_ASPECT else height * PLATE_ASPECT / aspect
 
 
-func _advance(delta: float) -> void:
-	var step: float = minf(delta, _run_left)
-	_ran += step
-	_run_left -= step
-	var speed: float = FALL_SPEED * clampf(_ran / FALL_EASE_S, 0.0, 1.0)
-	_fallen += speed * step
-	var done: bool = _run_left <= 0.0
-	for material: ShaderMaterial in _moving:
-		material.set_shader_parameter(&"fallen", _fallen)
-		material.set_shader_parameter(&"smear", 0.0 if done else speed * EXPOSURE_S)
-		material.set_shader_parameter(&"ran", _ran)
-	if done:
-		time_ran.emit()
+func _on_lamp_changed(level: float) -> void:
+	_weather.set_lamp(level)
+	for look: ShaderMaterial in _lit:
+		look.set_shader_parameter(&"lamp", level)
+
+
+func _on_setting_changed(section: StringName, key: StringName) -> void:
+	if section == &"interface" and key == &"reduced_motion":
+		calm = Settings.get_bool(section, key)
 
 
 func _leaning() -> Vector3:
@@ -178,46 +307,25 @@ func _dress_vista() -> void:
 		var part_name: String = entry[0]
 		var plate_name: String = entry[1]
 		var part: MeshInstance3D = $Vista.find_child(part_name, true, false) as MeshInstance3D
-		var material: ShaderMaterial = _material("plate")
-		material.set_shader_parameter(&"plate", _texture(plate_name))
-		part.material_override = material
+		var look: ShaderMaterial = material("plate")
+		look.set_shader_parameter(&"plate", texture(plate_name))
+		look.set_shader_parameter(&"lamp_plate", texture(plate_name + "_lamp"))
+		_lit.append(look)
+		part.material_override = look
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var card: MeshInstance3D = MeshInstance3D.new()
-	card.name = "Person"
-	var quad: QuadMesh = QuadMesh.new()
-	quad.size = _card_size() * 1.04
-	card.mesh = quad
-	card.position = _card_centre()
-	var look: ShaderMaterial = _material("figure")
-	look.set_shader_parameter(&"plate", _texture("plate_figure"))
-	look.set_shader_parameter(&"plate_rect", FIGURE_RECT)
-	card.material_override = look
-	_add(card)
 
 
-## Position on the card plane of a point of the plate (0..1, from the top left).
-func _on_card(plate: Vector2) -> Vector3:
+## Position on a card [param distance] metres in, square to the view, of a point of the plate
+## (0..1, from the top left).
+static func on_card(plate: Vector2, distance: float) -> Vector3:
 	var from_vanish: Vector2 = (plate - Vector2(0.5, 0.5)) * OVERSCAN + Vector2(0.5, 0.5) - VANISH
-	var scale_there: float = FIGURE_DISTANCE / FOCAL
-	return (
-		EYE
-		+ Vector3(
-			from_vanish.x * PLATE_ASPECT * scale_there,
-			-from_vanish.y * scale_there,
-			-FIGURE_DISTANCE
-		)
-	)
+	var reach: float = distance / FOCAL
+	return EYE + Vector3(from_vanish.x * PLATE_ASPECT * reach, -from_vanish.y * reach, -distance)
 
 
-func _card_centre() -> Vector3:
-	return _on_card(
-		Vector2(FIGURE_RECT.x + FIGURE_RECT.z * 0.5, FIGURE_RECT.y + FIGURE_RECT.w * 0.5)
-	)
-
-
-func _card_size() -> Vector2:
-	var scale_there: float = FIGURE_DISTANCE / FOCAL * OVERSCAN
-	return Vector2(FIGURE_RECT.z * PLATE_ASPECT, FIGURE_RECT.w) * scale_there
+## Size of the card that covers [param rect] of the plate at [param distance].
+static func card_size(rect: Vector4, distance: float) -> Vector2:
+	return Vector2(rect.z * PLATE_ASPECT, rect.w) * distance / FOCAL * OVERSCAN
 
 
 func _build_shaft() -> void:
@@ -232,187 +340,10 @@ func _build_shaft() -> void:
 	beam.mesh = shape
 	var tilt: Quaternion = Quaternion(Vector3.UP, SHAFT_TOWARDS.normalized())
 	beam.transform = Transform3D(Basis(tilt), SHAFT_FOOT + SHAFT_TOWARDS * 5.4)
-	_shaft = _material("shaft")
+	_shaft = material("shaft")
 	_shaft.render_priority = 1
 	beam.material_override = _shaft
 	_add(beam)
-
-
-func _build_rain() -> void:
-	var random: RandomNumberGenerator = _random(1647)
-	var most: int = RAIN_COUNT[2]
-	var drops: MultiMesh = _multimesh(_quad(), most)
-	for index: int in most:
-		# Two in five hang in or around the shaft, where they are seen.
-		var at: Vector3
-		if index % 5 < 2:
-			var along: float = random.randf_range(0.0, 7.5)
-			var side: Vector3 = Vector3(random.randfn(0.0, 0.62), 0.0, random.randfn(0.0, 0.62))
-			at = SHAFT_FOOT + SHAFT_TOWARDS * along + side
-		else:
-			var depth: float = 1.6 + 22.0 * pow(random.randf(), 1.5)
-			at = _through_frame(
-				random.randf_range(-0.05, 1.05), random.randf_range(-0.1, 1.0), depth
-			)
-			at.y = random.randf_range(ROAD, ROAD + 6.2)
-		drops.set_instance_transform(index, Transform3D(Basis.IDENTITY, at))
-		var radius: float = random.randf_range(0.0011, 0.0024)
-		var light: float = pow(random.randf(), 2.0) * 1.5 + 0.25
-		drops.set_instance_custom_data(index, Color(radius, light, random.randf(), 0.0))
-	_rain = _scatter("Rain", drops, _material("rain"), 2)
-
-
-## The drops one can look into. Nearest last, so they are drawn over the others.
-func _build_near_rain() -> void:
-	var random: RandomNumberGenerator = _random(47)
-	var most: int = NEAR_COUNT[2]
-	var entries: Array[Dictionary] = []
-	for index: int in most - 14:
-		var depth: float = 0.42 + 2.1 * pow(random.randf(), 1.4)
-		var at: Vector3 = _through_frame(random.randf(), random.randf(), depth)
-		(
-			entries
-			. append(
-				{
-					"at": at,
-					"radius": random.randf_range(0.0022, 0.0046) * (0.75 + 0.35 * minf(depth, 1.4)),
-					"blur": clampf((0.62 - depth) * 1.6, 0.0, 0.6),
-					"hangs": 0.0,
-				}
-			)
-		)
-	# Placed by hand: the few that carry the foreground.
-	for big: Array in [
-		[Vector2(0.905, 0.60), 0.52, 0.0098, 0.0],
-		[Vector2(0.515, 0.215), 0.62, 0.0082, 0.0],
-		[Vector2(0.800, 0.845), 0.58, 0.0076, 0.0],
-		[Vector2(0.575, 0.690), 0.80, 0.0070, 0.0],
-		[Vector2(0.962, 0.330), 0.44, 0.0084, 0.25],
-		[Vector2(0.420, 0.900), 0.40, 0.0086, 0.45],
-	]:
-		var spot: Vector2 = big[0]
-		var away: float = big[1]
-		var size: float = big[2]
-		var haze: float = big[3]
-		entries.append(
-			{"at": _through_frame(spot.x, spot.y, away), "radius": size, "blur": haze, "hangs": 0.0}
-		)
-	# Along the lip of the shelter's gutter, about to let go.
-	for index: int in 8:
-		var along: float = 2.7 + index * 0.62 + random.randf_range(-0.2, 0.2)
-		entries.append(
-			{
-				"at": Vector3(-0.96, 2.362, -along),
-				"radius": random.randf_range(0.0055, 0.0085),
-				"blur": 0.0,
-				"hangs": 1.0
-			}
-		)
-	entries.sort_custom(
-		func(a: Dictionary, b: Dictionary) -> bool:
-			var first: Vector3 = a["at"]
-			var second: Vector3 = b["at"]
-			return first.z < second.z
-	)
-	var drops: MultiMesh = _multimesh(_quad(), entries.size())
-	for index: int in entries.size():
-		var entry: Dictionary = entries[index]
-		var at: Vector3 = entry["at"]
-		var radius: float = entry["radius"]
-		var blur: float = entry["blur"]
-		var hangs: float = entry["hangs"]
-		drops.set_instance_transform(index, Transform3D(Basis.IDENTITY, at))
-		drops.set_instance_custom_data(index, Color(radius, random.randf(), blur, hangs))
-	var look: ShaderMaterial = _material("drop")
-	look.set_shader_parameter(&"panorama", _texture("env"))
-	_near_rain = _scatter("NearRain", drops, look, 5)
-
-
-func _build_splashes() -> void:
-	var random: RandomNumberGenerator = _random(9)
-	var spots: Array[Vector3] = []
-	for index: int in 16:
-		var turn: float = random.randf() * TAU
-		var out: float = sqrt(random.randf()) * 1.25
-		spots.append(SHAFT_FOOT + Vector3(cos(turn) * out * 1.1, 0.002, sin(turn) * out))
-	for index: int in 18:
-		spots.append(
-			Vector3(random.randf_range(0.3, 2.6), ROAD + 0.002, -random.randf_range(2.7, 6.0))
-		)
-	for index: int in 10:
-		spots.append(Vector3(random.randf_range(-0.9, 0.0), 0.004, -random.randf_range(2.6, 5.2)))
-	var crowns: MultiMesh = _multimesh(TitleSplash.crown(random), spots.size())
-	for index: int in spots.size():
-		var size: float = random.randf_range(0.55, 1.25)
-		var turn: Basis = Basis(Vector3.UP, random.randf() * TAU)
-		var shape: Vector3 = Vector3(size, size * random.randf_range(0.5, 1.25), size)
-		crowns.set_instance_transform(index, Transform3D(turn.scaled(shape), spots[index]))
-		crowns.set_instance_custom_data(index, Color(random.randf() * 0.4, 0.0, 0.0, 0.0))
-	var look: ShaderMaterial = _material("splash")
-	look.set_shader_parameter(&"panorama", _texture("env"))
-	_scatter("Splashes", crowns, look, 3)
-
-
-func _build_ripples() -> void:
-	var random: RandomNumberGenerator = _random(21)
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2.ONE
-	var count: int = 54
-	var rings: MultiMesh = _multimesh(plane, count)
-	for index: int in count:
-		var at: Vector3
-		if index % 3 == 0:
-			at = Vector3(random.randf_range(-0.8, 0.0), 0.003, -random.randf_range(2.6, 9.0))
-		else:
-			at = Vector3(
-				random.randf_range(0.25, 5.0), ROAD + 0.003, -random.randf_range(2.8, 12.0)
-			)
-		var size: float = random.randf_range(0.10, 0.30)
-		rings.set_instance_transform(
-			index, Transform3D(Basis.IDENTITY.scaled(Vector3(size, 1.0, size)), at)
-		)
-		rings.set_instance_custom_data(index, Color(random.randf(), 0.0, 0.0, 0.0))
-	var look: ShaderMaterial = _material("ripple")
-	look.set_shader_parameter(&"panorama", _texture("env"))
-	_scatter("Ripples", rings, look, 1)
-
-
-func _build_dust() -> void:
-	var random: RandomNumberGenerator = _random(3)
-	var motes: MultiMesh = _multimesh(_quad(), 22)
-	for index: int in 22:
-		var depth: float = random.randf_range(0.28, 0.75)
-		motes.set_instance_transform(
-			index,
-			Transform3D(Basis.IDENTITY, _through_frame(random.randf(), random.randf(), depth))
-		)
-		motes.set_instance_custom_data(
-			index, Color(random.randf_range(0.0012, 0.0034), random.randf(), 0.0, 0.0)
-		)
-	_dust = _scatter("Dust", motes, _material("dust"), 6)
-
-
-## The point [param depth] metres in, seen at ([param x], [param y]) of the frame, 0..1 from
-## the top left.
-func _through_frame(x: float, y: float, depth: float) -> Vector3:
-	var reach: float = depth / FOCAL
-	return EYE + Vector3((x - VANISH.x) * PLATE_ASPECT * reach, (VANISH.y - y) * reach, -depth)
-
-
-func _scatter(
-	node_name: String, instances: MultiMesh, look: ShaderMaterial, priority: int
-) -> MultiMeshInstance3D:
-	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	node.name = node_name
-	node.multimesh = instances
-	look.render_priority = priority
-	node.material_override = look
-	# Shaders move the instances, so the engine cannot bound them.
-	node.custom_aabb = AABB(Vector3(-40.0, -2.0, -80.0), Vector3(80.0, 40.0, 82.0))
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_moving.append(look)
-	_add(node)
-	return node
 
 
 func _add(node: Node3D) -> void:
@@ -424,32 +355,13 @@ func _on_quality_changed(tier: int) -> void:
 	apply_tier(tier as Tier)
 
 
-static func _quad() -> QuadMesh:
-	var quad: QuadMesh = QuadMesh.new()
-	quad.size = Vector2.ONE
-	return quad
+## A new material with a shader of this scene.
+static func material(shader_name: String) -> ShaderMaterial:
+	var look: ShaderMaterial = ShaderMaterial.new()
+	look.shader = load("res://ui/title_scene/%s.gdshader" % shader_name) as Shader
+	return look
 
 
-static func _multimesh(mesh: Mesh, count: int) -> MultiMesh:
-	var instances: MultiMesh = MultiMesh.new()
-	instances.transform_format = MultiMesh.TRANSFORM_3D
-	instances.use_custom_data = true
-	instances.mesh = mesh
-	instances.instance_count = count
-	return instances
-
-
-static func _material(shader_name: String) -> ShaderMaterial:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = load("res://ui/title_scene/%s.gdshader" % shader_name) as Shader
-	return material
-
-
-static func _texture(texture_name: String) -> Texture2D:
+## A picture of the scene by name.
+static func texture(texture_name: String) -> Texture2D:
 	return load("res://ui/title_scene/%s.exr" % texture_name) as Texture2D
-
-
-static func _random(seed_value: int) -> RandomNumberGenerator:
-	var random: RandomNumberGenerator = RandomNumberGenerator.new()
-	random.seed = seed_value
-	return random

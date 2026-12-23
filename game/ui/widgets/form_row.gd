@@ -77,7 +77,9 @@ func _init() -> void:
 	add_child(words)
 	_item = UiBuild.label("", &"PrintHeadingLabel")
 	words.add_child(_item)
-	_note = UiBuild.value_label("", &"PrintCaptionLabel")
+	# A key is translated; text that is none stays as it is.
+	_note = UiBuild.label("", &"PrintCaptionLabel")
+	_note.add_theme_font_size_override(&"font_size", UiStyle.SIZE_SMALL)
 	_note.visible = false
 	words.add_child(_note)
 	_cell = Control.new()
@@ -122,7 +124,7 @@ func _draw() -> void:
 	var cell_left: float = size.x - CELL_SIZE.x
 	if highlight > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UiStyle.PRINT, 0.06 * highlight))
-		draw_rect(Rect2(-22.0, 8.0, 4.0, size.y - 16.0), Color(UiStyle.STAMP_RED, highlight))
+		draw_rect(Rect2(-22.0, 8.0, 4.0, size.y - 16.0), Color(UiStyle.PRINT, highlight))
 		if not _seal.visible:
 			var center: Vector2 = Vector2(cell_left + CELL_SIZE.x * 0.5, size.y * 0.5)
 			draw_arc(
@@ -131,7 +133,7 @@ func _draw() -> void:
 				0.0,
 				TAU,
 				48,
-				Color(UiStyle.STAMP_RED, 0.22 * highlight),
+				Color(UiStyle.PRINT, 0.22 * highlight),
 				1.0,
 				true
 			)

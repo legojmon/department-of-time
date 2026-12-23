@@ -16,7 +16,7 @@ extends Control
 ## Colour of the printed square.
 @export var line_color: Color = UiStyle.PRINT
 ## Colour of the tick.
-@export var tick_color: Color = UiStyle.STAMP_RED
+@export var tick_color: Color = UiStyle.PRINT
 ## Side of the square.
 @export var box_size: float = 16.0:
 	set(value):

@@ -21,6 +21,10 @@ const CHOICE_DELAY_S: float = 0.22
 ## Width of the slip.
 const SLIP_WIDTH: float = 560.0
 const ITEM_KEYS: Array[String] = ["menu.pause.resume", "menu.pause.settings", "menu.pause.quit"]
+## What each line does, in plain words.
+const NOTE_KEYS: Array[String] = [
+	"menu.pause.resume_note", "menu.title.settings_note", "menu.pause.quit_note"
+]
 
 var _dim: ColorRect
 var _slip_holder: Control
@@ -102,7 +106,7 @@ func _build_slip() -> void:
 	var header: HBoxContainer = UiBuild.hbox(12)
 	header.add_child(UiBuild.label("menu.pause.heading", &"PrintTitleLabel"))
 	header.add_child(UiBuild.spacer())
-	var sub: Label = UiBuild.label("menu.pause.sub", &"PrintTrackedLabel")
+	var sub: Label = DutyBoard.small_print("menu.pause.sub", &"PrintTrackedLabel")
 	sub.size_flags_vertical = Control.SIZE_SHRINK_END
 	header.add_child(sub)
 	column.add_child(header)
@@ -114,11 +118,12 @@ func _build_slip() -> void:
 		var line: FormRow = FormRow.new()
 		line.number = "%02d" % (index + 1)
 		line.text_key = ITEM_KEYS[index]
+		line.note = NOTE_KEYS[index]
 		line.chosen.connect(_on_row_chosen.bind(index as Item))
 		column.add_child(line)
 		_rows.append(line)
 	column.add_child(_gap(14.0))
-	var note: Label = UiBuild.label("menu.pause.note", &"PrintCaptionLabel")
+	var note: Label = DutyBoard.small_print("menu.pause.note", &"PrintCaptionLabel")
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(note)
 	column.add_child(_gap(16.0))
@@ -131,23 +136,11 @@ func _build_slip() -> void:
 
 
 func _hints() -> Control:
-	var hints: HBoxContainer = UiBuild.hbox(10)
-	var keys: Array[String] = ["↑↓", "Enter", "Esc"]
-	var texts: Array[String] = [
-		"menu.title.hint_select", "menu.title.hint_approve", "menu.pause.resume"
-	]
-	for index: int in keys.size():
-		var cap: KeyCap = KeyCap.new()
-		cap.label = keys[index]
-		cap.tint = UiStyle.PRINT
-		cap.fill = Color(UiStyle.PRINT, 0.05)
-		cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		hints.add_child(cap)
-		var text: Label = UiBuild.label(texts[index], &"PrintCaptionLabel")
-		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		hints.add_child(text)
-		if index < keys.size() - 1:
-			hints.add_child(_gap(0.0, 12.0))
+	var hints: KeyNote = KeyNote.new()
+	hints.setup(
+		["↑↓", "Enter", "Esc"],
+		["menu.title.hint_select", "menu.title.hint_approve", "menu.pause.resume"]
+	)
 	return hints
 
 

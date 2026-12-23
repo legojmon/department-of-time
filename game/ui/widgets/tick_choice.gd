@@ -6,16 +6,9 @@ extends HBoxContainer
 ## Emitted when the user ticks the option at [param index].
 signal selected(index: int)
 
-## 0..1 while the focus colour fades in or out.
-var highlight: float = 0.0:
-	set(value):
-		highlight = value
-		_restyle()
-
 var _boxes: Array[TickBox] = []
 var _labels: Array[Label] = []
 var _index: int = -1
-var _fade: Tween
 
 
 func _init() -> void:
@@ -23,8 +16,6 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_theme_constant_override(&"separation", 26)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	focus_entered.connect(_fade_highlight.bind(1.0))
-	focus_exited.connect(_fade_highlight.bind(0.0))
 	mouse_entered.connect(_on_mouse_entered)
 
 
@@ -105,19 +96,9 @@ func _restyle() -> void:
 	for option: int in _labels.size():
 		var chosen: bool = option == _index
 		var color: Color = UiStyle.PRINT if chosen else UiStyle.PRINT_SOFT
-		if chosen:
-			color = color.lerp(UiStyle.STAMP_RED, highlight)
 		UiBuild.tint(_labels[option], color)
-		_boxes[option].line_color = UiStyle.PRINT.lerp(UiStyle.STAMP_RED, highlight * 0.6)
+		_boxes[option].line_color = UiStyle.PRINT
 		_boxes[option].queue_redraw()
-
-
-func _fade_highlight(target: float) -> void:
-	if _fade != null and _fade.is_valid():
-		_fade.kill()
-	_fade = create_tween()
-	_fade.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_fade.tween_property(self, ^"highlight", target, UiStyle.MOTION_FAST)
 
 
 func _on_mouse_entered() -> void:

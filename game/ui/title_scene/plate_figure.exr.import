@@ -3,16 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dohtbc575alr"
-path.bptc="res://.godot/imported/plate_figure.exr-e2fab11237fb41c632047e72ca0e76f4.bptc.ctex"
+path="res://.godot/imported/plate_figure.exr-e2fab11237fb41c632047e72ca0e76f4.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://ui/title_scene/plate_figure.exr"
-dest_files=["res://.godot/imported/plate_figure.exr-e2fab11237fb41c632047e72ca0e76f4.bptc.ctex"]
+dest_files=["res://.godot/imported/plate_figure.exr-e2fab11237fb41c632047e72ca0e76f4.ctex"]
 
 [params]
 

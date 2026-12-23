@@ -11,9 +11,9 @@ uniform vec2 size_px = vec2(600.0, 520.0);
 uniform float margin_px = 90.0;
 // How far the board reaches past the form: left, top, right, bottom.
 uniform vec4 board_reach = vec4(26.0, 46.0, 26.0, 30.0);
-uniform vec3 paper_tone : source_color = vec3(0.885, 0.878, 0.835);
+uniform vec3 paper_tone : source_color = vec3(0.880, 0.876, 0.852);
 uniform vec3 copy_tone : source_color = vec3(0.70, 0.70, 0.675);
-uniform vec3 board_tone : source_color = vec3(0.205, 0.192, 0.178);
+uniform vec3 board_tone : source_color = vec3(0.196, 0.190, 0.184);
 // Offset of the board and the copies against the form, in pixels: they lie deeper.
 uniform vec2 parallax = vec2(0.0);
 uniform float band_px = 0.0;
@@ -62,7 +62,7 @@ vec3 sheet_surface(vec2 p, vec3 tone, float shift) {
 	float tooth = ui_value_noise(s * 0.95) - 0.5;
 	float cloud = ui_fbm(s * 0.021) - 0.5;
 	float laid = ui_value_noise(vec2(s.x * 0.04, s.y * 0.9)) - 0.5;
-	return tone * (1.0 + 0.034 * tooth + 0.050 * cloud + 0.014 * laid + 0.040 * strands(s, 27.0));
+	return tone * (1.0 + 0.034 * tooth + 0.050 * cloud + 0.014 * laid + 0.022 * strands(s, 27.0));
 }
 
 void fragment() {

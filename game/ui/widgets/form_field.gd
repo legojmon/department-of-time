@@ -34,7 +34,7 @@ func _draw() -> void:
 	if highlight <= 0.0:
 		return
 	draw_rect(Rect2(-12.0, 0.0, size.x + 24.0, size.y), Color(UiStyle.PRINT, 0.05 * highlight))
-	draw_rect(Rect2(-22.0, 8.0, 4.0, size.y - 16.0), Color(UiStyle.STAMP_RED, highlight))
+	draw_rect(Rect2(-22.0, 8.0, 4.0, size.y - 16.0), Color(UiStyle.PRINT, highlight))
 
 
 ## Names the line [param name_key] and puts [param field_control] in it.

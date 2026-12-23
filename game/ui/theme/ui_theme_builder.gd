@@ -243,24 +243,24 @@ static func _add_buttons(theme: Theme) -> void:
 	theme.set_color(&"font_pressed_color", &"Button", UiStyle.BRASS)
 	theme.set_color(&"font_disabled_color", &"Button", UiStyle.MUTED)
 	theme.set_font_size(&"font_size", &"Button", UiStyle.SIZE_BODY)
-	# PrintButton: a boxed field on paper, inked red while it has focus.
+	# PrintButton: a boxed field on paper, ruled heavier while it has focus.
 	theme.set_type_variation(&"PrintButton", &"Button")
 	theme.set_font(&"font", &"PrintButton", UiStyle.font(UiStyle.Face.BODY_SEMIBOLD))
 	theme.set_color(&"font_color", &"PrintButton", UiStyle.PRINT)
-	theme.set_color(&"font_hover_color", &"PrintButton", UiStyle.STAMP_RED)
-	theme.set_color(&"font_focus_color", &"PrintButton", UiStyle.STAMP_RED)
-	theme.set_color(&"font_pressed_color", &"PrintButton", UiStyle.STAMP_RED)
-	theme.set_color(&"font_hover_pressed_color", &"PrintButton", UiStyle.STAMP_RED)
+	theme.set_color(&"font_hover_color", &"PrintButton", UiStyle.PRINT)
+	theme.set_color(&"font_focus_color", &"PrintButton", UiStyle.PRINT)
+	theme.set_color(&"font_pressed_color", &"PrintButton", UiStyle.PRINT)
+	theme.set_color(&"font_hover_pressed_color", &"PrintButton", UiStyle.PRINT)
 	theme.set_color(&"font_disabled_color", &"PrintButton", UiStyle.PRINT_RULE)
 	theme.set_color(&"font_outline_color", &"PrintButton", Color(UiStyle.PRINT, 0.0))
 	theme.set_font_size(&"font_size", &"PrintButton", UiStyle.SIZE_SMALL)
 	theme.set_stylebox(&"normal", &"PrintButton", _print_box(Color(UiStyle.PRINT, 0.0), 1))
 	theme.set_stylebox(&"hover", &"PrintButton", _print_box(Color(UiStyle.PRINT, 0.05), 1))
-	theme.set_stylebox(&"pressed", &"PrintButton", _print_box(Color(UiStyle.STAMP_RED, 0.08), 1))
+	theme.set_stylebox(&"pressed", &"PrintButton", _print_box(Color(UiStyle.PRINT, 0.08), 1))
 	theme.set_stylebox(&"disabled", &"PrintButton", _print_box(Color(UiStyle.PRINT, 0.0), 1))
 	var focus: StyleBoxFlat = _print_box(Color(UiStyle.PRINT, 0.0), 2)
 	focus.draw_center = false
-	focus.border_color = UiStyle.STAMP_RED
+	focus.border_color = UiStyle.PRINT
 	theme.set_stylebox(&"focus", &"PrintButton", focus)
 
 

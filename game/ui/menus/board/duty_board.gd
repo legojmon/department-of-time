@@ -80,6 +80,13 @@ func _draw() -> void:
 	draw_rect(Rect2(-Vector2.ONE * MARGIN, size + Vector2.ONE * MARGIN * 2.0), Color.WHITE)
 
 
+## Small print of a form: a label of [param variation], large enough to read at 1280x720.
+static func small_print(text_key: String, variation: StringName) -> Label:
+	var label: Label = UiBuild.label(text_key, variation)
+	label.add_theme_font_size_override(&"font_size", UiStyle.SIZE_SMALL)
+	return label
+
+
 ## The layer behind a menu: the running game, out of focus, drained and darkened.
 static func backdrop() -> ColorRect:
 	var layer: ColorRect = ColorRect.new()

@@ -3,12 +3,15 @@ extends Node
 ## street, the moment after 출근, the settings form, and the pause slip over a play-test room.
 ##
 ## [codeblock]
-## godot --path game --rendering-driver vulkan --resolution 1920x1080 --position -20000,200 \
+## powershell -File tools/hidden.ps1 .tools/godot/Godot_v4.8-stable_win64_console.exe \
+##       --path game --windowed --rendering-driver vulkan --resolution 1920x1080 \
 ##       res://tests/visual/scenes/title_demo.tscn -- --size=1920x1080 --shots=C:/abs/dir
 ## [/codeblock]
+## [code]hidden.ps1[/code] keeps the window off the desktop in use.
 ## Arguments: [code]--shots=<dir>[/code] saves PNGs; [code]--only=title,run,settings,pause,
-## still[/code] picks some of them; [code]--locale=en[/code]; [code]--tier=0..2[/code];
+## touch,still[/code] picks some of them; [code]--locale=en[/code]; [code]--tier=0..2[/code];
 ## [code]--bench=<seconds>[/code] prints frame times of the title instead.
+## [code]touch[/code] reaches every thing in the street with the keyboard focus and captures it.
 ## [code]still[/code] is the street alone at the window's size, camera at rest: the key art.
 
 const Room := preload("res://tests/visual/scenes/ui_demo_room.gd")
@@ -62,6 +65,8 @@ func _run() -> void:
 			await _still()
 		if _only.has("title") or _only.has("run") or _only.has("settings"):
 			await _title_shots()
+		if _only.has("touch"):
+			await _touch_shots()
 		if _only.has("pause"):
 			await _pause_shots()
 	get_tree().quit(0)
@@ -85,6 +90,18 @@ func _title_shots() -> void:
 			await _seconds(moment - at)
 			at = moment
 			await _shoot("run_%03dms" % roundi(moment * 1000.0))
+	title.queue_free()
+
+
+func _touch_shots() -> void:
+	var title: TitleMenu = _open_title()
+	await _seconds(0.8)
+	var at: Array[float] = [1.3, 0.7, 0.35, 0.8, 2.0, 0.15, 0.7]
+	for thing: int in TitleScene.Spot.size():
+		title.spot(thing as TitleScene.Spot).grab_focus()
+		await _seconds(at[thing])
+		var spot_name: String = TitleScene.Spot.keys()[thing]
+		await _shoot("touch_%s" % spot_name.to_lower())
 	title.queue_free()
 
 

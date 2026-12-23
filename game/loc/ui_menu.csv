@@ -12,6 +12,19 @@ menu.title.settings,환경설정,Settings
 menu.title.quit,퇴근,Clock out
 menu.title.first_shift,{count}번째 첫 출근,"first day, for the {count}th time"
 menu.title.approve,승인,OK
+menu.title.spot_lamp,정류장 전등,Shelter lamp
+menu.title.spot_sheet,의자 위의 서류,Form on the bench
+menu.title.spot_sign,정류장 표지판,Stop sign
+menu.title.spot_water,젖은 노면,Wet road
+menu.title.spot_person,노란 우비를 입은 사람,Person in a yellow raincoat
+menu.title.spot_rain,멈춘 빗방울,Hanging raindrop
+menu.title.spot_clock,시계탑,Clock tower
+menu.title.start_note,게임 시작,Start the game
+menu.title.settings_note,"화면, 소리, 조작","Display, sound, controls"
+menu.title.quit_note,게임 종료,Quit the game
+menu.title.hint_street,거리 둘러보기,Look around the street
+menu.pause.resume_note,게임으로 돌아가기,Back to the game
+menu.pause.quit_note,시작 화면으로 나가기,Leave to the title screen
 menu.title.hint_select,선택,Select
 menu.title.hint_approve,결재,Approve
 menu.seal.upper,시간관리국,시간관리국
@@ -35,6 +48,7 @@ menu.settings.quality_default,기본,Default
 menu.settings.quality_high,높음,High
 menu.settings.fullscreen,전체 화면,Fullscreen
 menu.settings.invert_y,상하 반전,Invert Y axis
+menu.settings.reduced_motion,움직임 줄이기,Reduce motion
 menu.settings.off,끔,Off
 menu.settings.on,켬,On
 menu.settings.ui_scale,UI 배율,UI scale

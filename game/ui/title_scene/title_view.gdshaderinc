@@ -12,6 +12,17 @@ const vec3 LIGHT_TOWARDS = vec3(0.62235, 0.72273, -0.30114);
 const vec3 LIGHT_POOL = vec3(0.82, -0.16, -6.55);
 const float LIGHT_RADIUS = 1.15;
 
+// The bulb of the shelter's lamp.
+const vec3 LAMP_AT = vec3(-1.29, 2.02, -6.3);
+
+// Light of the lamp, at full, on something small at a world position.
+float lamp_at(vec3 world) {
+	vec3 rel = world - LAMP_AT;
+	// The shade cuts it off above the bulb.
+	float below = smoothstep(0.05, -0.25, rel.y / max(length(rel), 0.001));
+	return below / (0.25 + dot(rel, rel));
+}
+
 // Where a world position lies on the plates.
 vec2 plate_uv(vec3 world) {
 	vec3 rel = world - VIEW_ORIGIN;

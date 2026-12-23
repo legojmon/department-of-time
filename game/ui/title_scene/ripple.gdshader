@@ -7,6 +7,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform sampler2D panorama : filter_linear, repeat_enable;
 uniform float exposure = 2.0;
 uniform float ran = 0.0;
+uniform float strength = 1.0;
 
 varying vec3 world;
 varying vec2 disc;
@@ -35,5 +36,5 @@ void fragment() {
 	vec3 gain = textureLod(panorama, panorama_uv(bent), 1.5).rgb * fresnel;
 	gain -= textureLod(panorama, panorama_uv(calm), 1.5).rgb * rest;
 	float spark = pow(max(dot(bent, LIGHT_TOWARDS), 0.0), 40.0) * in_shaft(world) * 1.6;
-	ALBEDO = (max(gain, vec3(0.0)) + vec3(spark)) * exposure;
+	ALBEDO = (max(gain, vec3(0.0)) + vec3(spark)) * exposure * strength;
 }

@@ -38,6 +38,7 @@ const DEFAULTS: Dictionary[StringName, Dictionary] = {
 		&"locale": "",
 		&"ui_scale": 1.0,
 		&"subtitle_scale": 1.0,
+		&"reduced_motion": false,
 	},
 	&"input":
 	{
