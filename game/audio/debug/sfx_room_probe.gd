@@ -3,12 +3,15 @@ extends Node
 ## down every sound with its time and place. Run under the movie writer, which also renders
 ## the mix in step with the picture, this checks wiring and balance without ears:
 ## [codeblock]
-## godot --path game --position -20000,200 --resolution 640x360 --fixed-fps 30 \
-##     --write-movie <folder>/ledge.avi res://audio/debug/sfx_room_probe.tscn -- \
+## powershell -NoProfile -ExecutionPolicy Bypass -File tools/hidden.ps1 \
+##     .tools/godot/Godot_v4.8-stable_win64_console.exe --path game --windowed \
+##     --resolution 640x360 --fixed-fps 30 --write-movie <folder>/ledge.avi \
+##     res://audio/debug/sfx_room_probe.tscn -- \
 ##     --autopilot --quality=low --room=ledge --out=<folder>
 ## [/codeblock]
 ## Leaves [code]sfx_<room>.json[/code] in the folder. The autopilot takes pictures, so it needs
-## a window; the movie writer sends nothing to the speakers.
+## a window; tools/hidden.ps1 keeps that window off the desktop of whoever is at the machine, and
+## the movie writer sends nothing to the speakers.
 
 var _room: String = "ledge"
 var _out: String = ""
