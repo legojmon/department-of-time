@@ -120,6 +120,14 @@ def _dense(
     return out
 
 
+def _density(x: np.ndarray, low: float, high: float) -> float:
+    """Amplitude per root hertz between two frequencies."""
+    size = max(len(x), 8192)
+    power = np.abs(sfft.rfft(x, size)) ** 2
+    freqs = sfft.rfftfreq(size, 1.0 / SR)
+    return float(np.sqrt(np.mean(power[(freqs >= low) & (freqs < high)]))) + EPS
+
+
 def plate(
     name: str,
     size: tuple[float, float],
@@ -158,7 +166,6 @@ def plate(
     scatter = np.exp(0.35 * rng.standard_normal(len(f)))
     taus = _decays(f, eta, base_rate) / scatter
     n = samples(seconds)
-    density = a * b * 3.4641 / (2.0 * speed * thickness)
     px, py = rng.uniform(0.08, 0.92, (2, points, 1))
     shape = np.sin(np.pi * m * px) * np.sin(np.pi * k * py)
     gains = radiate * shape * np.exp(0.25 * rng.standard_normal((points, len(f))))
@@ -166,13 +173,15 @@ def plate(
     responses = _modal(f, taus, gains * 0.75, phases, n)
     responses += _modal(twin, taus * 0.9, gains * 0.4, phases + 0.5, n)
     if top < dense_to:
-        # The same energy per mode as the explicit part: mean square gain 0.09 a mode.
-        level = dense_level * np.sqrt(density * (dense_to - top) * 0.09)
-        level *= min(1.0, (top / coincidence) ** 0.5)
+        # The crowd takes over at the level the last explicit modes have, whatever that is, and
+        # falls from there so that [dense_level] of it is left at the top: no step to be seen
+        # or heard where one description hands over to the other.
+        slope = 20.0 * np.log10(dense_level) / np.log2(dense_to / top) + 1.2
+        lead = min(n, samples(0.03))
         for response in responses:
-            tail = _dense(rng, n, top, dense_to, eta, base_rate, slope_db_per_oct=1.2)
-            reference = np.sqrt(np.mean(tail[: samples(0.004)] ** 2)) + EPS
-            response += level * tail / reference
+            tail = _dense(rng, n, top, dense_to, eta, base_rate, slope_db_per_oct=slope)
+            below = _density(response[:lead], top / 1.5, top)
+            response += tail * below / _density(tail[:lead], top, top * 1.35)
     return _keep(name, Body(list(responses)))
 
 

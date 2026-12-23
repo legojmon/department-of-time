@@ -35,9 +35,9 @@ def _rms(x: np.ndarray) -> float:
 def _cabinet_bodies() -> dict[str, Body]:
     """Loaded with paper, so the big sheets are damped; the drawer fronts ring a bit more."""
     return {
-        "side": plate("cabinet_side", (1.32, 0.62), 0.0009, eta=0.019, base_rate=9.0, points=5, seconds=0.9, modal_to=1300.0, dense_to=9000.0, dense_level=0.32),
-        "back": plate("cabinet_back", (1.30, 0.88), 0.0007, eta=0.017, base_rate=8.0, points=5, seconds=0.9, modal_to=1100.0, dense_to=9000.0, dense_level=0.28),
-        "drawer": plate("cabinet_drawer", (0.83, 0.29), 0.0010, eta=0.015, base_rate=11.0, points=6, seconds=0.6, modal_to=2200.0, dense_to=10000.0, dense_level=0.34),
+        "side": plate("cabinet_side", (1.32, 0.62), 0.0009, eta=0.019, base_rate=9.0, points=5, seconds=0.9, modal_to=1300.0, dense_to=11000.0, dense_level=0.6),
+        "back": plate("cabinet_back", (1.30, 0.88), 0.0007, eta=0.017, base_rate=8.0, points=5, seconds=0.9, modal_to=1100.0, dense_to=11000.0, dense_level=0.55),
+        "drawer": plate("cabinet_drawer", (0.83, 0.29), 0.0010, eta=0.015, base_rate=11.0, points=6, seconds=0.6, modal_to=2200.0, dense_to=12000.0, dense_level=0.6),
         "handle": housing("cabinet_handle", [(780, 0.012, 0.6), (1530, 0.011, 1.0), (2740, 0.008, 0.8), (4300, 0.005, 0.5)], 4, 0.1, 0.05),
         "mass": housing("cabinet_mass", [(58, 0.055, 0.8), (83, 0.050, 1.0), (127, 0.036, 0.9), (205, 0.024, 0.6)], 3, 0.4, 0.05),
     }
@@ -85,7 +85,7 @@ def cabinet_right(rng: np.random.Generator, _variant: int) -> np.ndarray:
     x += 0.8 * _norm(_panels(rng, bodies, base, n))
     x += 0.62 * _norm(bodies["mass"].strike(rng, base, n))
     x += 0.55 * _norm(_drawers(rng, bodies, n, down + 0.012, 1.0, 0.05))
-    x = curve_filter(x, [45, 75, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -12, -26])
+    x = curve_filter(x, [45, 75, 250, 1200, 4000, 9000, 16000], [-15, -4, -1, 1, 1, -4, -14])
     return with_room(x, "wall", -9.0, 2.0, tail_only=0.6)
 
 
@@ -100,7 +100,7 @@ def cabinet_fall(rng: np.random.Generator, _variant: int) -> np.ndarray:
     x += 0.10 * _norm(_panels(rng, bodies, stick_slip(rng, tip, 0.0055, 0.5, 0.0009, 0.6), n))
     x += 0.15 * _norm(_drawers(rng, bodies, n, 0.07, 0.6, 0.06))
     slam = Hits()
-    slam.extend(cluster(rng, land, 1.0, 0.0011, 16, 0.014, 0.9))
+    slam.extend(cluster(rng, land, 1.0, 0.0006, 16, 0.014, 0.9))
     slam.extend(cluster(rng, land + float(rng.uniform(0.012, 0.03)), 0.75, 0.0008, 12, 0.012, 0.9))
     slam.extend(bounces(rng, land + float(rng.uniform(0.09, 0.14)), 0.42, float(rng.uniform(0.07, 0.11)), 0.46, 0.0010, -26.0))
     x += 1.0 * _norm(_panels(rng, bodies, slam, n))
@@ -111,7 +111,7 @@ def cabinet_fall(rng: np.random.Generator, _variant: int) -> np.ndarray:
     slump = shaped_noise(rng, n, [80, 200, 900, 3000, 8000], [-10, 0, -3, -12, -30])
     slump *= env(n, [(0, -80), (land, -60), (land + 0.02, 0), (land + 0.14, -9), (land + 0.45, -30), (2.0, -80)])
     x += 0.10 * _norm(slump * np.clip(1 + 0.7 * wander(rng, n, 25.0), 0, 3))
-    x = curve_filter(x, [42, 70, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -12, -26])
+    x = curve_filter(x, [42, 70, 250, 1200, 4000, 9000, 16000], [-15, -3, -1, 1, 1, -4, -14])
     return with_room(x, "wall", -7.0, 2.3, tail_only=0.65)
 
 
@@ -122,11 +122,11 @@ DOOR_TRAVEL = 0.75
 
 
 def _door_leaf() -> Body:
-    return plate("door_leaf", (0.8, 2.6), 0.0016, eta=0.020, base_rate=10.0, points=6, seconds=0.9, modal_to=1000.0, dense_to=7000.0, dense_level=0.3, low_cut=45.0)
+    return plate("door_leaf", (0.8, 2.6), 0.0016, eta=0.020, base_rate=10.0, points=6, seconds=0.9, modal_to=1000.0, dense_to=11000.0, dense_level=0.9, low_cut=45.0)
 
 
 def _door_rail() -> Body:
-    return housing("door_rail", [(310, 0.03, 0.6), (585, 0.026, 0.9), (960, 0.020, 1.0), (1640, 0.013, 0.8), (2800, 0.007, 0.5), (4600, 0.004, 0.3)], 4, 0.25, 0.04, air=(500.0, 5000.0, 0.006, 0.3))
+    return housing("door_rail", [(310, 0.03, 0.6), (585, 0.026, 0.9), (960, 0.016, 0.6), (1640, 0.013, 0.8), (2800, 0.007, 0.5), (4600, 0.004, 0.3)], 4, 0.25, 0.04, air=(500.0, 5000.0, 0.006, 0.3))
 
 
 def _door_motion(rng: np.random.Generator, n: int, begin: float) -> tuple[np.ndarray, np.ndarray]:
@@ -163,7 +163,7 @@ def _door_rolling(rng: np.random.Generator, n: int, begin: float) -> np.ndarray:
                 if place < travel[-1]:
                     when = float(np.searchsorted(travel, place)) / SR
                     pace = speed[min(int(when * SR), n - 1)]
-                    hits.extend(cluster(rng, when, 1.9 * pace, 0.00035, 5, 0.003, 0.6))
+                    hits.extend(cluster(rng, when, 2.2 * pace, 0.0002, 5, 0.003, 0.6))
         dry = grains(rng, lambda t, s=speed: 900.0 * float(s[min(int(t * SR), n - 1)]), 0.0, n / SR, 0.05, (60e-6, 240e-6), 0.8, 1000.0)
         knock = leaf.strike(rng, hits, n) * 0.8 + rail.strike(rng, hits, n) * 0.6
         bearing = rail.strike(rng, dry, n)
@@ -208,7 +208,7 @@ def door_open(rng: np.random.Generator, _variant: int) -> np.ndarray:
     hits.extend(bounces(rng, stop + 0.08, 0.2, 0.05, 0.4, 0.0015, -22.0))
     mass = housing("door_mass", [(64, 0.05, 0.9), (98, 0.042, 1.0), (149, 0.03, 0.7)], 2, 0.35, 0.05)
     x += 0.48 * _norm(leaf.strike(rng, hits, n)) + 0.30 * _norm(mass.strike(rng, hits, n))
-    x = curve_filter(x, [48, 80, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -13, -26])
+    x = curve_filter(x, [48, 80, 250, 1200, 4000, 9000, 16000], [-14, -4, -1, 1, 3, -2, -12])
     return with_room(x, "wall", -9.0, 2.0, tail_only=0.6)
 
 
@@ -224,7 +224,7 @@ def door_close(rng: np.random.Generator, _variant: int) -> np.ndarray:
     mass = housing("door_mass", [(64, 0.05, 0.9), (98, 0.042, 1.0), (149, 0.03, 0.7)], 2, 0.35, 0.05)
     x += 0.9 * _norm(leaf.strike(rng, hits, n)) + 0.62 * _norm(mass.strike(rng, hits, n))
     x += 0.5 * _bolt(rng, n, meet + float(rng.uniform(0.15, 0.21)), 1.0)
-    x = curve_filter(x, [48, 80, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -13, -26])
+    x = curve_filter(x, [48, 80, 250, 1200, 4000, 9000, 16000], [-14, -4, -1, 1, 3, -2, -12])
     return with_room(x, "wall", -7.5, 2.3, tail_only=0.6)
 
 
@@ -238,8 +238,8 @@ def _shutter(rng: np.random.Generator, up: bool, jammed: bool = False) -> np.nda
     """Sixteen hooked slats running over a drum. Each one knocks as its hook takes the bend,
     drags its ends along the rails and sets its neighbours off."""
     n = samples(2.5)
-    slat = plate("shutter_slat", (3.0, 0.16), 0.0010, eta=0.017, base_rate=14.0, points=8, seconds=0.5, modal_to=2600.0, dense_to=9500.0, dense_level=0.3, low_cut=110.0)
-    curtain = plate("shutter_curtain", (3.0, 1.6), 0.0010, eta=0.030, base_rate=16.0, points=4, seconds=0.5, modal_to=900.0, dense_to=5000.0, dense_level=0.3, low_cut=50.0)
+    slat = plate("shutter_slat", (3.0, 0.16), 0.0010, eta=0.030, base_rate=34.0, points=8, seconds=0.5, modal_to=2600.0, dense_to=12000.0, dense_level=0.6, low_cut=110.0)
+    curtain = plate("shutter_curtain", (3.0, 1.6), 0.0010, eta=0.055, base_rate=34.0, points=4, seconds=0.5, modal_to=900.0, dense_to=5000.0, dense_level=0.3, low_cut=50.0)
     x = np.zeros(n)
     t = times(n)
     speed = 3.3 * ROLL_RATE * np.exp(-ROLL_RATE * t) * np.clip(t / 0.035, 0, 1)
@@ -261,7 +261,7 @@ def _shutter(rng: np.random.Generator, up: bool, jammed: bool = False) -> np.nda
     rails = slat.ring([scrape, np.roll(scrape, 1700), np.roll(scrape, 5200)], n)
     drum = housing("shutter_drum", [(76, 0.06, 0.8), (121, 0.05, 1.0), (188, 0.035, 0.8), (330, 0.02, 0.5)], 3, 0.4, 0.05)
     turning = drum.ring([lp(scrape, 500.0)], n)
-    x += 0.80 * _norm(knocks) + 0.42 * _norm(body) + 0.20 * _norm(rails) + 0.22 * _norm(turning)
+    x += 0.80 * _norm(knocks) + 0.42 * _norm(body) + 0.13 * _norm(rails) + 0.16 * _norm(turning)
     axle = _door_rail().strike(rng, stick_slip(rng, 0.012 * speed, 0.0009, 0.3, 0.0005, 0.5), n)
     x += 0.07 * _norm(axle)
     bar_at = float(rng.uniform(1.28, 1.42)) if up else float(rng.uniform(1.18, 1.32))
@@ -287,8 +287,8 @@ def _shutter(rng: np.random.Generator, up: bool, jammed: bool = False) -> np.nda
         x = np.concatenate([np.zeros(samples(held)), x])[:n]
         x += 0.42 * _norm(groan) + 0.22 * _norm(grate)
         x += 0.75 * _norm(slat.strike(rng, snap, n)) + 0.45 * _norm(curtain.strike(rng, snap, n))
-    x = curve_filter(x, [48, 85, 250, 1200, 3500, 8000, 16000], [-14, -3, 0, 0, -4, -13, -26])
-    return with_room(x, "wall", -9.0, 2.0, tail_only=0.6)
+    x = curve_filter(x, [48, 85, 250, 1200, 3500, 8000, 16000], [-15, -5, -1, 1, 1, -4, -14])
+    return with_room(x, "wall", -11.0, 2.0, tail_only=0.5)
 
 
 def shutter_up(rng: np.random.Generator, _variant: int) -> np.ndarray:
@@ -311,8 +311,8 @@ def _locker_bodies() -> dict[str, Body]:
     """Empty, so it rings longer and higher than the paper-filled cabinet; two thin doors hang
     loose on their hinges."""
     return {
-        "shell": plate("locker_shell", (1.8, 0.6), 0.0008, eta=0.011, base_rate=6.0, points=5, seconds=1.2, modal_to=1500.0, dense_to=9000.0, dense_level=0.22),
-        "door": plate("locker_door", (1.7, 0.39), 0.0008, eta=0.012, base_rate=8.0, points=6, seconds=0.9, modal_to=2000.0, dense_to=10000.0, dense_level=0.26),
+        "shell": plate("locker_shell", (1.8, 0.6), 0.0008, eta=0.011, base_rate=6.0, points=5, seconds=1.2, modal_to=1500.0, dense_to=12000.0, dense_level=0.7),
+        "door": plate("locker_door", (1.7, 0.39), 0.0008, eta=0.012, base_rate=8.0, points=6, seconds=0.9, modal_to=2000.0, dense_to=13000.0, dense_level=0.8),
         "latch": housing("locker_latch", [(1120, 0.010, 0.7), (1980, 0.009, 1.0), (3260, 0.006, 0.8), (5200, 0.004, 0.4)], 4, 0.08, 0.05),
         "mass": housing("locker_mass", [(74, 0.045, 1.0), (112, 0.038, 1.0), (178, 0.028, 0.7)], 3, 0.35, 0.05),
     }
@@ -323,7 +323,7 @@ def _doors(rng: np.random.Generator, bodies: dict[str, Body], n: int, at: float,
     x = np.zeros(n)
     for _ in range(2):
         start = at + abs(float(rng.normal(0.0, 0.03)))
-        flap = bounces(rng, start, level * float(rng.uniform(0.6, 1.1)), float(rng.uniform(0.06, 0.13)), float(rng.uniform(0.45, 0.62)), 0.0003, -28.0)
+        flap = bounces(rng, start, level * float(rng.uniform(0.6, 1.1)), float(rng.uniform(0.06, 0.13)), float(rng.uniform(0.45, 0.62)), 0.00015, -28.0)
         x += bodies["door"].strike(rng, flap, n)
         x += 0.16 * bodies["latch"].strike(rng, bounces(rng, start + 0.006, level, 0.019, 0.55, 90e-6, -26.0), n)
     return x
@@ -352,13 +352,13 @@ def locker_fall(rng: np.random.Generator, _variant: int) -> np.ndarray:
     tip = smooth_speed(n, [(0, 0.05), (0.03, 0.2), (0.15, 0.45), (land - 0.03, 0.3), (land, 0.0)], 0.02)
     x = 0.12 * _norm(bodies["shell"].strike(rng, stick_slip(rng, tip, 0.006, 0.5, 0.0009, 0.6), n))
     x += 0.10 * _norm(bodies["latch"].strike(rng, bounces(rng, 0.09, 1.0, 0.03, 0.6, 90e-6), n))
-    slam = cluster(rng, land, 1.0, 0.0008, 18, 0.013, 1.0)
-    slam.extend(cluster(rng, land + float(rng.uniform(0.014, 0.035)), 0.7, 0.0007, 12, 0.012, 0.9))
+    slam = cluster(rng, land, 1.0, 0.00035, 18, 0.013, 1.0)
+    slam.extend(cluster(rng, land + float(rng.uniform(0.014, 0.035)), 0.7, 0.0003, 12, 0.012, 0.9))
     slam.extend(bounces(rng, land + float(rng.uniform(0.10, 0.16)), 0.5, float(rng.uniform(0.08, 0.12)), 0.5, 0.0008, -28.0))
     x += 1.0 * _norm(bodies["shell"].strike(rng, slam, n)) + 0.5 * _norm(bodies["mass"].strike(rng, slam, n))
     x += 0.75 * _norm(_doors(rng, bodies, n, land + 0.004, 1.0))
     x += 0.22 * _norm(_doors(rng, bodies, n, land + 0.33, 0.5))
-    x = curve_filter(x, [48, 85, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -12, -26])
+    x = curve_filter(x, [48, 85, 250, 1200, 4000, 9000, 16000], [-16, -5, -2, 1, 3, -2, -12])
     return with_room(x, "wall", -8.0, 2.3, tail_only=0.65)
 
 
@@ -380,7 +380,7 @@ def locker_right(rng: np.random.Generator, _variant: int) -> np.ndarray:
     foot.extend(bounces(rng, down + 0.1, 0.3, float(rng.uniform(0.05, 0.09)), 0.45, 0.0008, -24.0))
     x += 0.75 * _norm(bodies["shell"].strike(rng, foot, n)) + 0.42 * _norm(bodies["mass"].strike(rng, foot, n))
     x += 0.6 * _norm(_doors(rng, bodies, n, down + 0.015, 1.0))
-    x = curve_filter(x, [48, 85, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -12, -26])
+    x = curve_filter(x, [48, 85, 250, 1200, 4000, 9000, 16000], [-16, -5, -2, 1, 3, -2, -12])
     return with_room(x, "wall", -9.5, 2.0, tail_only=0.6)
 
 
@@ -493,7 +493,7 @@ def ice_melt(rng: np.random.Generator, _variant: int) -> np.ndarray:
     swell = env(n, [(0, -50), (0.12, -18), (0.32, 0), (0.6, -5), (1.1, -15), (2.0, -30), (2.95, -60)])
     churn = np.clip(1.0 + 0.7 * wander(rng, n, 7.0) + 0.5 * wander(rng, n, 24.0), 0.05, 3.5)
     x += 0.32 * _norm(rush * swell * churn)
-    water = bubbles(rng, n, lambda t: 420.0 * np.exp(-(((t - 0.45) / 0.3) ** 2)) + 90.0 * np.exp(-t / 0.7) * (t > 0.2) + 1.5, 2.8, 170.0, 2400.0)
+    water = bubbles(rng, n, lambda t: 420.0 * np.exp(-(((t - 0.45) / 0.3) ** 2)) + 90.0 * np.exp(-t / 0.7) * (t > 0.2) + 0.3, 2.6, 170.0, 2400.0)
     x += 0.62 * _norm(water)
     x = curve_filter(x, [50, 100, 500, 2500, 6500, 14000], [-14, -2, 0, 0, -6, -22])
     return with_room(x, "near", -8.0, 1.6, tail_only=0.55)
@@ -549,7 +549,7 @@ def tape_wind(rng: np.random.Generator, _variant: int) -> np.ndarray:
         for turn in range(turns):
             for spoke in (0.3, 0.64, 0.97):
                 when = (turn + spoke + float(rng.normal(0, 0.012))) * seconds / turns
-                ticks.extend(cluster(rng, when, rough * float(rng.lognormal(-0.3, 0.5)), 0.00028, 3, 0.003, 0.7))
+                ticks.extend(cluster(rng, when, rough * float(rng.uniform(0.45, 1.2)), 0.00028, 3, 0.003, 0.7))
         ring = deck.loop(ticks.render(n, wrap=True), turns % 4)
         x += 0.42 * rough * ring / _rms(ring)
     x += 0.10 * shaped_noise(rng, n, [500, 2000, 5000, 9000, 14000], [-18, -3, 0, -4, -18])

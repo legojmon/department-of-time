@@ -129,7 +129,8 @@ def grains(
     peak_rate: float | None = None,
 ) -> Hits:
     """Poisson micro-impacts whose rate (per second) follows [rate]: grit, crumbs, chatter.
-    Impulses are log-normal, so a few stand out and most are nearly lost."""
+    Impulses are log-normal, so a few stand out and most are nearly lost; the rarest are held
+    back, because one needle in a texture reads as a fault in the file."""
     hits = Hits()
     top = peak_rate or max(rate(t) for t in np.linspace(t0, t1, 64)) + EPS
     t = t0
@@ -140,7 +141,7 @@ def grains(
         if rng.random() * top <= rate(t):
             hits.add(
                 t,
-                amp * float(rng.lognormal(0.0, sigma)) * (1.0 if rng.random() < 0.5 else -1.0),
+                amp * min(float(rng.lognormal(0.0, sigma)), float(np.exp(1.6 * sigma))) * (1.0 if rng.random() < 0.5 else -1.0),
                 float(np.exp(rng.uniform(np.log(contact_s[0]), np.log(contact_s[1])))),
             )
 
@@ -204,8 +205,9 @@ def bubbles(
     rng: np.random.Generator, n: int, rate: Callable[[float], float], end: float, low: float, high: float
 ) -> np.ndarray:
     """Water closing over something: each trapped bubble rings at its own size and rises a
-    little as it nears the surface."""
+    little as it nears the surface. Where bubbles are few they are also small and soft."""
     x = np.zeros(n)
+    top = max(rate(t) for t in np.linspace(0.0, end, 64)) + EPS
     hits = grains(rng, rate, 0.0, end, 1.0, (1e-4, 2e-4), 0.8)
     for t, a in zip(hits.t, hits.a):
         f = float(np.exp(rng.uniform(np.log(low), np.log(high))))
@@ -213,5 +215,5 @@ def bubbles(
         k = np.arange(int(min(7 * tau, 0.12) * SR)) / SR
         rise = 1.0 + float(rng.uniform(0.0, 5.0)) * k
         y = np.sin(2 * np.pi * f * k * rise) * np.exp(-k / tau) * np.minimum(k / 0.0006, 1.0)
-        mix_at(x, y, t, a * (low / f) ** 0.4)
+        mix_at(x, y, t, a * (low / f) ** 0.4 * min(rate(t) / top, 1.0) ** 0.6)
     return x

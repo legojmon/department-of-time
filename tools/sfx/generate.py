@@ -1,7 +1,7 @@
 """Builds every sound effect of the game from code: `python tools/sfx/generate.py`.
 
-Writes 48 kHz 16-bit WAVs to game/audio/sfx and their manifest.json. The same sources give the
-same bytes. Work is spread over three processes; `--only door` limits it to ids that contain a
+Writes 48 kHz 16-bit WAVs to game/audio/sfx, their manifest.json and game/audio/sfx_catalog.gd. The same sources give the
+same bytes. One process takes about two minutes; `--jobs 3` spreads the work. `--only door` limits it to ids that contain a
 word, `--out` writes somewhere else.
 """
 
@@ -66,10 +66,76 @@ def build(sound_id: str, variant: int, out: str) -> dict:
     }
 
 
+def write_table() -> None:
+    """Writes what the game must know about each sound as a GDScript constant: the manifest is
+    not part of an export."""
+    buses = {s.folder: s.bus for s in SOUNDS}
+    lines = [
+        "class_name SfxCatalog",
+        "extends RefCounted",
+        "## Every sound effect of the game: folder, number of variants, trim and bus.",
+        "##",
+        "## Written by tools/sfx/generate.py from tools/sfx/dotsfx/catalog.py: do not edit by hand.",
+        "## docs/design/47-sound-effects.md says what each one is and when it plays.",
+        "",
+        'const ROOT: String = "res://audio/sfx"',
+        "## Sounds that run until stopped.",
+        "const LOOPS: Array[StringName] = [",
+        *(f'\t&"{s.id}",' for s in SOUNDS if s.loop),
+        "]",
+        "## Number of takes, by id. Every sound is a key here.",
+        "const VARIANTS: Dictionary[StringName, int] = {",
+        *(f'\t&"{s.id}": {s.variants},' for s in SOUNDS),
+        "}",
+        "## Trim in the mix, in dB.",
+        "const MIX_DB: Dictionary[StringName, float] = {",
+        *(f'\t&"{s.id}": {s.mix_db:.1f},' for s in SOUNDS),
+        "}",
+        "## Folder under [constant ROOT].",
+        "const FOLDERS: Dictionary[StringName, StringName] = {",
+        *(f'\t&"{s.id}": &"{s.folder}",' for s in SOUNDS),
+        "}",
+        "## Bus of each folder.",
+        "const BUSES: Dictionary[StringName, StringName] = {",
+        *(f'\t&"{folder}": &"{bus}",' for folder, bus in buses.items()),
+        "}",
+        "",
+        "",
+        "static func has(id: StringName) -> bool:",
+        "\treturn VARIANTS.has(id)",
+        "",
+        "",
+        "static func folder(id: StringName) -> StringName:",
+        '\treturn FOLDERS.get(id, &"")',
+        "",
+        "",
+        "static func variants(id: StringName) -> int:",
+        "\treturn VARIANTS.get(id, 0)",
+        "",
+        "",
+        "static func mix_db(id: StringName) -> float:",
+        "\treturn MIX_DB.get(id, 0.0)",
+        "",
+        "",
+        "static func bus(id: StringName) -> StringName:",
+        '\treturn BUSES.get(folder(id), &"SFX")',
+        "",
+        "",
+        "static func is_loop(id: StringName) -> bool:",
+        "\treturn LOOPS.has(id)",
+        "",
+        "",
+        "## Resource path of [param variant] (from 0) of [param id].",
+        "static func path(id: StringName, variant: int) -> String:",
+        '\treturn "%s/%s/%s_%02d.wav" % [ROOT, folder(id), id, variant + 1]',
+    ]
+    (REPO / "game" / "audio" / "sfx_catalog.gd").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", default="", help="only ids containing this text (manifest untouched)")
-    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--jobs", type=int, default=1, help="worker processes")
     parser.add_argument("--out", default=str(OUT))
     args = parser.parse_args()
     began = time.perf_counter()
@@ -97,6 +163,8 @@ def main() -> int:
         }
         text = json.dumps(manifest, ensure_ascii=False, indent=1) + "\n"
         (Path(args.out) / "manifest.json").write_text(text, encoding="utf-8", newline="\n")
+        if Path(args.out).resolve() == OUT:
+            write_table()
     slowest = sorted(took.items(), key=lambda kv: -kv[1])[:6]
     print(f"{len(entries)} files in {time.perf_counter() - began:.1f} s; slowest ids: "
           + ", ".join(f"{k} {v:.1f}" for k, v in slowest))

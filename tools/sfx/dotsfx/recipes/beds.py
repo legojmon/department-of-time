@@ -30,8 +30,10 @@ def _cloud(rng: np.random.Generator, n: int, source: np.ndarray, grain_s: float 
         piece = source[start : start + size] * slope
         if rng.random() < 0.5:
             piece = piece[::-1]
-        k = (np.arange(size) + int(index * hop)) % n
-        np.add.at(out, k, piece)
+        at = int(index * hop)
+        head = min(size, n - at)
+        out[at : at + head] += piece[:head]
+        out[: size - head] += piece[head:]
     return out / _rms(out)
 
 

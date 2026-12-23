@@ -116,6 +116,8 @@ def with_room(
         size = samples(0.02)
         curve = np.convolve(np.pad(curve, size, mode="edge"), np.ones(2 * size + 1) / (2 * size + 1), "valid")
         shaped *= curve
+    # What is still ringing when x runs out must not be cut off: that is an audible tick.
+    x = fade(x, 0.0, min(0.07, 0.25 * len(x) / SR))
     wet = convolve(x, shaped) * 10.0 ** (wet_db / 20.0)
     wet[: len(x)] += x
     return wet

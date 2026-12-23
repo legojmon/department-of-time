@@ -27,7 +27,7 @@ def _shoe(side: str) -> tuple[Body, Body]:
             (290 * shift, 0.0095, 0.75),
             (610 * shift, 0.006, 0.55),
             (1180 * shift, 0.0042, 0.5),
-            (2150 * shift, 0.0028, 0.4),
+            (2150 * shift, 0.0022, 0.24),
             (3500 * shift, 0.0019, 0.24),
         ],
         points=4,
@@ -63,7 +63,7 @@ _GRIT = housing(
 
 def _deck() -> Body:
     return plate(
-        "deck_plate", (1.15, 0.78), 0.005, eta=0.021, base_rate=13.0, points=5, seconds=0.7,
+        "deck_plate", (1.15, 0.78), 0.005, eta=0.034, base_rate=24.0, points=5, seconds=0.7,
         modal_to=3000.0, dense_to=9000.0, dense_level=0.7, low_cut=70.0,
     )
 
@@ -102,7 +102,7 @@ def _grit(rng: np.random.Generator, n: int, toe: float, amount: float) -> np.nda
         leave = 0.35 * np.exp(-(((t - toe - 0.075) / 0.03) ** 2))
         return float(420.0 * heel + 520.0 * roll + 300.0 * leave) + 6.0
 
-    hits = grains(rng, rate, 0.004, toe + 0.15, amount, (30e-6, 160e-6), 1.0, 900.0)
+    hits = grains(rng, rate, 0.004, toe + 0.15, 0.8 * amount, (45e-6, 200e-6), 0.65, 900.0)
     return _GRIT.strike(rng, hits, n)
 
 
@@ -154,7 +154,7 @@ def steel_step(rng: np.random.Generator, side: str, running: bool) -> np.ndarray
     x = 0.55 * shoe / _rms(shoe) + 1.0 * plate_sound / _rms(plate_sound) + 0.7 * recorded / _rms(recorded)
     x += 0.10 * _grit(rng, n, toe, 1.0) / 0.05
     x += 0.10 * scuffing * bp(_scuff(rng, n, toe, 1.0), 900.0, 6000.0) / 0.02
-    x = curve_filter(x, [60, 120, 500, 2500, 6000, 10000, 16000], [-9, -1, 0, -1, -5, -11, -22])
+    x = curve_filter(x, [60, 120, 400, 1000, 2500, 6000, 10000, 16000], [-10, -3, -1, 1, 3, 0, -5, -14])
     return with_room(x, "feet", -10.0, 0.6, tail_only=0.35)
 
 

@@ -48,7 +48,7 @@ def _stamp(rng: np.random.Generator, variant: int, heavy: bool) -> np.ndarray:
     desk = _desk()
     hit = cluster(rng, main, 1.0, 0.0021 if heavy else 0.0028, 6, 0.007, 0.6)
     x += (0.62 if heavy else 0.34) * _norm(desk.strike(rng, hit, n))
-    knee = housing("desk_frame", [(86, 0.030, 1.0), (134, 0.026, 0.8), (215, 0.017, 0.5)], 2, 0.25, 0.05)
+    knee = housing("desk_frame", [(96, 0.016, 0.6), (147, 0.014, 0.9), (228, 0.011, 0.8), (355, 0.008, 0.5)], 2, 0.25, 0.05)
     if heavy:
         x += 0.30 * _norm(knee.strike(rng, cluster(rng, main + 0.001, 1.0, 0.004, 3, 0.006), n))
     # Tacky rubber leaves the paper and the sheet settles back.
@@ -59,7 +59,7 @@ def _stamp(rng: np.random.Generator, variant: int, heavy: bool) -> np.ndarray:
     for _ in range(int(rng.integers(1, 4))):
         pins.extend(cluster(rng, main + float(rng.uniform(0.02, 0.1)), float(rng.uniform(0.2, 0.7)), 0.0005, 3, 0.003, 0.5))
     x += 0.05 * desk.strike(rng, pins, n)
-    return curve_filter(x, [60, 110, 500, 2500, 7000, 14000], [-12, -2, 0, 0, -4, -16])
+    return curve_filter(x, [60, 100, 220, 500, 2500, 7000, 14000], [-20, -9, -3, 0, 0, -4, -16])
 
 
 def stamp_heavy(rng: np.random.Generator, variant: int) -> np.ndarray:
@@ -109,4 +109,4 @@ def pause_slap(rng: np.random.Generator, _variant: int) -> np.ndarray:
     x += 0.13 * _norm(slab.strike(rng, corner, n))
     slide = smooth_speed(n, [(0, 0), (land + 0.02, 0.0), (land + 0.05, 0.22), (land + 0.13, 0.05), (land + 0.2, 0.0)], 0.02)
     x += 0.035 * _norm(_paper(rng, n, slide))
-    return curve_filter(x, [70, 140, 600, 3000, 7000, 14000], [-12, -2, 0, 0, -5, -18])
+    return curve_filter(x, [70, 110, 220, 600, 3000, 7000, 14000], [-20, -8, -2, 0, 0, -5, -18])
