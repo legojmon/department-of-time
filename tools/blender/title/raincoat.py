@@ -1,6 +1,6 @@
 """Makes the person in the yellow raincoat: body, cloth-simulated coat, boots and case.
 
-    blender -b --python tools/blender/title/raincoat.py [-- --frames=36]
+    blender -b --python tools/blender/title/raincoat.py [-- --frames=44]
 
 The person faces +Y with the feet on Z = 0. The coat starts as a wide shell around the body and
 is dropped onto it, so its folds are those of heavy wet cloth. Saved as build/title/hero.blend.
@@ -24,8 +24,8 @@ import plan  # noqa: E402
 from kit import Mesh, Nodes, finish, new_material, solid  # noqa: E402
 from people import Field  # noqa: E402
 
-ELBOWS = {-1.0: (-0.292, -0.030, 1.135), 1.0: (0.288, -0.050, 1.140)}
-WRISTS = {-1.0: (-0.315, 0.030, 0.885), 1.0: (0.300, 0.055, 0.900)}
+ELBOWS = {-1.0: (-0.272, -0.030, 1.135), 1.0: (0.270, -0.050, 1.140)}
+WRISTS = {-1.0: (-0.322, 0.030, 0.880), 1.0: (0.312, 0.050, 0.895)}
 HEM = 0.44
 
 
@@ -46,20 +46,21 @@ def body_field(step: float, grow: float = 0.0) -> Field:
 
 def coat_field(step: float) -> Field:
     f = Field((-0.70, -0.62, 0.30), (0.70, 0.62, 1.92), step)
-    rows = [(1.50, 0.105, 0.105, 0.0), (1.455, 0.170, 0.125, -0.01), (1.40, 0.212, 0.142, -0.012), (1.25, 0.222, 0.165, -0.01),
-            (1.05, 0.236, 0.185, 0.0), (0.80, 0.300, 0.245, 0.0), (HEM - 0.1, 0.425, 0.365, 0.0)]
+    rows = [(1.50, 0.105, 0.105, 0.0), (1.455, 0.170, 0.125, -0.01), (1.40, 0.212, 0.142, -0.012), (1.25, 0.210, 0.165, -0.01),
+            (1.05, 0.205, 0.185, 0.0), (0.86, 0.218, 0.215, 0.0), (0.74, 0.285, 0.265, 0.0), (HEM - 0.1, 0.420, 0.375, 0.0)]
     f.skirt(rows, 0.045, 7.0, 0.8, 0.0)
     for side in (-1.0, 1.0):
         e, w = ELBOWS[side], WRISTS[side]
-        beyond = tuple(w[i] + (w[i] - e[i]) * 0.32 for i in range(3))
-        f.limb([(side * 0.168, -0.01, 1.395), e, w, beyond], [0.080, 0.071, 0.074, 0.076], 0.02)
+        beyond = tuple(w[i] + (w[i] - e[i]) * 0.18 for i in range(3))
+        f.limb([(side * 0.158, -0.01, 1.385), e, w, beyond], [0.076, 0.068, 0.070, 0.071], 0.02)
     # The hood: fuller at the back, coming to a soft peak above the brow.
     hood = Field((-0.70, -0.62, 0.30), (0.70, 0.62, 1.92), step)
-    hood.blob((0, 0.025, 1.635), (0.122, 0.150, 0.160), 0.0)
-    hood.blob((0, -0.055, 1.60), (0.105, 0.105, 0.130), 0.05)
-    hood.limb([(0, 0.0, 1.74), (0, 0.10, 1.755)], [0.055, 0.045], 0.05)
-    hood.limb([(0, -0.03, 1.54), (0, -0.02, 1.44)], [0.112, 0.128], 0.05)
-    f.join(hood.d, 0.022)
+    hood.blob((0, 0.030, 1.645), (0.118, 0.148, 0.140), 0.0)
+    hood.blob((0, -0.045, 1.625), (0.112, 0.112, 0.118), 0.05)
+    hood.limb([(0, -0.02, 1.735), (0, 0.10, 1.750)], [0.050, 0.045], 0.05)
+    # Below the crown the cloth is loose: it hangs out over the collar and rests on the shoulders.
+    hood.limb([(0, -0.030, 1.565), (0, -0.030, 1.47)], [0.118, 0.150], 0.05, 0.86)
+    f.join(hood.d, 0.035)
     return f
 
 
@@ -75,7 +76,7 @@ def cut(obj: bpy.types.Object) -> None:
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         if index > 0:  # Only the sleeve on that side.
             sign = -1.0 if index == 1 else 1.0
-            keep = [v for v in bm.verts if v.co.x * sign > 0.225 and v.co.z < 1.05]
+            keep = [v for v in bm.verts if v.co.x * sign > 0.238 and 0.76 < v.co.z < 1.05]
             chosen = set(keep)
             geom = keep + [e for e in bm.edges if e.verts[0] in chosen and e.verts[1] in chosen]
             geom += [f for f in bm.faces if all(v in chosen for v in f.verts)]
@@ -85,7 +86,7 @@ def cut(obj: bpy.types.Object) -> None:
             beyond = (v.co - Vector(co)).dot(Vector(no)) > 1e-5
             if index > 0:
                 sign = -1.0 if index == 1 else 1.0
-                beyond = beyond and v.co.x * sign > 0.225 and v.co.z < 1.05
+                beyond = beyond and v.co.x * sign > 0.238 and 0.76 < v.co.z < 1.05
             if beyond:
                 gone.append(v)
         bmesh.ops.delete(bm, geom=gone, context="VERTS")
@@ -121,9 +122,9 @@ def simulate(coat: bpy.types.Object, body: bpy.types.Object, frames: int) -> Non
         x, y, z = v.co
         hold = 0.0
         if z > 1.43 and abs(x) < 0.135:
-            hold = min((z - 1.43) / 0.09, 1.0)
+            hold = 0.04 + 0.7 * min(max(z - 1.60, 0.0) / 0.10, 1.0)
         elif z > 1.415:
-            hold = 0.55
+            hold = 0.25
         side = -1.0 if x < 0 else 1.0
         w = Vector(WRISTS[side])
         if (Vector((x, y, z)) - w).length < 0.10 and abs(x) > 0.235:
@@ -149,7 +150,7 @@ def simulate(coat: bpy.types.Object, body: bpy.types.Object, frames: int) -> Non
     s.air_damping = 2.4
     s.vertex_group_mass = "Pin"
     s.pin_stiffness = 6.0
-    s.shrink_min = -0.055
+    s.shrink_min = -0.075
     c = mod.collision_settings
     c.collision_quality = 2
     c.distance_min = 0.006
@@ -160,7 +161,7 @@ def simulate(coat: bpy.types.Object, body: bpy.types.Object, frames: int) -> Non
     wind.select_set(True)
     bpy.ops.object.forcefield_toggle()
     wind.field.type = "WIND"
-    wind.field.strength = 95.0
+    wind.field.strength = 60.0
     wind.field.noise = 1.2
     wind.field.seed = 7
     wind.location = (3.0, 1.4, 0.6)
@@ -187,7 +188,7 @@ def coat_material() -> bpy.types.Material:
     pos = n.add("ShaderNodeTexCoord").outputs["Object"]
     tone = n.ramp(n.noise(pos, 7.0, 5.0), 0.25, 0.75, 0.86, 1.08)
     base = n.add("ShaderNodeVectorMath", operation="SCALE")
-    base.inputs[0].default_value = (0.86, 0.43, 0.006)
+    base.inputs[0].default_value = (0.92, 0.60, 0.012)
     n.tree.links.new(tone, base.inputs["Scale"])
     fine = n.add("ShaderNodeTexVoronoi", {"Vector": pos, "Scale": 105.0}, feature="F1")
     wide = n.add("ShaderNodeTexVoronoi", {"Vector": n.scaled(pos, (1.0, 1.0, 0.72)), "Scale": 46.0}, feature="F1")
@@ -205,7 +206,7 @@ def coat_material() -> bpy.types.Material:
     n.tree.links.new(relief.outputs[0], bsdf.inputs["Normal"])
     n.tree.links.new(relief.outputs[0], bsdf.inputs["Coat Normal"])
     glow = n.add("ShaderNodeVectorMath", operation="SCALE")
-    glow.inputs[0].default_value = (1.0, 0.52, 0.012)
+    glow.inputs[0].default_value = (1.0, 0.70, 0.020)
     glow.inputs["Scale"].default_value = 0.92
     through = n.add("ShaderNodeBsdfTranslucent", {"Color": glow.outputs[0]})
     mix = n.add("ShaderNodeMixShader", {0: 0.42})
@@ -296,15 +297,15 @@ def _save(mesh: bpy.types.Mesh, material, relax: int) -> bpy.types.Object:
 
 
 def main() -> None:
-    frames = 36
+    frames = 44
     for argument in sys.argv:
         if argument.startswith("--frames="):
             frames = int(argument.split("=")[1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    body_mesh = body_field(0.026).mesh("HeroBody")
+    body_mesh = body_field(0.022).mesh("HeroBody")
     body = bpy.data.objects.new("HeroBody", body_mesh)
     bpy.context.scene.collection.objects.link(body)
-    coat_mesh = coat_field(0.0175).mesh("HeroCoat")
+    coat_mesh = coat_field(0.0120).mesh("HeroCoat")
     coat = bpy.data.objects.new("HeroCoat", coat_mesh)
     bpy.context.scene.collection.objects.link(coat)
     cut(coat)

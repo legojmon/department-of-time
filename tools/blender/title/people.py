@@ -82,7 +82,7 @@ class Field:
         points, quads = grid.convertToQuads(0.0)
         points = points * self.step + np.array(self.lo, dtype=np.float32)
         mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(points.tolist(), [], quads[:, ::-1].tolist())
+        mesh.from_pydata(points.tolist(), [], quads.tolist())
         mesh.update()
         return mesh
 
