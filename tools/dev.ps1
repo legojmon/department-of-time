@@ -153,6 +153,15 @@ function Invoke-Godot([string] $Name, [string[]] $Arguments, [int] $TimeoutSecon
     $info.WorkingDirectory = $RepoRoot
     $info.UseShellExecute = $false
     Write-Host "> godot $($info.Arguments)" -ForegroundColor DarkGray
+    if ($all -notcontains '--headless') {
+        # On a desktop of its own: no window, no focus, no task bar button on the owner's screen.
+        . (Join-Path $PSScriptRoot 'hidden.ps1')
+        $code = Invoke-Hidden $GodotExe $all $TimeoutSeconds
+        if ($code -eq $TimeoutExit) {
+            Write-Failure "$Name timed out after $TimeoutSeconds s"
+        }
+        return $code
+    }
     $process = [System.Diagnostics.Process]::Start($info)
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         Write-Failure "$Name timed out after $TimeoutSeconds s; killing the process tree"
