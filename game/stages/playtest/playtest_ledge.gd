@@ -50,13 +50,12 @@ func _build_room() -> void:
 	clock.position = Vector3(-half_size.x + 0.01, 2.5, -1.5)
 	clock.rotation_degrees = Vector3(0.0, 90.0, 0.0)
 	add_child(clock)
+	PlaytestSets.supply_store(self)
 
 
 func _build_floors() -> void:
 	var floors: Node3D = group("Floors")
-	var slab: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.26, 0.26, 0.26), Vector2(1.2, 1.2), 0.78
-	)
+	var slab: ShaderMaterial = PlaytestKit.floor_material()
 	var concrete: ShaderMaterial = PlaytestKit.panel_material(
 		Color(0.46, 0.46, 0.45), Vector2(1.6, 0.875)
 	)
@@ -84,13 +83,13 @@ func _build_floors() -> void:
 			Vector3(span.y - span.x, PARAPET, 0.2),
 			concrete
 		)
-	# Yellow paint on the lip of the gap: the one edge worth looking at.
+	# White paint on the lip of the gap: the one edge worth looking at.
 	PlaytestKit.box(
 		floors,
 		"Lip",
 		Vector3((GAP_FROM + GAP_TO) * 0.5, LEDGE_HEIGHT - 0.05, LEDGE_EDGE + 0.006),
 		Vector3(GAP_TO - GAP_FROM, 0.1, 0.012),
-		PlaytestKit.plain_material(Color(0.78, 0.6, 0.1), 0.7),
+		PlaytestKit.plain_material(PlaytestTone.LINE_PAINT, 0.7),
 		PlaytestKit.NO_COLLISION
 	)
 

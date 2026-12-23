@@ -1,301 +1,370 @@
 class_name PlaytestHud
 extends CanvasLayer
-## The play-test room's own heads-up display (the full bureau HUD lives on the UI branch):
-## a crosshair that shows what the aim ray found, the coupling with both targets' times,
-## the amount moved while F is held, notices, the objective, the reset hold, the frame rate
-## and a controls card (F1). Built in code; [method bind] connects it to the player.
+## What the play-test rooms print over the picture. The picture stays empty until there is
+## something to say: an order in the corner, a dot in the middle, the property label of what
+## is aimed at ([AssetTag]), the form of a transfer ([TransferSlip]), one lesson at a time
+## ([FirstSteps]), spoken lines and notices, sheets held up to read, and the page of controls
+## on F1 ([ManualPage]). Built in code; [method bind] connects it to the player.
 
-const PAST_COLOR: Color = Color("67BAFF")
-const FUTURE_COLOR: Color = Color("FFA659")
-const PAPER: Color = Color(0.92, 0.91, 0.87)
-const INK_DIM: Color = Color(0.62, 0.62, 0.6)
-## What a newcomer needs; it goes away after the first transfer.
-const BASICS_TEXT: String = (
-	"WASD 이동   Shift 달리기   Space 점프\n" + "좌클릭  시간을 내놓을 물건\n" + "우클릭  시간을 받을 물건\n" + "F 길게  시간 이체"
-)
-## The whole list, on F1.
-const CONTROLS_TEXT: String = (
-	BASICS_TEXT
-	+ "   Q  대상 바꾸기\n"
-	+ "R 길게  방 되돌리기   Esc  마우스 풀기\n"
-	+ "F3  그래픽 품질   F1  닫기\n"
-	+ "시험용  PgUp / PgDn 나이 ±10년   Home / End 키 ±5 cm"
-)
+const MARGIN: float = 44.0
+## The label stands above and to the right of the dot, over the T-01's shoulder.
+const TAG_AT: Vector2 = Vector2(96.0, -262.0)
 
 ## Shows "click to start" while the mouse is free (off for scripted runs).
 var show_capture_hint: bool = true
 
 var _player: PlayerController
-var _stage: StageRoot
-var _crosshair: Control
-var _focus_label: Label
-var _past_label: Label
-var _future_label: Label
-var _moved_label: Label
-var _notice_label: Label
-var _objective_label: Label
-var _reset_bar: ProgressBar
-var _fps_label: Label
-var _controls: Label
-var _capture_hint: Label
-var _controls_fade: Tween
-var _extra_label: Label
-var _notice_left: float = 0.0
-var _moved_ms: int = 0
+var _root: Control
+var _sight: _Sight
+var _tag: AssetTag
+var _slip: TransferSlip
+var _order: OrderLine
+var _lesson: FirstSteps
+var _manual: ManualPage
+var _spoken: _Spoken
+var _sheet: _Sheet
+var _start: _Start
+var _readout: Label
+var _extra: String = ""
 
 
 func _ready() -> void:
 	layer = 10
-	var body: Font = load("res://ui/fonts/body.tres") as Font
-	var mono: Font = load("res://ui/fonts/gauge.tres") as Font
-	var root: Control = Control.new()
-	root.name = "Root"
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
-	_crosshair = _Crosshair.new()
-	_crosshair.set_anchors_preset(Control.PRESET_CENTER)
-	root.add_child(_crosshair)
-	_focus_label = _label(root, body, 22, PAPER, Control.PRESET_CENTER)
-	_place(_focus_label, Vector2(-300, 34), Vector2(600, 60))
-	_focus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_past_label = _label(root, mono, 22, PAST_COLOR, Control.PRESET_BOTTOM_RIGHT)
-	_place(_past_label, Vector2(-1020, -170), Vector2(990, 40))
-	_past_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_future_label = _label(root, mono, 22, FUTURE_COLOR, Control.PRESET_BOTTOM_RIGHT)
-	_place(_future_label, Vector2(-1020, -130), Vector2(990, 40))
-	_future_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_moved_label = _label(root, mono, 30, PAPER, Control.PRESET_BOTTOM_RIGHT)
-	_place(_moved_label, Vector2(-720, -86), Vector2(690, 50))
-	_moved_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_notice_label = _label(root, body, 28, PAPER, Control.PRESET_CENTER_BOTTOM)
-	_place(_notice_label, Vector2(-600, -230), Vector2(1200, 50))
-	_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_objective_label = _label(root, body, 24, PAPER, Control.PRESET_TOP_LEFT)
-	_place(_objective_label, Vector2(40, 36), Vector2(900, 90))
-	_extra_label = _label(root, mono, 20, INK_DIM, Control.PRESET_TOP_LEFT)
-	_place(_extra_label, Vector2(40, 150), Vector2(900, 120))
-	_fps_label = _label(root, mono, 18, INK_DIM, Control.PRESET_TOP_RIGHT)
-	_place(_fps_label, Vector2(-240, 30), Vector2(200, 30))
-	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_controls = _label(root, body, 20, PAPER, Control.PRESET_BOTTOM_LEFT)
-	_place(_controls, Vector2(40, -262), Vector2(720, 232))
-	_controls.text = BASICS_TEXT
-	_controls.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_capture_hint = _label(root, body, 30, PAPER, Control.PRESET_CENTER)
-	_place(_capture_hint, Vector2(-500, -120), Vector2(1000, 60))
-	_capture_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_capture_hint.text = "클릭하면 시작합니다"
-	_reset_bar = ProgressBar.new()
-	_reset_bar.set_anchors_preset(Control.PRESET_CENTER)
-	_place(_reset_bar, Vector2(-120, 90), Vector2(240, 8))
-	_reset_bar.show_percentage = false
-	_reset_bar.max_value = 1.0
-	_reset_bar.visible = false
-	root.add_child(_reset_bar)
+	_root = Control.new()
+	_root.name = "Root"
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	_order = OrderLine.new()
+	_tag = AssetTag.new()
+	_slip = TransferSlip.new()
+	_sight = _Sight.new()
+	_lesson = FirstSteps.new()
+	_spoken = _Spoken.new()
+	_sheet = _Sheet.new()
+	_manual = ManualPage.new()
+	_start = _Start.new()
+	for part: Control in [_order, _tag, _slip, _sight, _lesson, _spoken, _sheet, _manual, _start]:
+		_root.add_child(part)
+	_start.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_readout = Label.new()
+	_readout.add_theme_font_override(&"font", SlipPrint.gauge)
+	_readout.add_theme_font_size_override(&"font_size", 18)
+	_readout.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_readout.add_theme_constant_override(&"outline_size", 5)
+	_readout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_readout)
+	_root.resized.connect(_lay_out)
+	_lay_out()
 	Events.notice.connect(_on_notice)
-	Events.transfer_progress.connect(_on_transfer_progress)
-	Events.transfer_started.connect(_on_transfer_started)
 
 
 ## Connects the display to [param player] in [param stage].
 func bind(player: PlayerController, stage: StageRoot) -> void:
 	_player = player
-	_stage = stage
+	_slip.bind(player.t01())
+	_order.bind(stage)
+	_lesson.bind(player)
 	_player.reset_hold_changed.connect(_on_reset_hold)
 
 
-## Shows the full controls list, or hides it.
+## Shows the page of controls, or puts it away.
 func toggle_controls() -> void:
-	if _controls_fade != null:
-		_controls_fade.kill()
-	var full: bool = _controls.visible and _controls.text == CONTROLS_TEXT
-	_controls.text = CONTROLS_TEXT
-	_controls.modulate.a = 1.0
-	_controls.visible = not full
+	_manual.visible = not _manual.visible
+	_order.wake()
 
 
-## Hides the newcomer's card (rooms after the first one).
+## Leaves out the newcomer's lessons (rooms after the first one).
 func hide_basics() -> void:
-	_controls.visible = false
+	_lesson.skip()
 
 
-## Extra lines under the objective (the age readout and debug values).
+## The lesson being taught (for checks).
+func lesson() -> FirstSteps:
+	return _lesson
+
+
+## Test values shown beside the page of controls.
 func set_extra_text(text: String) -> void:
-	_extra_label.text = text
+	_extra = text
 
 
-func _process(delta: float) -> void:
-	_fps_label.text = "%d fps" % Engine.get_frames_per_second()
-	# The test readouts belong to the full F1 card, not to play.
-	_extra_label.visible = _controls.visible and _controls.text == CONTROLS_TEXT
-	_fps_label.visible = _extra_label.visible
-	_capture_hint.visible = (show_capture_hint and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED)
-	if _notice_left > 0.0:
-		_notice_left -= delta
-		_notice_label.modulate.a = clampf(_notice_left / 0.4, 0.0, 1.0)
+func _process(_delta: float) -> void:
+	_readout.visible = _manual.visible
+	if _readout.visible:
+		_readout.text = "%d fps\n%s" % [Engine.get_frames_per_second(), _extra]
+	_start.visible = show_capture_hint and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	var middle: Vector2 = _root.size * 0.5
+	_spoken.position = Vector2(middle.x, _root.size.y - 70.0 - _slip.risen())
+	_lesson.position = Vector2(middle.x, _root.size.y - 118.0 - _slip.risen())
 	if _player == null:
 		return
 	_update_focus()
-	_update_coupling()
-	_update_objective()
+	_update_hand()
 
 
 func _update_focus() -> void:
+	var tool: T01Tool = _player.t01()
 	var vessel: TimeVessel = _player.probe().focused_vessel
-	var crosshair: _Crosshair = _crosshair as _Crosshair
-	if vessel == null or vessel.state == null:
-		_focus_label.text = _next_step()
-		crosshair.focus = 0.0
+	if vessel != null and vessel.state == null:
+		vessel = null
+	_sight.focus = 0.0 if vessel == null else 1.0
+	_sight.chosen_out = vessel != null and vessel == tool.past_target
+	_sight.chosen_in = vessel != null and vessel == tool.future_target
+	if vessel == null or _sheet.visible or _manual.visible:
+		_tag.tie(null, Vector2.ZERO, false, false)
 		return
-	crosshair.focus = 1.0
-	var state: VesselState = vessel.state
-	var lines: String = "%s   %s" % [vessel.display_name(), TimeUnits.format_amount(state.age_ms)]
-	var event: LifelineEvent = state.lifeline.event_at(state.age_ms)
-	if vessel.is_struck_off():
-		lines += "\n말소됨"
-	elif event != null and not event.label_key.is_empty():
-		lines += "\n" + tr(event.label_key)
-	if tool_side_open():
-		lines += "\n좌클릭 과거 (내놓기)     우클릭 미래 (받기)"
-	_focus_label.text = lines
-
-
-## True while at least one side of the T-01 has no target.
-func tool_side_open() -> bool:
-	var tool: T01Tool = _player.t01()
-	return tool.past_target == null or tool.future_target == null
-
-
-## What to press once both ends are chosen and nothing has moved yet.
-func _next_step() -> String:
-	var tool: T01Tool = _player.t01()
-	if tool_side_open() or tool.is_transferring() or _moved_ms > 0:
-		return ""
-	return "F를 길게 눌러 시간 이체"
-
-
-func _update_coupling() -> void:
-	var tool: T01Tool = _player.t01()
-	# With one target the wearer is the other side (P33): show what F would take from them.
-	var self_paying: bool = tool.is_self_payment()
-	var past: TimeVessel = tool.coupled(T01Tool.SIDE_PAST) if self_paying else tool.past_target
-	var future: TimeVessel = (
-		tool.coupled(T01Tool.SIDE_FUTURE) if self_paying else tool.future_target
+	var port: Vector3 = vessel.port_global_position()
+	var view: Camera3D = _player.camera()
+	var knot: Vector2 = _root.size * 0.5
+	if not view.is_position_behind(port):
+		knot = view.unproject_position(port)
+	var free: bool = not tool.is_transferring()
+	_tag.tie(
+		vessel, knot, free and vessel != tool.past_target, free and vessel != tool.future_target
 	)
-	_past_label.text = _side_text("과거", past, true)
-	_future_label.text = _side_text("미래", future, false)
-	if self_paying:
-		var mine: Label = _past_label if tool.past_target == null else _future_label
-		mine.text = "[직원 부담]  " + mine.text
-	if tool.is_transferring():
-		_moved_label.text = "이체 중  %s" % TimeUnits.format_amount(_moved_ms)
-	elif _moved_ms > 0:
-		_moved_label.text = "이체 %s" % TimeUnits.format_amount(_moved_ms)
+
+
+## What E or G would do now, under the dot.
+func _update_hand() -> void:
+	var probe: InteractionProbe = _player.probe()
+	var collider: Node = probe.focused_collider()
+	var item: Node3D = null
+	if collider != null and probe.hit_distance() <= InteractionProbe.INTERACT_RANGE_M:
+		item = ItemCarrier.carriable_root(collider)
+	if item != null and item != _player.held_item():
+		_sight.offer("E", tr("verb.take"))
+	elif probe.focused_interactable != null:
+		_sight.offer("E", tr(probe.focused_interactable.verb_key))
+	elif _player.held_item() != null:
+		_sight.offer("G", tr("verb.toss"))
 	else:
-		_moved_label.text = ""
+		_sight.offer("", "")
 
 
-func _side_text(title: String, vessel: TimeVessel, past: bool) -> String:
-	if vessel == null or vessel.state == null:
-		return "%s  —" % title
-	var state: VesselState = vessel.state
-	var room: int = state.rewindable_ms() if past else state.headroom_ms()
-	return (
-		"%s  %s  %s   (%s %s)"
-		% [
-			title,
-			vessel.display_name(),
-			TimeUnits.format_amount(state.age_ms),
-			"되감기 가능" if past else "더 받을 수 있음",
-			TimeUnits.format_amount(room),
-		]
-	)
+## The prompt shown now, like "E 들기", or "" (for checks).
+func hand_prompt() -> String:
+	return ("%s %s" % [_sight.key, _sight.verb]).strip_edges()
 
 
-func _update_objective() -> void:
-	if _stage == null:
-		return
-	var definition: StageDef = _stage.definition()
-	if definition == null:
-		return
-	# Each objective shows once the one before it is done.
-	var lines: String = "%s · %s" % [definition.floor_label, tr(definition.title_key)]
-	for objective: ObjectiveDef in definition.objectives:
-		var done: bool = _stage.is_objective_done(objective.id)
-		lines += "\n%s  %s" % ["[완료]" if done else "[진행]", tr(objective.text_key)]
-		if not done:
-			break
-	_objective_label.text = lines
+## Holds a written sheet up to the reader; "" puts it away.
+func show_sheet(text: String) -> void:
+	_sheet.visible = text != ""
+	_sheet.text = text
+	_sheet.queue_redraw()
+
+
+## True while a sheet is held up.
+func is_sheet_up() -> bool:
+	return _sheet.visible
+
+
+## Shows [param text] near the foot of the picture for [param seconds].
+func show_notice(text: String, seconds: float) -> void:
+	_spoken.say(text, seconds)
+
+
+## Says which graphics preset F3 has just chosen.
+func show_quality(quality: int) -> void:
+	show_notice(tr("hud.quality").format({"name": tr("hud.quality.%d" % quality)}), 1.5)
 
 
 func _on_notice(text_key: String, seconds: float) -> void:
 	show_notice(tr(text_key), seconds)
 
 
-## Shows [param text] in the notice line for [param seconds].
-func show_notice(text: String, seconds: float) -> void:
-	_notice_label.text = text
-	_notice_left = seconds
-	_notice_label.modulate.a = 1.0
-
-
-func _on_transfer_started(_past: Node, _future: Node) -> void:
-	_moved_ms = 0
-	if _controls.visible and _controls.text == BASICS_TEXT:
-		_controls_fade = create_tween()
-		_controls_fade.tween_property(_controls, ^"modulate:a", 0.0, 1.2)
-		_controls_fade.tween_callback(hide_basics)
-
-
-func _on_transfer_progress(moved_ms: int) -> void:
-	_moved_ms = moved_ms
-
-
 func _on_reset_hold(progress: float) -> void:
-	_reset_bar.visible = progress > 0.0
-	_reset_bar.value = progress
+	_sight.resetting = progress
 
 
-## Places [param control] at [param at] from its anchor point with [param extent].
-static func _place(control: Control, at: Vector2, extent: Vector2) -> void:
-	control.offset_left = at.x
-	control.offset_top = at.y
-	control.offset_right = at.x + extent.x
-	control.offset_bottom = at.y + extent.y
+func _lay_out() -> void:
+	var middle: Vector2 = (_root.size * 0.5).round()
+	_order.position = Vector2(MARGIN, MARGIN)
+	_sight.position = middle
+	_tag.position = middle + TAG_AT
+	_slip.position = Vector2(
+		middle.x - TransferSlip.EXTENT.x * 0.5, _root.size.y - TransferSlip.EXTENT.y - 34.0
+	)
+	_sheet.position = middle
+	_manual.position = middle
+	_readout.position = Vector2(MARGIN, 150.0)
 
 
-func _label(parent: Control, font: Font, size: int, color: Color, preset: int) -> Label:
-	var label: Label = Label.new()
-	label.set_anchors_preset(preset as Control.LayoutPreset)
-	label.add_theme_font_override(&"font", font)
-	label.add_theme_font_size_override(&"font_size", size)
-	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))
-	label.add_theme_constant_override(&"shadow_offset_x", 1)
-	label.add_theme_constant_override(&"shadow_offset_y", 2)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(label)
-	return label
-
-
-## A thin ring with a centre dot; it closes in when the aim finds a registered object.
-class _Crosshair:
+## The dot in the middle, the word under it, and the ring that closes while R is held.
+class _Sight:
 	extends Control
 
 	var focus: float = 0.0:
 		set(value):
-			focus = value
+			if focus != value:
+				focus = value
+				queue_redraw()
+	var chosen_out: bool = false:
+		set(value):
+			if chosen_out != value:
+				chosen_out = value
+				queue_redraw()
+	var chosen_in: bool = false:
+		set(value):
+			if chosen_in != value:
+				chosen_in = value
+				queue_redraw()
+	var resetting: float = 0.0:
+		set(value):
+			if resetting != value:
+				resetting = value
+				queue_redraw()
+	var key: String = ""
+	var verb: String = ""
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func offer(new_key: String, new_verb: String) -> void:
+		if new_key != key or new_verb != verb:
+			key = new_key
+			verb = new_verb
 			queue_redraw()
+
+	func _draw() -> void:
+		draw_circle(Vector2.ZERO, 4.0, Color(0.0, 0.0, 0.0, 0.45))
+		draw_circle(Vector2.ZERO, 2.4, SlipPrint.LIGHT)
+		if focus > 0.0:
+			for out: bool in [true, false]:
+				var middle: float = PI if out else 0.0
+				var chosen: bool = chosen_out if out else chosen_in
+				var ink: Color = SlipPrint.LIGHT
+				if chosen:
+					ink = UiStyle.PAST if out else UiStyle.FUTURE
+				draw_arc(
+					Vector2.ZERO, 15.0, middle - 0.75, middle + 0.75, 16, Color(0, 0, 0, 0.4), 5.0
+				)
+				draw_arc(
+					Vector2.ZERO,
+					15.0,
+					middle - 0.7,
+					middle + 0.7,
+					16,
+					ink,
+					3.4 if chosen else 1.8,
+					true
+				)
+		if resetting > 0.0:
+			var end: float = -PI * 0.5 + TAU * resetting
+			draw_arc(Vector2.ZERO, 30.0, -PI * 0.5, end, 48, SlipPrint.LIGHT, 4.0, true)
+			SlipPrint.over_picture(
+				self,
+				SlipPrint.body,
+				Vector2(0.0, 72.0),
+				tr("hud.resetting"),
+				22,
+				HORIZONTAL_ALIGNMENT_CENTER
+			)
+		elif key != "":
+			var width: float = SlipPrint.key(self, Vector2(-15.0, 48.0), key, SlipPrint.LIGHT)
+			SlipPrint.over_picture(self, SlipPrint.body, Vector2(width - 5.0, 55.5), verb, 22)
+
+
+## A spoken or official line at the foot of the picture.
+class _Spoken:
+	extends Control
+
+	var _text: String = ""
+	var _left: float = 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func say(text: String, seconds: float) -> void:
+		_text = text
+		_left = seconds
+		queue_redraw()
+
+	func _process(delta: float) -> void:
+		_left = maxf(_left - delta, 0.0)
+		modulate.a = clampf(_left / 0.35, 0.0, 1.0)
+
+	func _draw() -> void:
+		var width: float = (
+			SlipPrint.body.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+		)
+		draw_rect(Rect2(-width * 0.5 - 20.0, -31.0, width + 40.0, 46.0), Color(0, 0, 0, 0.72))
+		SlipPrint.line(
+			self,
+			SlipPrint.body,
+			Vector2(0.0, 1.0),
+			_text,
+			26,
+			SlipPrint.LIGHT,
+			HORIZONTAL_ALIGNMENT_CENTER
+		)
+
+
+## A sheet with handwriting, held a little crooked.
+class _Sheet:
+	extends Control
+
+	const EXTENT: Vector2 = Vector2(470.0, 600.0)
+	const SIZE: int = 40
+	const RULE: float = 52.0
+
+	var font: Font = load("res://ui/fonts/hand.tres") as Font
+	var text: String = ""
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		visible = false
+
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, -0.026)
+		var page: Rect2 = Rect2(-EXTENT * 0.5, EXTENT)
+		SlipPrint.sheet(self, page)
+		var left: float = page.position.x + 46.0
+		var top: float = page.position.y + 104.0
+		var width: float = EXTENT.x - 92.0
+		var row: float = top
+		while row < page.end.y - 36.0:
+			draw_line(
+				Vector2(left, row + 13.0), Vector2(left + width, row + 13.0), Color(0, 0, 0, 0.14)
+			)
+			row += RULE
+		row = top
+		for line: String in text.split("\n"):
+			draw_multiline_string(
+				font,
+				Vector2(left, row),
+				line,
+				HORIZONTAL_ALIGNMENT_LEFT,
+				width,
+				SIZE,
+				-1,
+				SlipPrint.INK
+			)
+			var used: Vector2 = font.get_multiline_string_size(
+				line, HORIZONTAL_ALIGNMENT_LEFT, width, SIZE
+			)
+			row += RULE * maxf(1.0, roundf(used.y / font.get_height(SIZE)))
+
+
+## The picture held back until the first click.
+class _Start:
+	extends Control
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
-		var radius: float = lerpf(13.0, 9.0, focus)
-		var colour: Color = Color(1, 1, 1, lerpf(0.55, 0.95, focus))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, colour, 1.6, true)
-		draw_circle(Vector2.ZERO, 1.8, colour)
-		if focus > 0.5:
-			draw_line(Vector2(-radius - 7, 0), Vector2(-radius - 2, 0), PAST_COLOR, 2.0)
-			draw_line(Vector2(radius + 2, 0), Vector2(radius + 7, 0), FUTURE_COLOR, 2.0)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, 0.5))
+		var middle: Vector2 = size * 0.5
+		SlipPrint.over_picture(
+			self, SlipPrint.title, middle, tr("hud.start"), 36, HORIZONTAL_ALIGNMENT_CENTER
+		)
+		SlipPrint.over_picture(
+			self,
+			SlipPrint.body,
+			middle + Vector2(0.0, 48.0),
+			tr("hud.start.keys"),
+			20,
+			HORIZONTAL_ALIGNMENT_CENTER,
+			Color(SlipPrint.LIGHT, 0.8)
+		)

@@ -1,0 +1,54 @@
+# Tone of the rooms
+
+One rule decides every material, lamp, prop and line of text: **the world is a black and white
+photograph of a public office, taken somewhere between 1970 and 1990, and only time has
+colour.** `PlaytestTone` holds the numbers, and `playtest_things_test.gd` fails when a room
+breaks them.
+
+## Colour
+
+| What | Colour |
+| --- | --- |
+| Walls, floor, furniture, paper, lamps, signs | Grey. Saturation at most 0.07 |
+| A registered object | Its own colour, through `ChromaDriver` |
+| The T-01 | Its own colour: ivory, brass, black |
+| Time taken out | Blue, in the beam and as blue ink |
+| Time put in | Orange, in the beam and as orange ink |
+
+Nothing else is blue or orange. A player who sees colour can trust that it matters.
+
+## Light
+
+- Halls are lit by a few hanging enamel lamps. They make pools; the roof stays dark. Some
+  lamps are dead (`energy` 0) and nobody has replaced them.
+- The way out is always the lightest wall.
+- Desks have their own small lamp. Every lamp with a switch works.
+- Dust hangs in the light and stops while time moves.
+
+## Surfaces
+
+- Walls: cast concrete panels with thin joints, water stains below the joints, an enamel band
+  up to 1.25 m that is chipped where trolleys pass.
+- Floors: dark waxed terrazzo, polished by a machine and dull where people walk.
+- Metal, wood and card are scans with their colour removed (`scan_grey.gdshader`).
+- `film.gdshader` lays grain, a soft vignette and lifted blacks over the picture, under the
+  display.
+
+## The display
+
+The bureau prints forms, so the display is paper: a property label tied by a string to what
+is aimed at, a transfer slip at the bottom, a typed page of controls on F1.
+
+- Plain verbs: "시간 빼기", "시간 넣기". No system words such as "대상" or "결속".
+- Say what will happen before it happens: "3시간 넣으면 '넘어짐'".
+- One thing is taught at a time, and it waits until it has been done.
+- The picture stays empty until there is something to say.
+- Not used: glowing borders, corner brackets, rounded glass cards, gradients, bracketed tags,
+  arrows as decoration, English subtitles under Korean titles, dashes for missing values.
+
+## Props
+
+- Everything loose can be picked up, thrown and kicked, and R puts it back. None of it is on
+  the ledger, and none of it can be used to climb.
+- Everything that looks as if it opens, turns or rings does.
+- Writing is found on paper that can be picked up, not stuck to walls.

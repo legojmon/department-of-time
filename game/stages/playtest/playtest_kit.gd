@@ -6,23 +6,72 @@ extends RefCounted
 
 const PROP_SHADER: Shader = preload("res://stages/playtest/materials/prop_chroma.gdshader")
 const PANEL_SHADER: Shader = preload("res://stages/playtest/materials/panel_concrete.gdshader")
+const LATTICE: Texture2D = preload("res://assets/materials/lattice/lattice.png")
 ## Physics layer bits (docs/tech/CONTRACTS.md section 2).
 const LAYER_WORLD: int = 1
 const LAYER_INTERACTABLE: int = 1 << 2
+## The scanned surfaces under [method panel_material]: folder in assets/materials, tile size in
+## metres, the scan's average linear brightness, how much of it shows, and metalness.
+const SCANS: Dictionary[StringName, Dictionary] = {
+	&"concrete":
+	{"id": "concrete_cast", "size": 2.4, "mean": 0.235, "amount": 0.8, "metallic": 0.0},
+	&"terrazzo":
+	{"id": "terrazzo_floor", "size": 3.0, "mean": 0.17, "amount": 0.42, "metallic": 0.0},
+	&"steel": {"id": "steel_brushed", "size": 1.2, "mean": 0.29, "amount": 0.7, "metallic": 0.55},
+	&"plaster":
+	{"id": "plaster_painted", "size": 2.0, "mean": 0.37, "amount": 0.7, "metallic": 0.0},
+}
 ## No collider.
 const NO_COLLISION: int = 0
 
 
-## Cast-concrete panels with joints, [param panel] metres wide and high.
+## Panels with joints, [param panel] metres wide and high, over the scanned [param surface]
+## (a key of [constant SCANS]).
 static func panel_material(
-	base: Color, panel: Vector2 = Vector2(2.4, 1.2), roughness: float = 0.82
+	base: Color,
+	panel: Vector2 = Vector2(2.4, 1.2),
+	roughness: float = 0.82,
+	surface: StringName = &"concrete"
 ) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = PANEL_SHADER
+	material.set_shader_parameter(&"lattice", LATTICE)
 	material.set_shader_parameter(&"base_color", base)
 	material.set_shader_parameter(&"panel_size", panel)
 	material.set_shader_parameter(&"roughness_value", roughness)
+	var scan: Dictionary = SCANS[surface]
+	var path: String = "res://assets/materials/%s/%s_" % [scan["id"], scan["id"]]
+	material.set_shader_parameter(&"detail_albedo", load(path + "albedo.jpg"))
+	material.set_shader_parameter(&"detail_normal", load(path + "normal.jpg"))
+	material.set_shader_parameter(&"detail_orm", load(path + "orm.jpg"))
+	material.set_shader_parameter(&"detail_size", scan["size"])
+	material.set_shader_parameter(&"detail_mean", scan["mean"])
+	material.set_shader_parameter(&"detail_amount", scan["amount"])
+	material.set_shader_parameter(&"metallic_value", scan["metallic"])
+	if surface != &"concrete":
+		material.set_shader_parameter(&"tie_holes", 0.0)
+	if surface == &"terrazzo":
+		# Brass-thin divider strips, not the open joints of cast panels.
+		material.set_shader_parameter(&"joint_width", 0.008)
+		material.set_shader_parameter(&"panel_variation", 0.03)
+		material.set_shader_parameter(&"wax", 1.0)
 	return material
+
+
+## The hall wall: stained concrete with the bureau's enamel band up to waist height above
+## [param floor_height].
+static func wall_material(base: Color, floor_height: float = 0.0) -> ShaderMaterial:
+	var material: ShaderMaterial = panel_material(base)
+	material.set_shader_parameter(&"band_bottom", floor_height)
+	material.set_shader_parameter(&"band_top", floor_height + PlaytestTone.BAND_HEIGHT)
+	material.set_shader_parameter(&"band_value", PlaytestTone.BAND_VALUE)
+	material.set_shader_parameter(&"stains", 0.8)
+	return material
+
+
+## Waxed terrazzo: the lamps lie in it as long soft reflections.
+static func floor_material(base: Color = PlaytestTone.FLOOR) -> ShaderMaterial:
+	return panel_material(base, Vector2(2.4, 2.4), 0.3, &"terrazzo")
 
 
 ## The material of a registered object: [param color] shown by the object's time level.

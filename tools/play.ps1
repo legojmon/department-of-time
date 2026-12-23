@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Click in the window to take the mouse; Esc gives it back. F1 shows the controls, F3 cycles
-    the graphics preset (low, balanced, high). With -Autopilot the room plays itself off-screen,
+    the graphics preset (low, balanced, high). With -Autopilot the room plays itself unseen,
     saves screenshots and playtest_report.json to -Out, and exits with 0 when every check
     passed.
 
@@ -31,6 +31,8 @@ param(
     [ValidateSet('low', 'balanced', 'high')]
     [string] $Quality = 'balanced',
     [switch] $Autopilot,
+    # Unseen like -Autopilot, but only looks round and touches the props (tour_report.json).
+    [switch] $Tour,
     [string] $Out = '',
     # Autopilot only: drawn frames per simulated second (physics stays at 60 ticks) and the
     # window size. Fewer and smaller frames make a check run finish sooner on a slow GPU.
@@ -43,7 +45,7 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $GameDir = Join-Path $Root 'game'
 $Godot = Join-Path $Root '.tools\godot\Godot_v4.8-stable_win64.exe'
-if ($Autopilot) {
+if ($Autopilot -or $Tour) {
     # The console build waits for the run and passes its exit code through.
     $Godot = Join-Path $Root '.tools\godot\Godot_v4.8-stable_win64_console.exe'
 }
@@ -60,21 +62,22 @@ $scenePath = @{
 }[$Scene]
 $arguments = @('--path', $GameDir, '--rendering-driver', 'vulkan')
 $userArguments = @("--quality=$Quality")
-if ($Autopilot) {
+if ($Autopilot -or $Tour) {
     if ($Out -eq '') {
         $Out = Join-Path $Root 'build\playtest\autopilot'
     }
     $Out = [System.IO.Path]::GetFullPath($Out)
     New-Item -ItemType Directory -Force -Path $Out | Out-Null
-    # Off-screen so the run never covers the desktop; a fixed step keeps it reproducible.
-    $arguments += @('--position', '-20000,200', '--resolution', $Size, '--fixed-fps', "$Fps")
-    $userArguments += @('--autopilot', "--out=$($Out -replace '\\', '/')")
+    # A fixed step keeps the run reproducible.
+    $arguments += @('--windowed', '--resolution', $Size, '--fixed-fps', "$Fps")
+    $userArguments += @($(if ($Tour) { '--tour' } else { '--autopilot' }), "--out=$($Out -replace '\\', '/')")
 }
 $arguments += @($scenePath, '--') + $userArguments
-if ($Autopilot) {
-    & $Godot @arguments
-    $code = $LASTEXITCODE
-    Write-Host "autopilot exit $code, report in $Out"
+if ($Autopilot -or $Tour) {
+    # On a desktop of its own: no window, no focus, no task bar button.
+    . (Join-Path $PSScriptRoot 'hidden.ps1')
+    $code = Invoke-Hidden $Godot $arguments
+    Write-Host "exit $code, report in $Out"
     exit $code
 }
 Start-Process -FilePath $Godot -ArgumentList $arguments

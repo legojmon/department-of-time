@@ -1,4 +1,4 @@
-[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://r6gyf855mt35"]
 
 [ext_resource type="Texture2D" path="res://assets/materials/wall_paint_cracked/wall_paint_cracked_albedo.jpg" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/wall_paint_cracked/wall_paint_cracked_normal.jpg" id="2_normal"]

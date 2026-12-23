@@ -35,7 +35,7 @@ func _build_room() -> void:
 	ice.port_marker().rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	ice.position = Vector3(0.0, 0.0, (BASIN_SOUTH + BASIN_NORTH) * 0.5)
 	add_child(ice)
-	ice.set_glow(Vector3(2.6, -1.0, BASIN_NORTH + 0.1), 1.6)
+	ice.set_glow(Vector3(2.6, -1.0, BASIN_NORTH + 0.1), 0.5)
 	reel = PlaytestReel.new()
 	reel.name = "Reel"
 	reel.setup(&"blank_reel", "", Vector3(0.3, 0.62, 0.21))
@@ -47,15 +47,14 @@ func _build_room() -> void:
 	clock.position = Vector3(-half_size.x + 0.01, 2.4, 5.2)
 	clock.rotation_degrees = Vector3(0.0, 90.0, 0.0)
 	add_child(clock)
+	PlaytestSets.pump_room(self)
 
 
 ## The two floors, the basin between them with a niche in its north wall, and the steps that
 ## lead out of it to the south side only.
 func _build_basin() -> void:
 	var floors: Node3D = group("Floors")
-	var slab: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.26, 0.26, 0.26), Vector2(1.2, 1.2), 0.78
-	)
+	var slab: ShaderMaterial = PlaytestKit.floor_material()
 	var concrete: ShaderMaterial = PlaytestKit.panel_material(
 		Color(0.4, 0.4, 0.4), Vector2(1.2, 1.2)
 	)
@@ -119,13 +118,13 @@ func _build_basin() -> void:
 			"Rim",
 			Vector3(0.0, 0.004, edge),
 			Vector3(width, 0.008, 0.12),
-			PlaytestKit.plain_material(Color(0.78, 0.6, 0.1), 0.7),
+			PlaytestKit.plain_material(PlaytestTone.LINE_PAINT, 0.7),
 			PlaytestKit.NO_COLLISION
 		)
 	# The lamp in the niche glows through the ice: something is down there.
 	var lamp: OmniLight3D = OmniLight3D.new()
 	lamp.position = Vector3(2.6, -1.0, BASIN_NORTH + 0.25)
-	lamp.light_color = Color(1.0, 0.6, 0.3)
+	lamp.light_color = PlaytestTone.WAY_OUT
 	lamp.light_energy = 1.3
 	lamp.omni_range = 4.0
 	floors.add_child(lamp)
@@ -134,7 +133,7 @@ func _build_basin() -> void:
 		"NicheLamp",
 		Vector3(2.6, -roof - 0.03, BASIN_NORTH - 0.15),
 		Vector3(0.7, 0.04, 0.08),
-		PlaytestKit.emissive_material(Color(1.0, 0.62, 0.32), 3.0),
+		PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0),
 		PlaytestKit.NO_COLLISION
 	)
 
@@ -143,6 +142,11 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if player == null or not ice.is_frozen():
 		return
+	for prop: LooseProp in things.loose_props():
+		var sunk: Vector3 = prop.global_position
+		if sunk.y < -0.05 and sunk.z < BASIN_SOUTH and sunk.z > BASIN_NORTH and not prop.freeze:
+			prop.linear_velocity = Vector3.ZERO
+			prop.global_position = Vector3(sunk.x, 0.04, sunk.z)
 	# Water that freezes lifts whoever stands in it up onto the ice.
 	var at: Vector3 = player.global_position
 	if at.y < -0.05 and at.z < BASIN_SOUTH and at.z > BASIN_NORTH - 1.0:

@@ -112,6 +112,10 @@ function Invoke-Hidden {
     if (-not ('HiddenDesktop' -as [type])) {
         Add-Type -TypeDefinition $script:HiddenSource
     }
+    # Unseen is also unheard: nothing plays through the owner's speakers.
+    if ((Split-Path -Leaf $Program) -like 'Godot*' -and $Arguments -notcontains '--audio-driver') {
+        $Arguments = @('--audio-driver', 'Dummy') + $Arguments
+    }
     $line = (@($Program) + $Arguments | ForEach-Object {
             if ($_ -match '[\s"]' -or $_ -eq '') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
         }) -join ' '
