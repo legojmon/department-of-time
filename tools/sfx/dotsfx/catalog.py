@@ -1,0 +1,107 @@
+"""Every sound: which recipe makes it, how many variants, how loud the file and the mix are.
+
+[member Sound.level] is the loudness of the stored file: highest 400 ms momentary loudness for
+one-shots, gated integrated loudness for loops (LUFS). Files are stored well above their place
+in the mix so that 16 bits are enough; [member Sound.mix_db] is the trim the game adds. The
+same trims are in game/audio/sfx_catalog.gd and a test keeps the two equal.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .recipes import beds, feet, props, tool, ui
+
+Recipe = Callable[[np.random.Generator, int], np.ndarray]
+
+MODEL = "physical model"
+MIXED = "physical model with a CC0 recorded layer"
+
+
+@dataclass(frozen=True)
+class Sound:
+    id: str
+    folder: str
+    recipe: Recipe
+    variants: int
+    level: float
+    mix_db: float
+    bus: str
+    method: str
+    sources: tuple[str, ...] = ()
+    loop: bool = False
+    hp: float = 45.0
+    drive: float = 0.7
+    #: Accepted distance of the stored file from [member level], in LU.
+    tolerance: float = 1.0
+    #: Accepted spectral centroid of the loudest 200 ms, in hertz.
+    centroid: tuple[float, float] = (200.0, 5000.0)
+    #: Accepted time from the loudest moment to 40 dB below it, in seconds (one-shots).
+    decay: tuple[float, float] = (0.02, 2.5)
+    seconds: tuple[float, float] = field(default=(0.05, 2.6))
+
+
+def _steps() -> list[Sound]:
+    out = []
+    for surface, sources, method in (
+        ("concrete", (), f"{MODEL}: heel and sole contact clusters on shoe modes, grit, scuff"),
+        ("steel", ("FOOT_METAL",), f"{MIXED}: the same contacts on 5 mm deck plate modes and on a recorded step"),
+    ):
+        for gait in ("walk", "run"):
+            for side in ("l", "r"):
+                level = {"walk": -25.0, "run": -23.0}[gait] + (1.0 if surface == "steel" else 0.0)
+                out.append(
+                    Sound(
+                        f"foot_{surface}_{gait}_{side}", "feet", feet.step_recipe(surface, gait, side), 5,
+                        level, -8.0 if gait == "walk" else -6.5, "SFX", method, sources,
+                        centroid=(250.0, 3200.0), decay=(0.03, 0.6), seconds=(0.12, 1.2),
+                    )
+                )
+    return out
+
+
+SOUNDS: list[Sound] = _steps() + [
+    Sound("jump_takeoff", "feet", feet.takeoff, 5, -29.0, -5.0, "SFX", f"{MODEL}: soles pressing free, cloth", centroid=(300.0, 3500.0), decay=(0.05, 0.6), seconds=(0.15, 1.0)),
+    Sound("land_soft", "feet", feet.land_soft, 5, -23.0, -5.0, "SFX", f"{MODEL}: two shoes, body weight, cloth", centroid=(150.0, 2500.0), decay=(0.04, 0.8), seconds=(0.2, 1.4)),
+    Sound("land_hard", "feet", feet.land_hard, 5, -19.0, -3.0, "SFX", f"{MODEL}: two shoes, body weight, cloth, loose buckles", centroid=(120.0, 2200.0), decay=(0.05, 1.2), seconds=(0.3, 2.0)),
+    Sound("t01_select_past", "tool", tool.select_past, 6, -21.0, -4.0, "SFX", f"{MODEL}: clutch drag into one damped steel closing", centroid=(200.0, 1500.0), decay=(0.02, 0.35), seconds=(0.12, 0.8)),
+    Sound("t01_select_future", "tool", tool.select_future, 6, -22.0, -4.0, "SFX", f"{MODEL}: sear, three-tooth ratchet, ringing brass and a spring", hp=120.0, centroid=(1600.0, 5500.0), decay=(0.05, 0.6), seconds=(0.2, 1.0)),
+    Sound("t01_deselect", "tool", tool.deselect, 5, -25.0, -5.0, "SFX", f"{MODEL}: pawl lifted, return spring", hp=70.0, centroid=(500.0, 3500.0), decay=(0.02, 0.35), seconds=(0.1, 0.7)),
+    Sound("t01_refused", "tool", tool.refused, 5, -22.0, -5.0, "SFX", f"{MODEL}: relay contacts chattering at mains rate", hp=70.0, centroid=(350.0, 2600.0), decay=(0.03, 0.35), seconds=(0.1, 0.7)),
+    Sound("arc_attach", "tool", tool.arc_attach, 6, -19.0, -4.0, "SFX", f"{MIXED}: irregular discharge train, recorded pops and static", ("PRESSURE_BURST", "CRT_GLITCH"), hp=80.0, centroid=(900.0, 5000.0), decay=(0.08, 0.9), seconds=(0.35, 1.6)),
+    Sound("arc_release", "tool", tool.arc_release, 4, -24.0, -6.0, "SFX", f"{MIXED}: discharge train guttering out", ("PRESSURE_BURST", "CRT_GLITCH"), hp=100.0, centroid=(900.0, 5500.0), decay=(0.03, 0.6), seconds=(0.12, 1.0)),
+    Sound("arc_held", "tool", tool.arc_held, 2, -26.0, -8.0, "SFX", f"{MIXED}: mains-struck discharge train, one electrode per side", ("PRESSURE_BURST", "CRT_GLITCH"), loop=True, hp=100.0, centroid=(900.0, 5000.0), seconds=(4.9, 5.1)),
+    Sound("transfer_body", "tool", tool.transfer_body, 1, -24.0, -9.0, "SFX", f"{MODEL}: loaded windings, loose frame, air", loop=True, centroid=(120.0, 900.0), seconds=(5.9, 6.1)),
+    Sound("transfer_tension", "tool", tool.transfer_tension, 1, -25.0, -9.0, "SFX", f"{MIXED}: dense discharges, runaway escapement, strain", ("PRESSURE_BURST", "CRT_GLITCH"), loop=True, hp=100.0, centroid=(1000.0, 5000.0), seconds=(5.9, 6.1)),
+    Sound("transfer_start", "tool", tool.transfer_start, 4, -18.0, -4.0, "SFX", f"{MIXED}: contactor throw, inrush hum, arcs", ("PRESSURE_BURST", "CRT_GLITCH"), centroid=(200.0, 2800.0), decay=(0.1, 1.2), seconds=(0.5, 2.0)),
+    Sound("transfer_stop", "tool", tool.transfer_stop, 4, -20.0, -4.0, "SFX", f"{MIXED}: drawn contacts, iron falling back, cooling ticks", ("PRESSURE_BURST", "CRT_GLITCH"), centroid=(200.0, 3200.0), decay=(0.05, 1.2), seconds=(0.4, 2.0)),
+    Sound("transfer_end", "tool", tool.transfer_end, 4, -18.0, -3.0, "SFX", f"{MODEL}: counter train running down into a hard stop", centroid=(200.0, 2800.0), decay=(0.08, 1.2), seconds=(0.4, 2.0)),
+    Sound("cabinet_right", "props", props.cabinet_right, 4, -17.0, -2.0, "SFX", f"{MODEL}: sheet-steel panels, four loose drawers, reversed ring, foot slam", centroid=(150.0, 2200.0), decay=(0.2, 2.0), seconds=(1.0, 3.6)),
+    Sound("cabinet_fall", "props", props.cabinet_fall, 4, -15.0, 0.0, "SFX", f"{MODEL}: sheet-steel panels, four loose drawers, paper", centroid=(120.0, 2000.0), decay=(0.3, 2.4), seconds=(1.2, 4.4)),
+    Sound("door_open", "props", props.door_open, 4, -18.0, -3.0, "SFX", f"{MIXED}: bolt, break-away, rollers with flats, buffer stop", ("DOOR_LIFT",), centroid=(150.0, 2500.0), decay=(0.1, 2.4), seconds=(1.4, 4.0)),
+    Sound("door_close", "props", props.door_close, 4, -17.0, -2.0, "SFX", f"{MIXED}: rollers with flats, leaves meeting, bolt", ("DOOR_LIFT",), centroid=(150.0, 2500.0), decay=(0.1, 2.4), seconds=(1.4, 4.4)),
+    Sound("shutter_up", "props", props.shutter_up, 4, -17.0, -2.0, "SFX", f"{MODEL}: twenty hooked slats over a drum, rails, stop bar", centroid=(200.0, 2800.0), decay=(0.3, 2.6), seconds=(1.6, 4.6)),
+    Sound("shutter_down", "props", props.shutter_down, 4, -17.0, -2.0, "SFX", f"{MODEL}: twenty hooked slats over a drum, rails, bar on the floor", centroid=(200.0, 2800.0), decay=(0.3, 2.6), seconds=(1.6, 4.6)),
+    Sound("clock_tick", "props", props.clock_tick, 6, -34.0, -4.0, "SFX", f"{MODEL}: pallet, wheel recoil, case", hp=130.0, centroid=(700.0, 4200.0), decay=(0.01, 0.3), seconds=(0.06, 0.6)),
+    Sound("ice_crack", "props", props.ice_crack, 5, -20.0, -3.0, "SFX", f"{MODEL}: running fractures on an ice sheet, bending-wave dispersion", centroid=(500.0, 4500.0), decay=(0.1, 1.4), seconds=(0.4, 2.2)),
+    Sound("ice_break", "props", props.ice_break, 4, -17.0, -1.0, "SFX", f"{MODEL}: fracture burst, slabs, shards, bubbles", centroid=(300.0, 3800.0), decay=(0.2, 2.2), seconds=(1.0, 3.6)),
+    Sound("tape_reel", "props", props.tape_reel, 1, -28.0, -8.0, "SFX", f"{MODEL}: motor, belt, two reels rubbing once a turn, oxide hiss", loop=True, hp=60.0, centroid=(200.0, 3500.0), seconds=(5.9, 6.1)),
+    Sound("cake_decay", "props", props.cake_decay, 4, -36.0, -6.0, "SFX", f"{MODEL}: crumb and sugar micro-contacts, slow sag", hp=80.0, centroid=(200.0, 2500.0), decay=(0.02, 2.4), seconds=(0.9, 3.2)),
+    Sound("ui_stamp_heavy", "ui", ui.stamp_heavy, 6, -20.0, -5.0, "UI", f"{MIXED}: recorded rubber stamp re-struck on a modelled desk", ("TERMINAL_STAMP",), centroid=(150.0, 3000.0), decay=(0.02, 0.5), seconds=(0.2, 0.8)),
+    Sound("ui_stamp_light", "ui", ui.stamp_light, 6, -23.0, -6.0, "UI", f"{MIXED}: recorded rubber stamp re-struck on a modelled desk", ("TERMINAL_STAMP",), centroid=(200.0, 3600.0), decay=(0.02, 0.4), seconds=(0.15, 0.7)),
+    Sound("ui_row_focus", "ui", ui.row_focus, 6, -34.0, -11.0, "UI", f"{MODEL}: paper edge or pen tip friction", hp=200.0, centroid=(1200.0, 6000.0), decay=(0.005, 0.2), seconds=(0.03, 0.2)),
+    Sound("ui_pause_slap", "ui", ui.pause_slap, 5, -22.0, -8.0, "UI", f"{MODEL}: sheets, displaced air, desk", centroid=(250.0, 3000.0), decay=(0.02, 0.5), seconds=(0.15, 0.8)),
+    Sound("bed_room", "beds", beds.room_tone, 1, -30.0, -16.0, "Ambience", f"{MIXED}: ballast hum, ventilation from a recorded cabin, hall response", ("TRAIN_CABIN",), loop=True, centroid=(80.0, 700.0), seconds=(23.9, 24.1)),
+    Sound("bed_shaft", "beds", beds.shaft, 1, -28.0, -12.0, "Ambience", f"{MIXED}: air past ledges, distant machinery from a recorded cabin", ("TRAIN_CABIN",), loop=True, centroid=(60.0, 500.0), seconds=(23.9, 24.1)),
+    Sound("bed_street", "beds", beds.frozen_street, 1, -32.0, -24.0, "Ambience", f"{MODEL}: still air", loop=True, centroid=(100.0, 1200.0), seconds=(19.9, 20.1)),
+]
+
+BY_ID: dict[str, Sound] = {sound.id: sound for sound in SOUNDS}
+
+
+def file_name(sound: Sound, variant: int) -> str:
+    """Path of a variant (from 0) under game/audio/sfx."""
+    return f"{sound.folder}/{sound.id}_{variant + 1:02d}.wav"
