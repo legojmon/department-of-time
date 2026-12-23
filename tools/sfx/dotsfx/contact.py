@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 import numpy as np
 
-from .dsp import EPS, SR, bp, lp, samples
+from .dsp import EPS, SR, bp, lp, mix_at, samples
 
 
 class Hits:
@@ -198,3 +198,20 @@ def smooth_speed(n: int, points: list[tuple[float, float]], smooth_s: float = 0.
     size = max(3, samples(smooth_s) | 1)
     window = np.hanning(size + 2)[1:-1]
     return np.convolve(np.pad(raw, size // 2, mode="edge"), window / window.sum(), "valid")[:n]
+
+
+def bubbles(
+    rng: np.random.Generator, n: int, rate: Callable[[float], float], end: float, low: float, high: float
+) -> np.ndarray:
+    """Water closing over something: each trapped bubble rings at its own size and rises a
+    little as it nears the surface."""
+    x = np.zeros(n)
+    hits = grains(rng, rate, 0.0, end, 1.0, (1e-4, 2e-4), 0.8)
+    for t, a in zip(hits.t, hits.a):
+        f = float(np.exp(rng.uniform(np.log(low), np.log(high))))
+        tau = 5.5 / f + 0.0015
+        k = np.arange(int(min(7 * tau, 0.12) * SR)) / SR
+        rise = 1.0 + float(rng.uniform(0.0, 5.0)) * k
+        y = np.sin(2 * np.pi * f * k * rise) * np.exp(-k / tau) * np.minimum(k / 0.0006, 1.0)
+        mix_at(x, y, t, a * (low / f) ** 0.4)
+    return x

@@ -11,9 +11,9 @@ from __future__ import annotations
 import numpy as np
 
 from ..cc0 import cut
-from ..contact import Hits, bounces, cluster, grains, rubbing, smooth_speed
-from ..dsp import bp, convolve, curve_filter, env, hp, lp, samples, times, wander
-from ..materials import Body, housing, plate
+from ..contact import Hits, bounces, bubbles, cluster, grains, rubbing, smooth_speed
+from ..dsp import bp, convolve, curve_filter, env, hp, lp, samples, shaped_noise, wander
+from ..materials import ICE, Body, housing, plate
 from ..room import with_room
 
 
@@ -158,6 +158,38 @@ def steel_step(rng: np.random.Generator, side: str, running: bool) -> np.ndarray
     return with_room(x, "feet", -10.0, 0.6, tail_only=0.35)
 
 
+def ice_step(rng: np.random.Generator, side: str, running: bool) -> np.ndarray:
+    """A hard heel on a thick frozen basin: the shoe, the sheet answering low, frost."""
+    n = samples(0.4)
+    heel_body, sole_body = _shoe(side)
+    heel, sole, toe, scuffing = _step_forces(rng, side, running)
+    x = 1.0 * heel_body.strike(rng, heel, n) + 0.7 * sole_body.strike(rng, sole, n)
+    sheet = plate("ice_sheet", (1.9, 1.4), 0.045, ICE, eta=0.034, base_rate=22.0, points=6, seconds=0.5, modal_to=5000.0, dense_to=9000.0, dense_level=0.6, low_cut=70.0)
+    answer = sheet.strike(rng, Hits().extend(heel).extend(sole, 0.6), n)
+    frost = grains(rng, lambda t: 700.0 * np.exp(-max(t - toe, 0.0) / 0.03) * (t > 0.004) + 5.0, 0.004, toe + 0.15, 1.0, (25e-6, 90e-6), 1.0, 720.0)
+    x = x / _rms(x) + 0.75 * answer / _rms(answer) + 0.10 * _GRIT.strike(rng, frost, n) / 0.05
+    x += 0.09 * scuffing * _scuff(rng, n, toe, 1.3) / 0.02
+    x = curve_filter(x, [60, 110, 400, 1500, 5000, 9000, 16000], [-8, -1, 0, 1, -2, -8, -20])
+    return with_room(x, "feet", -9.0, 0.55, tail_only=0.35)
+
+
+def water_step(rng: np.random.Generator, side: str, running: bool) -> np.ndarray:
+    """A shoe into a hand's depth of water: the slap, water thrown aside, bubbles closing in,
+    and the drip off the sole as it leaves."""
+    n = samples(0.62)
+    heel_body, sole_body = _shoe(side)
+    heel, sole, toe, _scuffing = _step_forces(rng, side, running)
+    shoe = lp(0.8 * heel_body.strike(rng, heel, n) + 0.8 * sole_body.strike(rng, sole, n), 1500.0)
+    throw = shaped_noise(rng, n, [150, 400, 1100, 3000, 7000, 14000], [-10, -1, 0, -5, -14, -32])
+    length = float(rng.uniform(0.045, 0.085))
+    throw *= env(n, [(0, -40), (0.006, -4), (0.02, 0), (toe, -5), (toe + 0.015, -1), (toe + length, -14), (toe + 0.3, -44), (0.6, -80)])
+    throw *= np.clip(1.0 + 0.7 * wander(rng, n, 60.0) + 0.4 * wander(rng, n, 15.0), 0.03, 3.5)
+    drops = bubbles(rng, n, lambda t: 380.0 * np.exp(-(((t - toe - 0.03) / 0.06) ** 2)) + 60.0 * np.exp(-t / 0.2), 0.5, 380.0, 3200.0)
+    x = 0.8 * shoe / _rms(shoe) + 1.0 * throw / _rms(throw) + 0.75 * drops / _rms(drops)
+    x = curve_filter(x, [60, 120, 500, 2500, 6000, 14000], [-10, -2, 0, 0, -5, -20])
+    return with_room(x, "feet", -9.0, 0.6, tail_only=0.4)
+
+
 def _rms(x: np.ndarray) -> float:
     return float(np.sqrt(np.mean(x * x))) + 1e-12
 
@@ -240,7 +272,7 @@ def landing(rng: np.random.Generator, hard: bool) -> np.ndarray:
 
 
 def step_recipe(surface: str, gait: str, side: str):
-    make = steel_step if surface == "steel" else concrete_step
+    make = {"steel": steel_step, "ice": ice_step, "water": water_step}.get(surface, concrete_step)
 
     def recipe(rng: np.random.Generator, _variant: int) -> np.ndarray:
         return make(rng, side, gait == "run")

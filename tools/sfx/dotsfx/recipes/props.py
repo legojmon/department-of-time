@@ -12,12 +12,12 @@ from __future__ import annotations
 import numpy as np
 
 from ..cc0 import cut
-from ..contact import Hits, bounces, cluster, grains, rubbing, smooth_speed, stick_slip
+from ..contact import Hits, bounces, bubbles, cluster, grains, rubbing, smooth_speed, stick_slip
 from ..discharge import magnetic_hum
 from ..dsp import (
     EPS, SR, bp, convolve, curve_filter, env, fade, hp, lp, mix_at, samples, shaped_noise, times, wander,
 )
-from ..materials import ICE, WOOD, Body, housing, plate, spring
+from ..materials import ICE, Body, housing, plate, spring
 from ..room import with_room
 
 
@@ -230,12 +230,12 @@ def door_close(rng: np.random.Generator, _variant: int) -> np.ndarray:
 
 # --- roll-up shutter ---------------------------------------------------------------------
 
-SLATS = 20
+SLATS = 16
 ROLL_RATE = 2.6
 
 
-def _shutter(rng: np.random.Generator, up: bool) -> np.ndarray:
-    """Twenty hooked slats running over a drum. Each one knocks as its hook takes the bend,
+def _shutter(rng: np.random.Generator, up: bool, jammed: bool = False) -> np.ndarray:
+    """Sixteen hooked slats running over a drum. Each one knocks as its hook takes the bend,
     drags its ends along the rails and sets its neighbours off."""
     n = samples(2.5)
     slat = plate("shutter_slat", (3.0, 0.16), 0.0010, eta=0.017, base_rate=14.0, points=8, seconds=0.5, modal_to=2600.0, dense_to=9500.0, dense_level=0.3, low_cut=110.0)
@@ -276,6 +276,17 @@ def _shutter(rng: np.random.Generator, up: bool) -> np.ndarray:
         # The balance spring in the drum relaxes as the weight goes.
         coil = spring(rng, samples(0.6), float(rng.uniform(41, 47)), 14, 0.16)
         mix_at(x, coil * env(len(coil), [(0, -20), (0.03, 0), (0.6, -14)]), bar_at - 0.02, 0.05)
+    if jammed:
+        # Something bent gives way before anything moves: the curtain is dragged a hand's
+        # width against its rails, then the hook that held it lets go.
+        held = float(rng.uniform(0.17, 0.24))
+        pull = smooth_speed(n, [(0, 0.05), (0.05, 0.2), (held - 0.02, 0.5), (held, 0.0)], 0.015)
+        groan = curtain.strike(rng, stick_slip(rng, pull, 0.0062, 1.0, 0.0011, 0.6), n)
+        grate = slat.strike(rng, stick_slip(rng, pull, 0.0024, 0.6, 0.00045, 0.6), n)
+        snap = cluster(rng, held, 1.0, 0.00035, 12, 0.008, 0.9)
+        x = np.concatenate([np.zeros(samples(held)), x])[:n]
+        x += 0.42 * _norm(groan) + 0.22 * _norm(grate)
+        x += 0.75 * _norm(slat.strike(rng, snap, n)) + 0.45 * _norm(curtain.strike(rng, snap, n))
     x = curve_filter(x, [48, 85, 250, 1200, 3500, 8000, 16000], [-14, -3, 0, 0, -4, -13, -26])
     return with_room(x, "wall", -9.0, 2.0, tail_only=0.6)
 
@@ -286,6 +297,91 @@ def shutter_up(rng: np.random.Generator, _variant: int) -> np.ndarray:
 
 def shutter_down(rng: np.random.Generator, _variant: int) -> np.ndarray:
     return _shutter(rng, False)
+
+
+def shutter_unjam(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """The shutter that stuck hours ago breaks loose, then runs up like any other."""
+    return _shutter(rng, True, True)
+
+
+# --- leaning locker ----------------------------------------------------------------------
+
+
+def _locker_bodies() -> dict[str, Body]:
+    """Empty, so it rings longer and higher than the paper-filled cabinet; two thin doors hang
+    loose on their hinges."""
+    return {
+        "shell": plate("locker_shell", (1.8, 0.6), 0.0008, eta=0.011, base_rate=6.0, points=5, seconds=1.2, modal_to=1500.0, dense_to=9000.0, dense_level=0.22),
+        "door": plate("locker_door", (1.7, 0.39), 0.0008, eta=0.012, base_rate=8.0, points=6, seconds=0.9, modal_to=2000.0, dense_to=10000.0, dense_level=0.26),
+        "latch": housing("locker_latch", [(1120, 0.010, 0.7), (1980, 0.009, 1.0), (3260, 0.006, 0.8), (5200, 0.004, 0.4)], 4, 0.08, 0.05),
+        "mass": housing("locker_mass", [(74, 0.045, 1.0), (112, 0.038, 1.0), (178, 0.028, 0.7)], 3, 0.35, 0.05),
+    }
+
+
+def _doors(rng: np.random.Generator, bodies: dict[str, Body], n: int, at: float, level: float) -> np.ndarray:
+    """Both doors bang open against their stops and shut again, latches chattering."""
+    x = np.zeros(n)
+    for _ in range(2):
+        start = at + abs(float(rng.normal(0.0, 0.03)))
+        flap = bounces(rng, start, level * float(rng.uniform(0.6, 1.1)), float(rng.uniform(0.06, 0.13)), float(rng.uniform(0.45, 0.62)), 0.0003, -28.0)
+        x += bodies["door"].strike(rng, flap, n)
+        x += 0.16 * bodies["latch"].strike(rng, bounces(rng, start + 0.006, level, 0.019, 0.55, 90e-6, -26.0), n)
+    return x
+
+
+def locker_lean(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """It gives another degree: a creak at the foot and a sheet popping through."""
+    n = samples(1.1)
+    bodies = _locker_bodies()
+    give = smooth_speed(n, [(0, 0.0), (0.03, 0.05), (0.16, 0.02), (0.3, 0.055), (0.62, 0.012), (0.85, 0.0)], 0.03)
+    slips = stick_slip(rng, give * float(rng.uniform(0.8, 1.3)), 0.0011, 0.5, 0.0009, 0.7)
+    x = 0.6 * _norm(bodies["shell"].strike(rng, slips, n))
+    pop = cluster(rng, float(rng.uniform(0.2, 0.55)), 1.0, 0.0016, 4, 0.006, 0.4)
+    x += 0.5 * _norm(bodies["door"].strike(rng, pop, n))
+    x += 0.07 * _norm(bodies["latch"].strike(rng, grains(rng, lambda t: 14.0 * np.exp(-t / 0.5), 0.02, 0.9, 1.0, (90e-6, 200e-6), 0.8), n))
+    x = curve_filter(x, [70, 130, 350, 1500, 4500, 12000], [-14, -3, 0, 0, -6, -24])
+    return with_room(x, "near", -10.0, 1.2, tail_only=0.5)
+
+
+def locker_fall(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """Leans past its foot and goes: tin on concrete, doors flying, a hollow box ringing. It
+    eases with exp(-8 t), so it lands 0.3 s after it lets go."""
+    n = samples(2.3)
+    bodies = _locker_bodies()
+    land = 0.300 + float(rng.uniform(-0.012, 0.022))
+    tip = smooth_speed(n, [(0, 0.05), (0.03, 0.2), (0.15, 0.45), (land - 0.03, 0.3), (land, 0.0)], 0.02)
+    x = 0.12 * _norm(bodies["shell"].strike(rng, stick_slip(rng, tip, 0.006, 0.5, 0.0009, 0.6), n))
+    x += 0.10 * _norm(bodies["latch"].strike(rng, bounces(rng, 0.09, 1.0, 0.03, 0.6, 90e-6), n))
+    slam = cluster(rng, land, 1.0, 0.0008, 18, 0.013, 1.0)
+    slam.extend(cluster(rng, land + float(rng.uniform(0.014, 0.035)), 0.7, 0.0007, 12, 0.012, 0.9))
+    slam.extend(bounces(rng, land + float(rng.uniform(0.10, 0.16)), 0.5, float(rng.uniform(0.08, 0.12)), 0.5, 0.0008, -28.0))
+    x += 1.0 * _norm(bodies["shell"].strike(rng, slam, n)) + 0.5 * _norm(bodies["mass"].strike(rng, slam, n))
+    x += 0.75 * _norm(_doors(rng, bodies, n, land + 0.004, 1.0))
+    x += 0.22 * _norm(_doors(rng, bodies, n, land + 0.33, 0.5))
+    x = curve_filter(x, [48, 85, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -12, -26])
+    return with_room(x, "wall", -8.0, 2.3, tail_only=0.65)
+
+
+def locker_right(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """The fall taken back: the hollow ring runs in reverse, doors clap to, the foot drops."""
+    n = samples(1.6)
+    bodies = _locker_bodies()
+    down = 0.33 + float(rng.uniform(-0.02, 0.03))
+    lead = samples(0.28)
+    past = bodies["shell"].strike(rng, cluster(rng, 0.0, 1.0, 0.0008, 10, 0.02, 0.8), lead)
+    past = (past + 0.5 * _doors(rng, bodies, lead, 0.0, 1.0))[::-1]
+    x = np.zeros(n)
+    x[:lead] += 0.14 * fade(_norm(past), 0.06, 0.012)
+    pivot = smooth_speed(n, [(0, 0.0), (0.012, 0.7), (0.1, 0.5), (0.22, 0.2), (down, 0.05), (down + 0.03, 0)], 0.02)
+    x += 0.15 * _norm(bodies["shell"].strike(rng, stick_slip(rng, pivot, 0.0045, 0.5, 0.0007, 0.6), n))
+    foot = Hits()
+    for corner in range(4):
+        foot.extend(cluster(rng, down + (corner // 2) * float(rng.uniform(0.02, 0.06)), 1.0 - 0.18 * corner, 0.0008, 6, 0.006, 0.6))
+    foot.extend(bounces(rng, down + 0.1, 0.3, float(rng.uniform(0.05, 0.09)), 0.45, 0.0008, -24.0))
+    x += 0.75 * _norm(bodies["shell"].strike(rng, foot, n)) + 0.42 * _norm(bodies["mass"].strike(rng, foot, n))
+    x += 0.6 * _norm(_doors(rng, bodies, n, down + 0.015, 1.0))
+    x = curve_filter(x, [48, 85, 250, 1200, 4000, 9000, 16000], [-14, -2, 0, 0, -4, -12, -26])
+    return with_room(x, "wall", -9.5, 2.0, tail_only=0.6)
 
 
 # --- small things ------------------------------------------------------------------------
@@ -352,21 +448,6 @@ def ice_crack(rng: np.random.Generator, _variant: int) -> np.ndarray:
     return with_room(x, "near", -9.0, 1.1, tail_only=0.5)
 
 
-def _bubbles(rng: np.random.Generator, n: int, rate, end: float, low: float, high: float) -> np.ndarray:
-    """Water closing over something: each trapped bubble rings at its own size and rises a
-    little as it nears the surface."""
-    x = np.zeros(n)
-    hits = grains(rng, rate, 0.0, end, 1.0, (1e-4, 2e-4), 0.8)
-    for t, a in zip(hits.t, hits.a):
-        f = float(np.exp(rng.uniform(np.log(low), np.log(high))))
-        tau = 5.5 / f + 0.0015
-        k = np.arange(int(min(7 * tau, 0.12) * SR)) / SR
-        rise = 1.0 + float(rng.uniform(0.0, 5.0)) * k
-        y = np.sin(2 * np.pi * f * k * rise) * np.exp(-k / tau) * np.minimum(k / 0.0006, 1.0)
-        mix_at(x, y, t, a * (low / f) ** 0.4)
-    return x
-
-
 def ice_break(rng: np.random.Generator, _variant: int) -> np.ndarray:
     """Going through: the sheet fails, plates tip and knock, shards skate, water comes up."""
     n = samples(1.9)
@@ -390,10 +471,89 @@ def ice_break(rng: np.random.Generator, _variant: int) -> np.ndarray:
     slush = shaped_noise(rng, n, [150, 400, 1200, 4000, 9000], [-12, -2, 0, -9, -26])
     slush *= env(n, [(0, -80), (fail, -50), (fail + 0.05, 0), (fail + 0.3, -8), (1.1, -26), (1.85, -70)])
     x += 0.11 * _norm(slush * np.clip(1 + 0.8 * wander(rng, n, 18.0), 0, 3))
-    water = _bubbles(rng, n, lambda t: 170.0 * np.exp(-max(t - fail - 0.12, 0.0) / 0.42) * (t > fail + 0.05) + 0.01, 1.6, 320.0, 2300.0)
+    water = bubbles(rng, n, lambda t: 170.0 * np.exp(-max(t - fail - 0.12, 0.0) / 0.42) * (t > fail + 0.05) + 0.01, 1.6, 320.0, 2300.0)
     x += 0.20 * _norm(water)
     x = curve_filter(x, [55, 110, 600, 3000, 7000, 14000], [-14, -2, 0, 0, -5, -20])
     return with_room(x, "near", -8.0, 1.5, tail_only=0.55)
+
+
+def ice_melt(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """A basin of ice losing its hours at once: it rots, sags and is water within half a
+    second, which then slaps about between concrete walls and calms."""
+    n = samples(3.0)
+    sheet = _ice_sheet()
+    give = _fracture(rng, 0.002, 0.42, 150, 170e-6)
+    give.extend(cluster(rng, float(rng.uniform(0.07, 0.13)), 1.2, 0.0009, 14, 0.03, 1.3))
+    for _ in range(int(rng.integers(3, 6))):
+        give.extend(cluster(rng, float(rng.uniform(0.12, 0.5)), float(rng.uniform(0.3, 0.8)), 0.0011, 7, 0.012, 0.9))
+    x = 0.85 * _norm(sheet.strike(rng, give, n))
+    x += 0.10 * _norm(_SHARD.strike(rng, _fracture(rng, 0.05, 0.6, 60, 110e-6), n))
+    # The drop: a broad rush, then slower slaps of the water it has become.
+    rush = shaped_noise(rng, n, [90, 220, 600, 1600, 4500, 10000], [-8, 0, 0, -5, -14, -32])
+    swell = env(n, [(0, -50), (0.12, -18), (0.32, 0), (0.6, -5), (1.1, -15), (2.0, -30), (2.95, -60)])
+    churn = np.clip(1.0 + 0.7 * wander(rng, n, 7.0) + 0.5 * wander(rng, n, 24.0), 0.05, 3.5)
+    x += 0.32 * _norm(rush * swell * churn)
+    water = bubbles(rng, n, lambda t: 420.0 * np.exp(-(((t - 0.45) / 0.3) ** 2)) + 90.0 * np.exp(-t / 0.7) * (t > 0.2) + 1.5, 2.8, 170.0, 2400.0)
+    x += 0.62 * _norm(water)
+    x = curve_filter(x, [50, 100, 500, 2500, 6500, 14000], [-14, -2, 0, 0, -6, -22])
+    return with_room(x, "near", -8.0, 1.6, tail_only=0.55)
+
+
+def ice_freeze(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """Water given its youth back: crystals race across the basin, the sheet swells against
+    the walls and complains, and a last crack runs through it."""
+    n = samples(2.2)
+    sheet = _ice_sheet()
+    x = np.zeros(n)
+
+    def race(t: float) -> float:
+        return float(90.0 + 1500.0 * np.exp(-(((t - 0.34) / 0.17) ** 2))) if t < 0.85 else float(90.0 * np.exp(-(t - 0.85) / 0.3))
+
+    crystals = grains(rng, race, 0.0, 1.9, 1.0, (30e-6, 140e-6), 1.0, 1650.0)
+    x += 0.36 * _norm(_SHARD.strike(rng, crystals, n) * ramp_in(n))
+    x += 0.34 * _norm(sheet.strike(rng, crystals, n))
+    swell = smooth_speed(n, [(0, 0.0), (0.1, 0.05), (0.4, 0.5), (0.7, 0.2), (1.1, 0.03), (1.4, 0.0)], 0.04)
+    x += 0.42 * _norm(sheet.strike(rng, stick_slip(rng, swell, 0.0095, 1.0, 0.0012, 0.7), n))
+    lock = 0.52 + float(rng.uniform(-0.04, 0.06))
+    last = _fracture(rng, lock, float(rng.uniform(0.04, 0.1)), 50, 110e-6)
+    last.extend(cluster(rng, lock, 1.1, 0.0005, 9, 0.008, 0.9))
+    x += 0.8 * _norm(sheet.strike(rng, last, n))
+    x += 0.13 * _flexural(rng, n, float(rng.uniform(14.0, 30.0)), lock)
+    for _ in range(int(rng.integers(1, 4))):
+        late = float(rng.uniform(0.8, 1.7))
+        x += float(rng.uniform(0.1, 0.28)) * _norm(sheet.strike(rng, _fracture(rng, late, 0.03, 18, 100e-6), n))
+    x = curve_filter(x, [60, 120, 600, 3000, 7000, 14000], [-14, -2, 0, 0, -6, -22])
+    return with_room(x, "near", -8.5, 1.5, tail_only=0.55)
+
+
+def ramp_in(n: int) -> np.ndarray:
+    return np.minimum(times(n) / 0.12, 1.0)
+
+
+def tape_wind(rng: np.random.Generator, _variant: int) -> np.ndarray:
+    """The recorder given hours: both spools at three turns a second, the tape's edge
+    fluttering between the flanges. Loop of 4 s: twelve turns, and ten of the slower spool."""
+    seconds = 4.0
+    n = samples(seconds)
+    t = times(n)
+    deck = housing("tape_deck", [(140, 0.02, 0.6), (265, 0.018, 1.0), (520, 0.013, 0.8), (1050, 0.008, 0.6), (2300, 0.004, 0.35)], 4, 0.15, 0.04)
+    motor = shaped_noise(rng, n, [70, 170, 420, 1300, 4000], [-12, -2, 0, -9, -28])
+    motor = motor * (1.0 + 0.3 * np.sin(2 * np.pi * 49.0 * t + 0.8 * wander(rng, n, 3.0)))
+    x = 0.42 * motor + 0.12 * magnetic_hum(rng, n, (-2, -5, -8, -13, -14, -20), 0.15, periodic=True)
+    for turns, rough in ((12, 1.0), (10, 0.7)):
+        phase = 2 * np.pi * turns * t / seconds + 0.12 * wander(rng, n, 2.0)
+        edge = 0.25 + np.exp(-3.0 * (1.0 - np.cos(phase))) + 0.5 * np.exp(-8.0 * (1.0 - np.cos(phase + 2.2)))
+        flap = shaped_noise(rng, n, [250, 700, 1900, 4500, 9000], [-14, -2, 0, -7, -24])
+        x += 0.5 * rough * flap * edge * np.clip(1 + 0.6 * wander(rng, n, 45.0), 0, 3)
+        ticks = Hits()
+        for turn in range(turns):
+            for spoke in (0.3, 0.64, 0.97):
+                when = (turn + spoke + float(rng.normal(0, 0.012))) * seconds / turns
+                ticks.extend(cluster(rng, when, rough * float(rng.lognormal(-0.3, 0.5)), 0.00028, 3, 0.003, 0.7))
+        ring = deck.loop(ticks.render(n, wrap=True), turns % 4)
+        x += 0.42 * rough * ring / _rms(ring)
+    x += 0.10 * shaped_noise(rng, n, [500, 2000, 5000, 9000, 14000], [-18, -3, 0, -4, -18])
+    return curve_filter(x, [70, 140, 500, 2500, 6000, 14000], [-14, -3, 0, -1, -6, -20])
 
 
 def tape_reel(rng: np.random.Generator, _variant: int) -> np.ndarray:
@@ -439,6 +599,6 @@ def cake_decay(rng: np.random.Generator, _variant: int) -> np.ndarray:
     x = 1.0 * crumb.strike(rng, soft, n) + 0.42 * sugar.strike(rng, skin, n)
     sag = shaped_noise(rng, n, [100, 250, 700, 2000, 5000], [-10, 0, -4, -16, -34]) * surge**1.4
     x += 0.22 * _rms(x) * sag * np.clip(1 + 0.8 * wander(rng, n, 14.0), 0, 3)
-    wet = _bubbles(rng, n, lambda t: 3.2 * float(surge[min(int(t * SR), n - 1)]) + 0.01, seconds - 0.2, 380.0, 1300.0)
+    wet = bubbles(rng, n, lambda t: 3.2 * float(surge[min(int(t * SR), n - 1)]) + 0.01, seconds - 0.2, 380.0, 1300.0)
     x += 0.35 * _rms(x) * wet / (_rms(wet) + 1e-6) * 0.6
     return curve_filter(x, [90, 180, 600, 2500, 6000, 14000], [-14, -2, 0, -2, -9, -26])

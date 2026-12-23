@@ -60,6 +60,17 @@ def _steps() -> list[Sound]:
                         centroid=(250.0, 3200.0), decay=(0.03, 0.6), seconds=(0.12, 1.2),
                     )
                 )
+    for surface, method in (
+        ("ice", f"{MODEL}: the same contacts on a 45 mm ice sheet, frost"),
+        ("water", f"{MODEL}: shoe slap, thrown water, closing bubbles"),
+    ):
+        for side in ("l", "r"):
+            out.append(
+                Sound(
+                    f"foot_{surface}_walk_{side}", "feet", feet.step_recipe(surface, "walk", side), 5, -24.0, -7.0,
+                    "SFX", method, centroid=(250.0, 3600.0), decay=(0.03, 0.8), seconds=(0.12, 1.3),
+                )
+            )
     return out
 
 
@@ -83,11 +94,18 @@ SOUNDS: list[Sound] = _steps() + [
     Sound("cabinet_fall", "props", props.cabinet_fall, 4, -15.0, 0.0, "SFX", f"{MODEL}: sheet-steel panels, four loose drawers, paper", centroid=(120.0, 2000.0), decay=(0.3, 2.4), seconds=(1.2, 4.4)),
     Sound("door_open", "props", props.door_open, 4, -18.0, -3.0, "SFX", f"{MIXED}: bolt, break-away, rollers with flats, buffer stop", ("DOOR_LIFT",), centroid=(150.0, 2500.0), decay=(0.1, 2.4), seconds=(1.4, 4.0)),
     Sound("door_close", "props", props.door_close, 4, -17.0, -2.0, "SFX", f"{MIXED}: rollers with flats, leaves meeting, bolt", ("DOOR_LIFT",), centroid=(150.0, 2500.0), decay=(0.1, 2.4), seconds=(1.4, 4.4)),
-    Sound("shutter_up", "props", props.shutter_up, 4, -17.0, -2.0, "SFX", f"{MODEL}: twenty hooked slats over a drum, rails, stop bar", centroid=(200.0, 2800.0), decay=(0.3, 2.6), seconds=(1.6, 4.6)),
-    Sound("shutter_down", "props", props.shutter_down, 4, -17.0, -2.0, "SFX", f"{MODEL}: twenty hooked slats over a drum, rails, bar on the floor", centroid=(200.0, 2800.0), decay=(0.3, 2.6), seconds=(1.6, 4.6)),
+    Sound("shutter_up", "props", props.shutter_up, 4, -17.0, -2.0, "SFX", f"{MODEL}: sixteen hooked slats over a drum, rails, stop bar", centroid=(200.0, 2800.0), decay=(0.3, 2.6), seconds=(1.6, 4.6)),
+    Sound("shutter_down", "props", props.shutter_down, 4, -17.0, -2.0, "SFX", f"{MODEL}: sixteen hooked slats over a drum, rails, bar on the floor", centroid=(200.0, 2800.0), decay=(0.3, 2.6), seconds=(1.6, 4.6)),
+    Sound("shutter_unjam", "props", props.shutter_unjam, 4, -17.0, -1.5, "SFX", f"{MODEL}: jammed curtain dragged, hook snapping, then the run up", centroid=(200.0, 2800.0), decay=(0.3, 2.8), seconds=(1.6, 4.8)),
+    Sound("locker_lean", "props", props.locker_lean, 4, -26.0, -6.0, "SFX", f"{MODEL}: stick-slip at the foot, a sheet popping through", centroid=(200.0, 2800.0), decay=(0.05, 1.4), seconds=(0.5, 2.4)),
+    Sound("locker_fall", "props", props.locker_fall, 4, -15.0, 0.0, "SFX", f"{MODEL}: empty sheet-steel shell, two loose doors, latches", centroid=(150.0, 2600.0), decay=(0.3, 2.6), seconds=(1.2, 4.6)),
+    Sound("locker_right", "props", props.locker_right, 4, -17.0, -2.0, "SFX", f"{MODEL}: reversed ring, doors clapping to, foot drop", centroid=(150.0, 2600.0), decay=(0.2, 2.0), seconds=(1.0, 3.6)),
     Sound("clock_tick", "props", props.clock_tick, 6, -34.0, -4.0, "SFX", f"{MODEL}: pallet, wheel recoil, case", hp=130.0, centroid=(700.0, 4200.0), decay=(0.01, 0.3), seconds=(0.06, 0.6)),
     Sound("ice_crack", "props", props.ice_crack, 5, -20.0, -3.0, "SFX", f"{MODEL}: running fractures on an ice sheet, bending-wave dispersion", centroid=(500.0, 4500.0), decay=(0.1, 1.4), seconds=(0.4, 2.2)),
     Sound("ice_break", "props", props.ice_break, 4, -17.0, -1.0, "SFX", f"{MODEL}: fracture burst, slabs, shards, bubbles", centroid=(300.0, 3800.0), decay=(0.2, 2.2), seconds=(1.0, 3.6)),
+    Sound("ice_melt", "props", props.ice_melt, 4, -18.0, -2.0, "SFX", f"{MODEL}: rotting fractures, a basin of water, bubbles", centroid=(250.0, 3000.0), decay=(0.2, 2.8), seconds=(1.4, 4.8)),
+    Sound("ice_freeze", "props", props.ice_freeze, 4, -19.0, -2.0, "SFX", f"{MODEL}: racing crystals, a sheet swelling against its walls", centroid=(400.0, 4200.0), decay=(0.2, 2.4), seconds=(1.0, 3.8)),
+    Sound("tape_wind", "props", props.tape_wind, 1, -26.0, -7.0, "SFX", f"{MODEL}: spools at three turns a second, fluttering tape edge", loop=True, hp=60.0, centroid=(250.0, 4000.0), seconds=(3.9, 4.1)),
     Sound("tape_reel", "props", props.tape_reel, 1, -28.0, -8.0, "SFX", f"{MODEL}: motor, belt, two reels rubbing once a turn, oxide hiss", loop=True, hp=60.0, centroid=(200.0, 3500.0), seconds=(5.9, 6.1)),
     Sound("cake_decay", "props", props.cake_decay, 4, -36.0, -6.0, "SFX", f"{MODEL}: crumb and sugar micro-contacts, slow sag", hp=80.0, centroid=(200.0, 2500.0), decay=(0.02, 2.4), seconds=(0.9, 3.2)),
     Sound("ui_stamp_heavy", "ui", ui.stamp_heavy, 6, -20.0, -5.0, "UI", f"{MIXED}: recorded rubber stamp re-struck on a modelled desk", ("TERMINAL_STAMP",), centroid=(150.0, 3000.0), decay=(0.02, 0.5), seconds=(0.2, 0.8)),
