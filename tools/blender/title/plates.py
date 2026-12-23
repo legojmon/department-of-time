@@ -9,7 +9,6 @@ everything but the person is reduced to one grey.
 
 from __future__ import annotations
 
-import json
 import os
 import sys
 
@@ -78,25 +77,43 @@ def spread(data: np.ndarray, steps: int) -> np.ndarray:
     return np.concatenate([colour, alpha], axis=-1)
 
 
+def exists(name: str) -> bool:
+    return os.path.exists(os.path.join(plan.WORK, name + ".exr"))
+
+
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
-    world = "plate_world" if os.path.exists(os.path.join(plan.WORK, "plate_world.exr")) else "plate_world_standin"
-    write("plate_world", grey(read(world)), False)
-    write("plate_near", spread(grey(read("plate_near")), SPREAD), False)
-    figure = read("plate_figure")
-    rows = np.where(figure[..., 3].max(axis=1) > 0.002)[0]
-    columns = np.where(figure[..., 3].max(axis=0) > 0.002)[0]
+    for name in ("plate_world", "plate_world_lamp"):
+        if exists(name):
+            write(name, grey(read(name)), False)
+    for name in ("plate_near", "plate_near_lamp"):
+        if exists(name):
+            write(name, spread(grey(read(name)), SPREAD), False)
+    if exists("plate_sign"):
+        cut_out("plate_sign", ["plate_sign"], True)
+    # The person: one frame per step of the head's turn side by side, the lamp's light last.
+    turns = [name for name in ("plate_figure_%d" % k for k in range(16)) if exists(name)]
+    if turns:
+        cut_out("plate_figure", turns + (["plate_figure_lamp"] if exists("plate_figure_lamp") else []), False)
+    if exists("env"):
+        write("env", np.minimum(read("env"), LIMIT), False)
+
+
+def cut_out(name: str, sources: list[str], mono: bool) -> None:
+    """Crops the frames to what any of them covers and lays them side by side."""
+    frames = [read(source) for source in sources]
+    cover = np.max([frame[..., 3] for frame in frames], axis=0)
+    height, width = cover.shape
+    rows = np.where(cover.max(axis=1) > 0.002)[0]
+    columns = np.where(cover.max(axis=0) > 0.002)[0]
     pad = 8
     top, left = max(rows[0] - pad, 0) // 4 * 4, max(columns[0] - pad, 0) // 4 * 4
     bottom = top + -(-(rows[-1] + pad - top) // 4) * 4
     right = left + -(-(columns[-1] + pad - left) // 4) * 4
-    height, width = figure.shape[:2]
-    write("plate_figure", spread(figure[top:bottom, left:right], 8), True)
-    print("plates: figure rect " + json.dumps([left / width, top / height, (right - left) / width,
-                                               (bottom - top) / height]))
-    env = "env" if os.path.exists(os.path.join(plan.WORK, "env.exr")) else "env_standin"
-    if env:
-        write("env", np.minimum(read(env), LIMIT), False)
+    cut = [spread(grey(frame[top:bottom, left:right]) if mono else frame[top:bottom, left:right], 8) for frame in frames]
+    write(name, np.concatenate(cut, axis=1), True)
+    rect = [left / width, top / height, (right - left) / width, (bottom - top) / height]
+    print("plates: %s, %d frames, rect %s" % (name, len(cut), ", ".join("%.6f" % v for v in rect)))
 
 
 main()

@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/plate_figure.exr-e2fab11237fb41c632047e72ca0e
 
 [params]
 
-compress/mode=2
+compress/mode=3
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

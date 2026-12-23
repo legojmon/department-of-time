@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 import math
+import os
 
 import bpy
 from mathutils import Matrix, Vector
 
 import plan
-from kit import Mesh, Nodes, emitter, finish, new_material, rng, solid
+from kit import Mesh, Nodes, emitter, finish, new_material, rng, scanned, solid
 
 BUREAU_X = 2.0
+# What the shelter keeps dry, and where its gutter drips.
+LAMP = (-1.29, 6.3, 2.13)
+ROOF_X, ROOF_Y = (-3.2, -0.96), (0.8, 7.7)
+DRIP_X = -0.96
+SIGN_X, SIGN_PIVOT = -0.155, 2.80
+CUP = (-0.70, 4.86, 0.4535)
+DRAIN = (0.20, 0.52, 5.55, 5.93)
 
 
 # ----------------------------------------------------------------------------- ground looks
@@ -49,6 +57,82 @@ def water_film(name: str) -> bpy.types.Material:
     return finish(mat, n, bsdf.outputs[0])
 
 
+def platform_slabs(name: str) -> bpy.types.Material:
+    """Concrete slabs: wet in the open, dry and pale under the roof, worn away under the drip."""
+    mat, n = new_material(name)
+    pos = n.position()
+    x, y, _z = n.axes()
+    ragged = n.math("MULTIPLY", n.math("SUBTRACT", n.noise(pos, 3.4, 5.0, 0.62), 0.5), 0.34)
+    depth = n.math("MINIMUM", n.math("SUBTRACT", ROOF_X[1], x),
+                   n.math("MINIMUM", n.math("SUBTRACT", y, ROOF_Y[0]), n.math("SUBTRACT", ROOF_Y[1], y)))
+    dry = n.ramp(n.math("ADD", depth, ragged), 0.10, 0.42)
+    under = n.math("MULTIPLY", n.ramp(y, ROOF_Y[0], ROOF_Y[0] + 0.2), n.ramp(y, ROOF_Y[1] - 0.1, ROOF_Y[1] + 0.1, 1.0, 0.0))
+    away = n.math("ABSOLUTE", n.math("SUBTRACT", x, n.math("ADD", DRIP_X, n.math("MULTIPLY", ragged, 0.08))))
+    drip = n.math("MULTIPLY", n.ramp(away, 0.015, 0.065, 1.0, 0.0), under)
+    island = n.add("ShaderNodeNewGeometry").outputs["Random Per Island"]
+    tone = n.math("MULTIPLY", n.ramp(n.scan("concrete_cast", 0.62), 0.10, 0.50, 0.62, 1.35), n.ramp(island, 0.0, 1.0, 0.80, 1.22))
+    speck = n.ramp(n.noise(pos, 190.0, 3.0, 0.7), 0.35, 0.65, 0.85, 1.15)
+    value = n.math("MULTIPLY", n.math("MULTIPLY", tone, speck), n.mix(dry, 0.085, 0.205))
+    # Feet have blackened the way from the bench to the kerb; algae follows the drip.
+    trodden = n.ramp(n.noise(n.scaled(pos, (1.0, 0.35, 1.0)), 2.1, 5.0), 0.42, 0.62, 1.0, 0.74)
+    value = n.math("MULTIPLY", n.math("MULTIPLY", value, trodden), n.ramp(drip, 0.0, 1.0, 1.0, 0.42))
+    pool = n.ramp(n.noise(n.scaled(pos, (1.0, 0.45, 1.0)), 0.62, 6.0, 0.62), 0.545, 0.585)
+    pool = n.math("MULTIPLY", n.math("MAXIMUM", pool, n.math("MULTIPLY", drip, 0.85)), n.math("SUBTRACT", 1.0, dry))
+    wet = n.ramp(n.noise(pos, 7.0, 4.0), 0.35, 0.65, 0.20, 0.44)
+    rough = n.math("MULTIPLY", n.mix(dry, wet, 0.82), n.ramp(pool, 0.0, 1.0, 1.0, 0.07))
+    height = n.math("ADD", n.math("MULTIPLY", n.noise(pos, 30.0, 6.0), 1.2), n.math("MULTIPLY", n.noise(pos, 260.0, 2.0), 0.5))
+    height = n.math("ADD", n.math("MULTIPLY", height, n.ramp(pool, 0.0, 0.8, 1.0, 0.0)),
+                    n.math("MULTIPLY", drip, n.math("MULTIPLY", n.noise(pos, 55.0, 3.0), 2.2)))
+    relief = n.add("ShaderNodeBump", {"Height": height, "Strength": 0.6, "Distance": 0.004})
+    bsdf = n.add("ShaderNodeBsdfPrincipled", {"Base Color": n.grey(value), "Roughness": rough, "IOR": 1.36})
+    n.tree.links.new(relief.outputs[0], bsdf.inputs["Normal"])
+    return finish(mat, n, bsdf.outputs[0])
+
+
+def rail_steel(name: str) -> bpy.types.Material:
+    """Grooved rail: bright only in the hand's breadth the wheels run on, rust everywhere else."""
+    mat, n = new_material(name)
+    pos = n.position()
+    x, _y, _z = n.axes()
+    band = None
+    for index, track in enumerate(plan.TRACKS):
+        for side in (-1.0, 1.0):
+            middle = track + side * plan.GAUGE * 0.5 - 0.016
+            wander = n.math("MULTIPLY", n.math("SUBTRACT", n.noise(n.scaled(pos, (0.0, 1.0, 0.0)), 0.7, 3.0), 0.5), 0.012)
+            off = n.math("ABSOLUTE", n.math("SUBTRACT", x, n.math("ADD", wander, middle)))
+            run = n.math("MULTIPLY", n.ramp(off, 0.011, 0.020, 1.0, 0.0), 1.0 if index == 0 else 0.55)
+            band = run if band is None else n.math("MAXIMUM", band, run)
+    drawn = n.noise(n.scaled(pos, (160.0, 0.8, 1.0)), 2.0, 4.0)
+    rust = n.scan("steel_rusty", 1.9)
+    value = n.mix(band, n.math("MULTIPLY", rust, 0.34), n.ramp(drawn, 0.3, 0.7, 0.42, 0.62))
+    rough = n.mix(band, n.ramp(rust, 0.05, 0.4, 0.34, 0.62), n.ramp(drawn, 0.3, 0.7, 0.10, 0.22))
+    relief = n.add("ShaderNodeBump", {"Height": n.math("MULTIPLY", rust, n.math("SUBTRACT", 1.0, band)), "Strength": 0.6, "Distance": 0.004})
+    bsdf = n.add("ShaderNodeBsdfPrincipled", {"Base Color": n.grey(value), "Roughness": rough, "Metallic": n.mix(band, 0.35, 1.0)})
+    n.tree.links.new(relief.outputs[0], bsdf.inputs["Normal"])
+    return finish(mat, n, bsdf.outputs[0])
+
+
+def worn_paint(name: str, grey: float, wear: float = 0.5, foot: float = 0.0) -> bpy.types.Material:
+    """Gloss paint on steel. It has gone where water stands and hands reach: at the feet
+    (`foot` metres up) and along edges; rust shows through."""
+    mat, n = new_material(name)
+    pos = n.position()
+    _x, _y, z = n.axes()
+    edge = n.ramp(n.add("ShaderNodeNewGeometry").outputs["Pointiness"], 0.515, 0.56)
+    patch = n.noise(pos, 13.0, 7.0, 0.62)
+    low = n.ramp(z, 0.0, max(foot, 0.01), 0.20 if foot > 0.0 else 0.0, 0.0)
+    gone = n.ramp(n.math("ADD", patch, n.math("ADD", low, n.math("MULTIPLY", edge, 0.12))), 0.70 - 0.10 * wear, 0.73 - 0.10 * wear)
+    rust = n.scan("steel_rusty", 1.4)
+    coat = n.math("MULTIPLY", n.ramp(n.noise(pos, 2.6, 5.0), 0.3, 0.7, 0.75, 1.2), grey)
+    value = n.mix(gone, coat, n.math("MULTIPLY", rust, 0.45))
+    rough = n.mix(gone, n.ramp(patch, 0.3, 0.7, 0.24, 0.42), 0.78)
+    height = n.math("SUBTRACT", n.math("MULTIPLY", n.noise(pos, 90.0, 3.0), 0.14), n.math("MULTIPLY", gone, 0.6))
+    relief = n.add("ShaderNodeBump", {"Height": height, "Strength": 0.5, "Distance": 0.003})
+    bsdf = n.add("ShaderNodeBsdfPrincipled", {"Base Color": n.grey(value), "Roughness": rough})
+    n.tree.links.new(relief.outputs[0], bsdf.inputs["Normal"])
+    return finish(mat, n, bsdf.outputs[0])
+
+
 def stone(name: str) -> bpy.types.Material:
     """Granite setts: every stone its own grey, worn smooth on top and wet."""
     mat, n = new_material(name)
@@ -69,11 +153,12 @@ def stone(name: str) -> bpy.types.Material:
 def ground() -> None:
     z = plan.ROAD_Z
     asphalt = wet_ground("asphalt", 0.030, 0.42, 0.2, 0.55)
-    slabs = wet_ground("slabs", 0.105, 0.5, 0.24, 0.25, 0.7)
+    slabs = platform_slabs("slabs")
+    far_slabs = wet_ground("far_slabs", 0.105, 0.5, 0.24, 0.25, 0.7)
     setts = stone("setts")
     film = water_film("film")
-    rail_steel = solid("rail_steel", 0.42, 0.16, 1.0, 0.2, 30.0, 0.1, 90.0)
-    kerb_stone = solid("kerb_stone", 0.15, 0.3, 0.0, 0.3, 14.0, 0.3, 160.0)
+    rail_look = rail_steel("rail_steel")
+    kerb_stone = scanned("kerb_stone", "concrete_cast", 0.15, 1.3, 1.2, 0.42, 0.0, 0.5)
 
     road = Mesh()
     bed_right = 5.55
@@ -100,6 +185,9 @@ def ground() -> None:
         while x < bed_right:
             width = random.uniform(0.15, 0.215)
             x0, x1 = max(x, plan.KERB_X + 0.005), min(x + width, bed_right)
+            if x1 > DRAIN[0] and x0 < DRAIN[1] and y + depth > DRAIN[2] and y < DRAIN[3]:
+                x += width  # The drain is set into the bed here.
+                continue
             for rail in rails_x:  # Stones are cut where a rail runs through the course.
                 if x0 < rail + 0.075 and x1 > rail - 0.055:
                     if rail - x0 > x1 - rail:
@@ -114,10 +202,10 @@ def ground() -> None:
     bed.build("Setts", [setts], smooth=60.0)
 
     rails = Mesh()
-    for rail in rails_x:
+    for line in rails_x:
         for x0, x1, top in ((-0.045, 0.012, 0.001), (0.046, 0.068, -0.002)):
-            rails.box((rail + x0, -2, z - 0.05), (rail + x1, 84, z + top))
-    rails.build("Rails", [rail_steel], bevel=0.004)
+            rails.box((line + x0, -2, z - 0.05), (line + x1, 84, z + top))
+    rails.build("Rails", [rail_look], bevel=0.004)
 
     # The platform and both pavements: concrete slabs behind granite kerbs.
     paving = Mesh()
@@ -126,13 +214,7 @@ def ground() -> None:
     while y < 24.0:
         x = plan.KERB_X - 0.26
         while x > -4.2:
-            lift = random.uniform(-0.0025, 0.0025)
-            tilt = [random.uniform(-0.0015, 0.0015) for _ in range(4)]
-            x0, x1, y0, y1 = x - size + 0.004, x - 0.004, y + 0.004, y + size - 0.004
-            top = [(x0, y0, lift + tilt[0]), (x1, y0, lift + tilt[1]), (x1, y1, lift + tilt[2]),
-                   (x0, y1, lift + tilt[3])]
-            low = [(px, py, -0.02) for px, py, _ in top]
-            paving.add(low + top, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+            _slab(paving, random, x - size + 0.004, x - 0.004, y + 0.004, y + size - 0.004)
             x -= size
         y += size
     paving.build("Paving", [slabs], bevel=0.003, segments=1)
@@ -140,15 +222,119 @@ def ground() -> None:
     under.add([(-12.0, -3, -0.009), (plan.KERB_X - 0.02, -3, -0.009), (plan.KERB_X - 0.02, 80, -0.009),
                (-12.0, 80, -0.009)], [(0, 1, 2, 3)])
     under.add([(12.0, -3, -0.02), (21.0, -3, -0.02), (21.0, 80, -0.02), (12.0, 80, -0.02)], [(0, 1, 2, 3)])
-    under.build("PavingFar", [slabs], smooth=None)
+    under.build("PavingFar", [far_slabs], smooth=None)
     kerb = Mesh()
     y = 0.2
     while y < 80.0:
-        kerb.box((plan.KERB_X - 0.25, y + 0.004, -0.4), (plan.KERB_X, y + 0.996, 0.006))
+        # Each stone has settled on its own; one near the drain has sunk and tipped.
+        sunk = 0.016 if 5.1 < y < 6.1 else random.uniform(0.0, 0.005)
+        out = random.uniform(-0.004, 0.004)
+        turn = Matrix.Translation((plan.KERB_X - 0.125, y + 0.5, 0.0)) @ Matrix.Rotation(random.uniform(-0.005, 0.005), 4, "Z") \
+            @ Matrix.Rotation(-0.02 if sunk > 0.01 else random.uniform(-0.004, 0.004), 4, "Y")
+        kerb.box((-0.125 + out, -0.496, -0.4), (0.125 + out, 0.496, 0.006 - sunk), 0, turn)
         if y > 6.0:
             kerb.box((12.0, y + 0.004, -0.4), (12.25, y + 0.996, 0.0))
         y += 1.0
-    kerb.build("Kerb", [kerb_stone], bevel=0.018, segments=3)
+    stones = kerb.build("Kerb", [kerb_stone], bevel=0.016, segments=2)
+    chips(stones)
+    drain(z)
+    leaves(z)
+
+
+def chips(stones: bpy.types.Object) -> None:
+    """Knocks along the arrises of the near kerb, where wheels and trolleys have hit it."""
+    near = stones.vertex_groups.new(name="Near")
+    near.add([v.index for v in stones.data.vertices if v.co.y < 11.0], 1.0, "ADD")
+    cut = stones.modifiers.new("Cut", "SUBSURF")
+    cut.subdivision_type = "SIMPLE"
+    cut.levels = cut.render_levels = 3
+    grain = bpy.data.textures.new("KerbChips", "VORONOI")
+    grain.noise_scale = 0.085
+    grain.distance_metric = "DISTANCE"
+    knock = stones.modifiers.new("Chips", "DISPLACE")
+    knock.texture = grain
+    knock.texture_coords = "GLOBAL"
+    knock.strength = 0.011
+    knock.mid_level = 0.62
+    knock.vertex_group = "Near"
+
+
+def drain(z: float) -> None:
+    """A cast grate in the gutter by the kerb."""
+    iron = worn_paint("drain_iron", 0.03, 1.4)
+    x0, x1, y0, y1 = DRAIN
+    grate = Mesh()
+    top = z - 0.006
+    grate.box((x0, y0, z - 0.05), (x0 + 0.03, y1, top))
+    grate.box((x1 - 0.03, y0, z - 0.05), (x1, y1, top))
+    grate.box((x0, y0, z - 0.05), (x1, y0 + 0.03, top))
+    grate.box((x0, y1 - 0.03, z - 0.05), (x1, y1, top))
+    count = 9
+    for k in range(count):
+        y = y0 + 0.03 + (y1 - y0 - 0.06) * (k + 0.5) / count
+        grate.box((x0, y - 0.0105, z - 0.045), (x1, y + 0.0105, top - 0.001))
+    grate.build("Drain", [iron], bevel=0.003)
+    pit = Mesh()
+    pit.box((x0, y0, z - 0.30), (x1, y1, z - 0.16))
+    pit.build("DrainPit", [solid("pit", 0.004, 0.2)], smooth=None)
+
+
+def leaves(z: float) -> None:
+    """Ginkgo leaves, washed down the gutter to the drain and into the joint of the kerb."""
+    mat, n = new_material("leaf")
+    island = n.add("ShaderNodeNewGeometry").outputs["Random Per Island"]
+    bsdf = n.add("ShaderNodeBsdfPrincipled", {"Base Color": n.grey(n.ramp(island, 0.0, 1.0, 0.16, 0.42)), "Roughness": 0.28})
+    finish(mat, n, bsdf.outputs[0])
+    random = rng(1118)
+    out = Mesh()
+    spots = [(random.uniform(0.21, 0.50), random.uniform(5.50, 5.99), z + 0.002) for _ in range(11)]
+    spots += [(0.205 + abs(random.gauss(0.0, 0.03)), random.uniform(4.7, 8.6), z + 0.004) for _ in range(16)]
+    spots += [(random.uniform(-0.8, 0.1), random.uniform(4.2, 7.0), 0.003) for _ in range(5)]
+    spots += [(random.uniform(0.3, 3.6), random.uniform(4.8, 10.0), z + 0.004) for _ in range(9)]
+    for x, y, height in spots:
+        size = random.uniform(0.032, 0.050)
+        turn = Matrix.Translation((x, y, height)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z") \
+            @ Matrix.Rotation(random.uniform(-0.10, 0.10), 4, "X")
+        pts = [(0.0, 0.0, 0.0)]
+        steps = 18
+        for k in range(steps + 1):  # A fan with a notch in the middle.
+            a = math.radians(-62 + 124 * k / steps)
+            notch = 1.0 - 0.42 * math.exp(-((k - steps / 2) / 0.9) ** 2)
+            r = size * notch * (1.0 + 0.05 * math.sin(k * 2.3))
+            pts.append((r * math.sin(a), r * math.cos(a), 0.004 * abs(math.sin(a * 1.5)) * size / 0.03))
+        out.add(pts, [(0, k + 1, k + 2) for k in range(steps)], 0, turn)
+        out.box((-0.0008, -size * 0.8, 0.0), (0.0008, 0.0, 0.001), 0, turn)
+    out.build("Leaves", [mat], smooth=None)
+
+
+def _slab(out: Mesh, random, x0: float, x1: float, y0: float, y1: float) -> None:
+    """One paving slab, not quite level. A few have sunk; two near the bench are broken."""
+    lift = random.uniform(-0.0025, 0.0025)
+    if random.random() < 0.07:
+        lift -= random.uniform(0.004, 0.009)
+    tilt = [random.uniform(-0.002, 0.002) for _ in range(4)]
+    corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    broken = any(x0 < bx < x1 and y0 < by < y1 for bx, by in ((-0.42, 4.05), (-0.75, 2.9), (0.0, 5.3)))
+    if not broken:
+        _prism(out, [(px, py, lift + tilt[k]) for k, (px, py) in enumerate(corners)])
+        return
+    # Cracked across, the free corner a little lower.
+    a = random.uniform(0.35, 0.6)
+    b = random.uniform(0.3, 0.7)
+    mid = [(x0 + (x1 - x0) * (a + (b - a) * t) + random.uniform(-0.012, 0.012), y0 + (y1 - y0) * t) for t in (0.0, 0.3, 0.55, 0.8, 1.0)]
+    gap = 0.003
+    _prism(out, [(x0, y0, lift), *[(px - gap, py, lift) for px, py in mid], (x0, y1, lift)])
+    drop = lift - 0.008
+    _prism(out, [(x1, y0, drop - 0.004), (x1, y1, drop - 0.002), *[(px + gap, py, drop) for px, py in reversed(mid)]])
+
+
+def _prism(out: Mesh, top: list[tuple[float, float, float]]) -> None:
+    """A thin plate from its top outline, given anticlockwise."""
+    count = len(top)
+    low = [(x, y, -0.022) for x, y, _ in top]
+    faces = [tuple(range(count, 2 * count))]
+    faces += [(k, (k + 1) % count, count + (k + 1) % count, count + k) for k in range(count)]
+    out.add(low + list(top), faces)
 
 
 def _sett(out: Mesh, random, x0: float, x1: float, y0: float, y1: float, z: float) -> None:
@@ -179,9 +365,9 @@ def _sett(out: Mesh, random, x0: float, x1: float, y0: float, y1: float, z: floa
 # -------------------------------------------------------------------------------- shelter
 
 def shelter() -> None:
-    paint = solid("shelter_paint", 0.055, 0.34, 0.0, 0.35, 9.0, 0.2, 120.0, 0.45, coat=0.3)
+    paint = worn_paint("shelter_paint", 0.055, 0.7, 0.35)
     slate = solid("shelter_slate", 0.075, 0.6, 0.0, 0.35, 5.0, 0.35, 70.0, 0.3)
-    wall = solid("shelter_wall", 0.10, 0.75, 0.0, 0.3, 4.0, 0.4, 50.0, 0.5)
+    wall = scanned("shelter_wall", "wall_paint_cracked", 0.10, 0.55, 1.0, 1.0, 0.45)
     glass = _frosted("shelter_glass")
     y0, y1 = 0.9, 7.6
     front, back = -1.05, -3.05
@@ -235,8 +421,14 @@ def shelter() -> None:
     low.box((back - 0.11, y0 - 0.08, 0.86), (back + 0.06, y1 + 0.05, 0.91))
     low.build("ShelterWall", [wall], bevel=0.012, layer="near")
     panes = Mesh()
-    panes.box((back - 0.032, y0, 0.93), (back - 0.024, y1 - 0.1, top - 0.3))
+    boarded = y0 + 0.733 * 7  # One light was broken and has been boarded over.
+    panes.box((back - 0.032, y0, 0.93), (back - 0.024, boarded, top - 0.3))
+    panes.box((back - 0.032, boarded + 0.733, 0.93), (back - 0.024, y1 - 0.1, top - 0.3))
+    panes.box((back - 0.032, boarded, 1.648), (back - 0.024, boarded + 0.733, top - 0.3))
     panes.build("ShelterGlass", [glass], smooth=None, layer="near")
+    board = Mesh()
+    board.box((back - 0.004, boarded + 0.02, 0.92), (back + 0.008, boarded + 0.712, 1.635))
+    board.build("ShelterBoard", [scanned("board_ply", "plywood", 0.16, 0.9, 1.0, 0.9)], bevel=0.002, layer="near")
     bars = Mesh()
     y = y0
     while y < y1:
@@ -244,6 +436,36 @@ def shelter() -> None:
         y += 0.733
     bars.box((back - 0.05, y0, 1.62), (back - 0.005, y1 - 0.1, 1.648))
     bars.build("ShelterBars", [paint], bevel=0.003, layer="near")
+
+
+def lamp() -> None:
+    """An enamel shade on a conduit under the shelter's front purlin. It has been dead since
+    16:47; its light is rendered apart (`render.py --light=lamp`)."""
+    x, y, top = LAMP
+    enamel = worn_paint("lamp_enamel", 0.085, 0.6)
+    inside = solid("lamp_inside", 0.62, 0.35, 0.0, 0.2, 20.0)
+    place = Matrix.Translation((x, y, top))
+    parts = Mesh()
+    parts.tube([(x, y, top + 0.30), (x, y, top + 0.06)], 0.009, 12)
+    parts.lathe([(0.034, 0.075), (0.036, 0.02), (0.044, 0.0)], 28, 0, place)
+    parts.lathe([(0.044, 0.0), (0.075, -0.018), (0.150, -0.075), (0.154, -0.083)], 40, 0, place)
+    parts.build("LampShade", [enamel], smooth=50.0, layer="near")
+    liner = Mesh()
+    liner.lathe([(0.154, -0.083), (0.148, -0.076), (0.072, -0.022), (0.030, -0.008)], 40, 0, place)
+    liner.build("LampLiner", [inside], smooth=50.0, layer="near")
+    conduit = Mesh()
+    conduit.tube([(x, y, top + 0.285), (x, 7.4, top + 0.285)], 0.008, 10)
+    conduit.build("LampConduit", [enamel], smooth=50.0, layer="near")
+    glass, n = new_material("lamp_bulb")
+    glow = n.add("ShaderNodeEmission", {"Color": (1.0, 1.0, 1.0, 1.0), "Strength": 0.0})
+    skin = n.add("ShaderNodeBsdfPrincipled", {"Base Color": (0.35, 0.35, 0.35, 1.0), "Roughness": 0.15})
+    both = n.add("ShaderNodeAddShader")
+    n.tree.links.new(glow.outputs[0], both.inputs[0])
+    n.tree.links.new(skin.outputs[0], both.inputs[1])
+    finish(glass, n, both.outputs[0])
+    bulb = Mesh()
+    bulb.lathe([(0.014, -0.015), (0.018, -0.032), (0.030, -0.055), (0.033, -0.075), (0.024, -0.096), (0.0, -0.106)], 24, 0, place)
+    bulb.build("LampBulb", [glass], smooth=80.0, layer="near")
 
 
 def _frosted(name: str) -> bpy.types.Material:
@@ -265,7 +487,11 @@ def bench() -> None:
     wood, n = new_material("bench_wood")
     pos = n.position()
     grain = n.noise(n.scaled(pos, (9.0, 0.55, 9.0)), 9.0, 7.0, 0.65)
-    value = n.math("MULTIPLY", n.ramp(grain, 0.3, 0.7, 0.55, 1.4), 0.050)
+    # Varnish survives at the ends; the middle is sat bare and grey.
+    _bx, along, _bz = n.axes()
+    sat = n.math("MULTIPLY", n.ramp(n.math("ABSOLUTE", n.math("SUBTRACT", along, 4.95)), 0.25, 0.75, 1.0, 0.0),
+                 n.ramp(n.noise(pos, 6.0, 5.0), 0.35, 0.6, 0.4, 1.0))
+    value = n.math("MULTIPLY", n.ramp(grain, 0.3, 0.7, 0.55, 1.4), n.mix(sat, 0.045, 0.15))
     relief = n.add("ShaderNodeBump", {"Height": grain, "Strength": 0.35, "Distance": 0.003})
     beads = n.add("ShaderNodeTexVoronoi", {"Vector": pos, "Scale": 95.0, "Randomness": 1.0}, feature="F1")
     size = n.noise(pos, 30.0, 2.0)
@@ -278,7 +504,7 @@ def bench() -> None:
     n.tree.links.new(drops.outputs[0], bsdf.inputs["Normal"])
     n.tree.links.new(drops.outputs[0], bsdf.inputs["Coat Normal"])
     finish(wood, n, bsdf.outputs[0])
-    iron = solid("bench_iron", 0.035, 0.32, 0.6, 0.3, 40.0, 0.35, 220.0, coat=0.4)
+    iron = worn_paint("bench_iron", 0.035, 0.8, 0.22)
     x0, x1, y0, y1 = -1.02, -0.56, 4.0, 5.75
     boards = Mesh()
     pitch = (x1 - x0) / 5.0
@@ -299,8 +525,7 @@ def bench() -> None:
 
 def stop_pole() -> None:
     """The stop post: a steel pipe with a plain enamel plate and the lit-from-behind rim of rain."""
-    paint = solid("pole_paint", 0.05, 0.3, 0.0, 0.3, 12.0, 0.15, 140.0, 0.4, coat=0.5)
-    enamel = solid("pole_enamel", 0.30, 0.22, 0.0, 0.25, 7.0, 0.1, 60.0, 0.3, coat=0.6)
+    paint = worn_paint("pole_paint", 0.05, 0.7, 0.4)
     x, y = -0.40, 6.1
     pole = Mesh()
     pole.tube([(x, y, 0.0), (x, y, 2.86)], 0.026, 20)
@@ -308,26 +533,85 @@ def stop_pole() -> None:
                Matrix.Translation((x, y, 0.0)))
     pole.lathe([(0.036, 0.16), (0.036, 0.05), (0.075, 0.035), (0.11, 0.03), (0.115, 0.0)], 24, 0,
                Matrix.Translation((x, y, 0.0)))
-    for z in (2.18, 2.70):
-        pole.box((x - 0.035, y - 0.034, z - 0.014), (x + 0.035, y + 0.034, z + 0.014))
     pole.build("StopPole", [paint], smooth=50.0, layer="near")
-    plate = Mesh()
-    plate.box((x - 0.17, y - 0.046, 2.12), (x + 0.17, y - 0.038, 2.76))
-    plate.build("StopPlateBack", [paint], bevel=0.003, layer="near")
+    arm = Mesh()  # The arm the plate hangs from, on the side of the street.
+    sx = SIGN_X
+    arm.tube([(x, y, SIGN_PIVOT), (sx + 0.17, y, SIGN_PIVOT)], 0.011, 14)
+    arm.tube([(x + 0.012, y, SIGN_PIVOT - 0.17), (x + 0.05, y, SIGN_PIVOT - 0.07), (x + 0.15, y, SIGN_PIVOT - 0.004)], 0.007, 10)
+    arm.box((x - 0.036, y - 0.036, SIGN_PIVOT - 0.02), (x + 0.036, y + 0.036, SIGN_PIVOT + 0.02))
+    arm.build("StopArm", [paint], smooth=50.0, layer="near")
+    links = Mesh()
+    for side in (-0.11, 0.11):
+        for k in range(2):
+            ring = [(sx + side + (0.0085 * math.cos(a) if k == 0 else 0.0), y + (0.0 if k == 0 else 0.0085 * math.cos(a)),
+                     SIGN_PIVOT - 0.018 - 0.020 * k + 0.013 * math.sin(a)) for a in [2 * math.pi * j / 14 for j in range(15)]]
+            links.tube(ring, 0.0028, 8, caps=False)
+    links.build("SignLinks", [solid("link_steel", 0.2, 0.35, 0.9)], smooth=60.0, layer="sign")
+    edge = Mesh()
+    edge.box((sx - 0.17, y - 0.006, SIGN_PIVOT - 0.66), (sx + 0.17, y + 0.004, SIGN_PIVOT - 0.045))
+    edge.build("SignBack", [worn_paint("sign_edge", 0.05, 0.9)], bevel=0.003, layer="sign")
     field = Mesh()
-    field.box((x - 0.15, y - 0.049, 2.24), (x + 0.15, y - 0.045, 2.74))
-    field.build("StopPlateField", [enamel], bevel=0.0015, layer="near")
+    field.box((sx - 0.157, y - 0.0085, SIGN_PIVOT - 0.645), (sx + 0.157, y - 0.0055, SIGN_PIVOT - 0.060))
+    field.build("SignField", [_enamel("sign_enamel", sx, SIGN_PIVOT)], bevel=0.0015, layer="sign")
     mark = Mesh()  # A tram, reduced to a sign: body, two windows left open, two wheels.
-    cx, cz, front = x, 2.50, y - 0.0505
-    for lo, hi in (((-0.085, 0.045), (0.085, 0.062)), ((-0.085, -0.055), (0.085, -0.004)),
-                   ((-0.085, -0.004), (-0.066, 0.045)), ((-0.009, -0.004), (0.009, 0.045)),
-                   ((0.066, -0.004), (0.085, 0.045)), ((-0.011, 0.062), (0.011, 0.078)),
-                   ((-0.055, 0.078), (0.055, 0.086))):
+    cx, cz, front = sx, SIGN_PIVOT - 0.29, y - 0.0095
+    for lo, hi in (((-0.095, 0.050), (0.095, 0.070)), ((-0.095, -0.062), (0.095, -0.004)),
+                   ((-0.095, -0.004), (-0.074, 0.050)), ((-0.010, -0.004), (0.010, 0.050)),
+                   ((0.074, -0.004), (0.095, 0.050)), ((-0.012, 0.070), (0.012, 0.087)),
+                   ((-0.062, 0.087), (0.062, 0.096))):
         mark.box((cx + lo[0], front, cz + lo[1]), (cx + hi[0], front + 0.004, cz + hi[1]))
-    for wx in (-0.045, 0.045):
-        ring = [(0.0145 * math.cos(2 * math.pi * k / 20), 0.0145 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-        mark.add([(cx + wx + a, front, cz - 0.074 + b) for a, b in ring], [tuple(range(20))])
-    mark.build("StopMark", [paint], smooth=None, layer="near")
+    for wx in (-0.050, 0.050):
+        ring = [(0.0165 * math.cos(2 * math.pi * k / 20), 0.0165 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
+        mark.add([(cx + wx + a, front, cz - 0.083 + b) for a, b in ring], [tuple(range(20))])
+    mark.box((sx - 0.120, front, SIGN_PIVOT - 0.545), (sx + 0.120, front + 0.004, SIGN_PIVOT - 0.535))
+    mark.build("SignMark", [solid("sign_ink", 0.02, 0.3)], smooth=None, layer="sign")
+
+
+def _enamel(name: str, x: float, top: float) -> bpy.types.Material:
+    """White enamel: chipped to iron round the fixings and the corners, streaked below them."""
+    mat, n = new_material(name)
+    pos = n.position()
+    px, _py, pz = n.axes()
+    across = n.math("ABSOLUTE", n.math("SUBTRACT", px, x))
+    corner = n.math("ADD", n.ramp(across, 0.09, 0.157, 0.0, 0.16), n.ramp(n.math("SUBTRACT", top, pz), 0.05, 0.20, 0.14, 0.0))
+    corner = n.math("ADD", corner, n.ramp(n.math("SUBTRACT", top, pz), 0.54, 0.65, 0.0, 0.12))
+    chip = n.ramp(n.math("ADD", n.noise(pos, 26.0, 5.0, 0.6), corner), 0.78, 0.80)
+    run = n.ramp(n.noise(n.scaled(pos, (1.0, 1.0, 0.05)), 42.0, 3.0), 0.48, 0.70, 1.0, 0.55)
+    run = n.mix(n.ramp(across, 0.05, 0.14), 1.0, run)
+    value = n.mix(chip, n.math("MULTIPLY", run, 0.44), 0.035)
+    relief = n.add("ShaderNodeBump", {"Height": n.math("SUBTRACT", 1.0, chip), "Strength": 0.6, "Distance": 0.002})
+    bsdf = n.add("ShaderNodeBsdfPrincipled", {"Base Color": n.grey(value), "Roughness": n.mix(chip, 0.16, 0.8)})
+    n.tree.links.new(relief.outputs[0], bsdf.inputs["Normal"])
+    return finish(mat, n, bsdf.outputs[0])
+
+
+def cup() -> None:
+    """A tea cup someone left on the bench, holding down a duty form (the form is live)."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(plan.ROOT, "game", "assets", "models", "tea_cups", "tea_cups.gltf"))
+    fresh = [o for o in bpy.data.objects if o not in before]
+    names = [o.name for o in fresh if o.type == "MESH"]
+    print("cup: parts %s" % names)
+    chosen = next((o for o in fresh if o.type == "MESH" and "cup" in o.name.lower()), None)
+    glaze = solid("cup_glaze", 0.46, 0.12, 0.0, 0.12, 30.0, coat=0.5)
+    if chosen is not None:
+        chosen.data = chosen.data.copy()
+        chosen.data.transform(chosen.matrix_world)
+        chosen.parent = None
+        points = [v.co for v in chosen.data.vertices]
+        low = Vector((min(p.x for p in points), min(p.y for p in points), min(p.z for p in points)))
+        high = Vector((max(p.x for p in points), max(p.y for p in points), max(p.z for p in points)))
+        middle = (low + high) * 0.5
+        print("cup: size %s" % (high - low))
+        chosen.matrix_world = Matrix.Translation(CUP) @ Matrix.Rotation(0.9, 4, "Z") @ Matrix.Scale(0.085 / max((high - low).x, (high - low).y), 4) \
+            @ Matrix.Translation((-middle.x, -middle.y, -low.z))
+        chosen.name = "Cup"
+        chosen["layer"] = "near"
+        chosen.data.materials.clear()
+        chosen.data.materials.append(glaze)
+        fresh.remove(chosen)
+    for obj in fresh:
+        bpy.data.objects.remove(obj)
 
 
 # --------------------------------------------------------------------------------- Bureau
@@ -346,7 +630,7 @@ def _hall_light(name: str, seen: float, reflected: float) -> bpy.types.Material:
 
 
 def bureau() -> None:
-    concrete = solid("bureau_concrete", 0.30, 0.8, 0.0, 0.3, 0.5, 0.0, 60.0, 0.45)
+    concrete = scanned("bureau_concrete", "concrete_cast", 0.30, 0.16, 1.5, 1.0, 0.55)
     dark = solid("bureau_dark", 0.05, 0.4, 0.0, 0.3, 0.8)
     pane = solid("bureau_glass", 0.012, 0.3, 0.0, 0.2, 1.0)
     dim = emitter("bureau_lit", 1.0, 0.33)
@@ -452,7 +736,7 @@ def bureau() -> None:
 # ------------------------------------------------------------------------------ clock tower
 
 def clock_tower() -> None:
-    concrete = solid("tower_concrete", 0.19, 0.8, 0.0, 0.3, 0.7, 0.0, 60.0, 0.5)
+    concrete = scanned("tower_concrete", "concrete_cast", 0.19, 0.20, 1.5, 1.0, 0.6)
     dark = solid("tower_dark", 0.035, 0.45, 0.2)
     face = emitter("tower_face", 1.0, 0.62)
     ink = solid("tower_ink", 0.010, 0.5)
@@ -496,8 +780,14 @@ def clock_tower() -> None:
     minute = -math.radians(47 * 6)
     marks.add([(-0.13, -0.42, 0.10), (0.13, -0.42, 0.10), (0.10, r * 0.56, 0.10), (0.0, r * 0.63, 0.10),
                (-0.10, r * 0.56, 0.10)], [(0, 1, 2, 3, 4)], 0, front @ Matrix.Rotation(hour, 4, "Z"))
-    marks.add([(-0.095, -0.5, 0.13), (0.095, -0.5, 0.13), (0.055, r * 0.86, 0.13), (0.0, r * 0.90, 0.13),
-               (-0.055, r * 0.86, 0.13)], [(0, 1, 2, 3, 4)], 0, front @ Matrix.Rotation(minute, 4, "Z"))
+    # The minute hand is live in the game: it strains. It keeps its own layer.
+    hand = Mesh()
+    hand.add([(-0.095, -0.5, 0.13), (0.095, -0.5, 0.13), (0.055, r * 0.86, 0.13), (0.0, r * 0.90, 0.13),
+              (-0.055, r * 0.86, 0.13)], [(0, 1, 2, 3, 4)], 0, front @ Matrix.Rotation(minute, 4, "Z"))
+    hand.build("MinuteHand", [ink], smooth=None, layer="hand")
+    centre = front @ Vector((0.0, 0.0, 0.13))
+    axis = (front.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
+    print("tower: clock centre %s axis %s" % (tuple(round(v, 4) for v in centre), tuple(round(v, 4) for v in axis)))
     marks.lathe([(0.0, 0.16), (0.2, 0.16), (0.2, 0.05)], 20, 0, front)
     marks.build("ClockMarks", [ink], smooth=None)
     # The low station wing the tower grows out of.
@@ -511,8 +801,8 @@ def clock_tower() -> None:
 
 def fronts() -> None:
     """Ordinary buildings along both pavements: recessed windows, sills, cornices, pipes."""
-    greys = [solid("front_a", 0.13, 0.8, 0.0, 0.3, 0.8, 0.0, 60.0, 0.5), solid("front_b", 0.08, 0.7, 0.0, 0.3, 0.9, 0.0, 60.0, 0.4),
-             solid("front_c", 0.18, 0.8, 0.0, 0.3, 0.7, 0.0, 60.0, 0.55)]
+    greys = [scanned("front_a", "plaster_painted", 0.13, 0.30, 1.6, 1.0, 0.6), scanned("front_b", "concrete_cast", 0.085, 0.26, 1.7, 1.0, 0.5),
+             scanned("front_c", "wall_paint_cracked", 0.18, 0.24, 1.2, 1.0, 0.6)]
     pane = solid("front_glass", 0.025, 0.1, 0.0, 0.2, 1.0)
     lit = emitter("front_lit", 1.0, 0.30)
     metal = solid("front_metal", 0.06, 0.5, 0.4)
@@ -551,7 +841,7 @@ def _front(side: float, line: float, y0: float, width: float, height: float, wal
         b = y0 + bay * pitch
         half = 0.32 if 0 < bay < bays else 0.42
         box(body, 0.0, max(b - half, y0), 0.0, 0.6, min(b + half, y0 + width), height - 0.9)
-    glass, bright, sills = Mesh(), Mesh(), Mesh()
+    glass, bright, sills, blinds = Mesh(), Mesh(), Mesh(), Mesh()
     for level in range(floors):
         z0 = 4.0 + level * floor
         box(body, 0.06, y0, z0 + 2.15, 0.6, y0 + width, z0 + floor)
@@ -559,6 +849,9 @@ def _front(side: float, line: float, y0: float, width: float, height: float, wal
             b0, b1 = y0 + bay * pitch + 0.32, y0 + (bay + 1) * pitch - 0.32
             target = bright if random.random() < 0.09 else glass
             box(target, 0.33, b0, z0 + 0.5, 0.37, b1, z0 + 2.15)
+            if random.random() < 0.55:  # A blind, let down as far as whoever sits there likes.
+                low = z0 + 2.15 - 1.6 * random.uniform(0.15, 1.0)
+                box(blinds, 0.31, b0 + 0.04, low, 0.33, b1 - 0.04, z0 + 2.15)
             box(body, 0.10, b0, z0 - 0.05, 0.5, b1, z0 + 0.5)
             box(sills, -0.06, b0 - 0.05, z0 + 0.46, 0.3, b1 + 0.05, z0 + 0.54)
             box(sills, 0.30, (b0 + b1) * 0.5 - 0.03, z0 + 0.5, 0.36, (b0 + b1) * 0.5 + 0.03, z0 + 2.15)
@@ -573,9 +866,16 @@ def _front(side: float, line: float, y0: float, width: float, height: float, wal
     body.build(name, [wall], bevel=0.03, segments=1)
     sills.build(name + "_sills", [wall], smooth=None)
     glass.build(name + "_glass", [pane], smooth=None)
+    if blinds.verts:
+        blinds.build(name + "_blinds", [_blind()], smooth=None)
     if bright.verts:
         bright.build(name + "_lit", [lit], smooth=None)
     pipe.build(name + "_pipe", [metal], smooth=50.0)
+
+
+def _blind() -> bpy.types.Material:
+    known = bpy.data.materials.get("blind")
+    return known if known is not None else solid("blind", 0.16, 0.7, 0.0, 0.35, 0.5)
 
 
 def wires() -> None:

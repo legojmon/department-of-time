@@ -94,14 +94,29 @@ def lights() -> None:
     scene.objects.link(obj)
 
 
+def shelter_lamp() -> None:
+    """The bulb's light. Dark unless `render.py --light=lamp` asks for it."""
+    data = bpy.data.lights.new("Lamp", "SPOT")
+    data.energy = 0.0
+    data.spot_size = math.radians(150)
+    data.spot_blend = 0.55
+    data.shadow_soft_size = 0.032
+    obj = bpy.data.objects.new("Lamp", data)
+    obj.location = (street.LAMP[0], street.LAMP[1], street.LAMP[2] - 0.112)
+    bpy.context.scene.collection.objects.link(obj)
+
+
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     camera()
     sky()
     lights()
+    shelter_lamp()
     street.ground()
     street.shelter()
     street.bench()
+    street.lamp()
+    street.cup()
     street.stop_pole()
     street.bureau()
     street.clock_tower()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import os
 import random
 from typing import Iterable, Sequence
 
@@ -155,6 +156,33 @@ class Nodes:
         return self.add("ShaderNodeTexNoise", {"Vector": vector, "Scale": scale, "Detail": detail,
                                                "Roughness": rough}).outputs[0]
 
+    def scan(self, name: str, scale: float, part: str = "albedo"):
+        """Grey of a scanned CC0 material (game/assets/materials), projected from three sides."""
+        path = os.path.join(plan.ROOT, "game", "assets", "materials", name, "%s_%s.jpg" % (name, part))
+        image = bpy.data.images.load(path, check_existing=True)
+        if part != "albedo":
+            image.colorspace_settings.name = "Non-Color"
+        node = self.add("ShaderNodeTexImage", projection="BOX", projection_blend=0.25)
+        node.image = image
+        self.tree.links.new(self.scaled(self.position(), (scale, scale, scale)), node.inputs[0])
+        if part == "albedo":
+            grey = self.add("ShaderNodeRGBToBW")
+            self.tree.links.new(node.outputs[0], grey.inputs[0])
+            return grey.outputs[0]
+        split = self.add("ShaderNodeSeparateColor")
+        self.tree.links.new(node.outputs[0], split.inputs[0])
+        return split.outputs[1]  # Roughness of the packed occlusion, roughness, metalness.
+
+    def axes(self):
+        """X, Y and Z of the shaded point."""
+        split = self.add("ShaderNodeSeparateXYZ")
+        self.tree.links.new(self.position(), split.inputs[0])
+        return split.outputs[0], split.outputs[1], split.outputs[2]
+
+    def mix(self, fac, a, b):
+        """a where fac is 0, b where it is 1."""
+        return self.math("ADD", self.math("MULTIPLY", a, self.math("SUBTRACT", 1.0, fac)), self.math("MULTIPLY", b, fac))
+
     def position(self):
         return self.add("ShaderNodeNewGeometry").outputs["Position"]
 
@@ -174,7 +202,7 @@ class Nodes:
         return node.outputs[0]
 
 
-HAZE_LENGTH = 84.0
+HAZE_LENGTH = 104.0
 HAZE_LOW = 0.165
 HAZE_HIGH = 0.045
 HAZE_TOP = 34.0
@@ -240,6 +268,41 @@ def solid(name: str, grey: float, rough: float, metal: float = 0.0, vary: float 
                                           "Distance": 0.004})
         n.tree.links.new(relief.outputs[0], bsdf.inputs["Normal"])
     return finish(mat, n, bsdf.outputs[0])
+
+
+def scanned(name: str, source: str, grey: float, scale: float, contrast: float = 1.0, rough: float = 1.0,
+            streaks: float = 0.0, relief: float = 0.4) -> bpy.types.Material:
+    """A scanned surface brought to the grey it has in this light, with rain streaks."""
+    mat, n = new_material(name)
+    tone = n.scan(source, scale)
+    average = _average(source)
+    value = n.math("ADD", 1.0, n.math("MULTIPLY", n.math("SUBTRACT", n.math("DIVIDE", tone, average), 1.0), contrast))
+    value = n.math("MULTIPLY", n.math("MAXIMUM", value, 0.08), grey)
+    if streaks > 0.0:
+        run = n.noise(n.scaled(n.position(), (3.1, 3.1, 0.12)), 2.4, 5.0, 0.6)
+        value = n.math("MULTIPLY", value, n.ramp(run, 0.35, 0.7, 1.0 - streaks, 1.0))
+    bump = n.add("ShaderNodeBump", {"Height": tone, "Strength": relief, "Distance": 0.01})
+    bsdf = n.add("ShaderNodeBsdfPrincipled", {"Base Color": n.grey(value),
+                                              "Roughness": n.math("MULTIPLY", n.scan(source, scale, "orm"), rough)})
+    n.tree.links.new(bump.outputs[0], bsdf.inputs["Normal"])
+    return finish(mat, n, bsdf.outputs[0])
+
+
+_averages: dict[str, float] = {}
+
+
+def _average(source: str) -> float:
+    """Mean linear grey of a scan's colour."""
+    if source not in _averages:
+        path = os.path.join(plan.ROOT, "game", "assets", "materials", source, source + "_albedo.jpg")
+        image = bpy.data.images.load(path, check_existing=True)
+        small = image.copy()
+        small.scale(32, 32)
+        pixels = list(small.pixels)
+        bpy.data.images.remove(small)
+        grey = [((0.2126 * pixels[k] + 0.7152 * pixels[k + 1] + 0.0722 * pixels[k + 2]) ** 2.2) for k in range(0, len(pixels), 4)]
+        _averages[source] = max(sum(grey) / len(grey), 0.01)
+    return _averages[source]
 
 
 def emitter(name: str, grey: float, strength: float, haze: bool = True) -> bpy.types.Material:

@@ -21,7 +21,7 @@ uniform vec4 band_color : source_color = vec4(0.157, 0.376, 0.392, 1.0);
 uniform float lift_px = 62.0;
 uniform float seed = 0.0;
 
-const vec2 LIGHT = vec2(0.72, -0.69);
+const vec2 LIT_FROM = vec2(0.72, -0.69);
 
 float rect_shadow(vec2 p, vec2 box, float soft) {
 	float d = ui_rect_sdf(p, box, 3.0);
@@ -102,7 +102,7 @@ void fragment() {
 		board_col *= 0.72 + 0.62 * clamp(across.x * 0.55 + (1.0 - across.y) * 0.6, 0.0, 1.0);
 		// Rounded edge: bright where it faces the light, handled bare in places.
 		float rim = smoothstep(-4.0, -0.6, board_d);
-		float facing = dot(slope, LIGHT);
+		float facing = dot(slope, LIT_FROM);
 		board_col *= 1.0 + rim * facing * 0.85;
 		board_col += rim * smoothstep(0.45, 0.8, ui_fbm(g * 0.07 + 9.0)) * 0.05;
 		col = mix(board_tone * 0.34, board_col, board);
@@ -146,7 +146,7 @@ void fragment() {
 		light *= 1.0 + 0.012 * sin(at.y * 7.0 + at.x * 1.6 + seed) * smoothstep(0.1, 0.5, at.y);
 		page *= light;
 		page *= 1.0 - 0.10 * (1.0 - smoothstep(0.0, 9.0, -form_d)) * (0.4 + 0.9 * ui_value_noise(p * 0.07 + seed));
-		page += (1.0 - smoothstep(0.4, 1.5, -form_d)) * 0.05 * step(0.0, dot(form_slope, LIGHT));
+		page += (1.0 - smoothstep(0.4, 1.5, -form_d)) * 0.05 * step(0.0, dot(form_slope, LIT_FROM));
 	}
 	col = mix(col, page, form);
 	alpha = max(alpha, form);

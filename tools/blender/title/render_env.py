@@ -36,5 +36,8 @@ settings.file_format = "OPEN_EXR"
 settings.color_mode = "RGB"
 settings.color_depth = "16"
 settings.exr_codec = "ZIP"
+for obj in scene.objects:
+    if obj.name.startswith("Lamp"):
+        obj.visible_camera = False
 scene.render.filepath = os.path.join(plan.WORK, "env")
 bpy.ops.render.render(write_still=True)
