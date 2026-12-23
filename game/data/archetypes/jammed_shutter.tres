@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ObjectArchetype" format=3 uid="uid://dg8c3ppm1igq0"]
+
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline_event.gd" id="1_event"]
+[ext_resource type="Script" path="res://sim/time_exchange/lifeline.gd" id="2_line"]
+[ext_resource type="Script" path="res://core/data/object_archetype.gd" id="3_archetype"]
+
+[sub_resource type="Resource" id="Resource_jammed"]
+script = ExtResource("1_event")
+at_ms = 64800001
+id = &"jammed"
+label_key = "event.jammed_shutter.jammed"
+
+[sub_resource type="Resource" id="Resource_line"]
+script = ExtResource("2_line")
+life_ms = 216000000
+events = Array[ExtResource("1_event")]([SubResource("Resource_jammed")])
+
+[resource]
+script = ExtResource("3_archetype")
+id = &"jammed_shutter"
+display_name_key = "object.jammed_shutter.name"
+kind = 3
+scale = 1
+lifeline = SubResource("Resource_line")
+default_age = "30h"
+scene_path = "res://stages/playtest/playtest_ledge.tscn"
+dominant_color = Color(0.27, 0.47, 0.55, 1)

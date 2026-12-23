@@ -73,26 +73,7 @@ static func apply_quality(room: Node3D, env: Environment, quality: Quality) -> v
 
 
 static func build_signage(parent: Node3D) -> void:
-	var room_number: Label3D = text_label(
-		parent, "B1-07", PlaytestRoom.DISPLAY_FONT, 900, Color(0.2, 0.2, 0.2)
-	)
-	room_number.position = Vector3(PlaytestRoom.HALF_WIDTH - 0.02, 5.6, -2.0)
-	room_number.rotation = Vector3(0.0, -PI * 0.5, 0.0)
-	var room_title: Label3D = text_label(
-		parent, "신입교육 시험실  ·  시간관리국 지하 1층", PlaytestRoom.BODY_FONT, 120, Color(0.2, 0.2, 0.2)
-	)
-	room_title.position = Vector3(PlaytestRoom.HALF_WIDTH - 0.02, 3.7, -2.0)
-	room_title.rotation = Vector3(0.0, -PI * 0.5, 0.0)
-	var rule: Label3D = text_label(
-		parent, "시간은 만들어지지 않는다. 옮겨질 뿐이다.", PlaytestRoom.BODY_FONT, 96, Color(0.22, 0.22, 0.22)
-	)
-	rule.position = Vector3(-4.6, 4.2, PlaytestRoom.HALF_LENGTH - 0.02)
-	rule.rotation = Vector3(0.0, PI, 0.0)
-	var course: Label3D = text_label(
-		parent, "도약 시험 구역", PlaytestRoom.BODY_FONT, 110, Color(0.62, 0.5, 0.12)
-	)
-	course.position = Vector3(PlaytestRoom.HALF_WIDTH - 0.02, 2.4, 6.0)
-	course.rotation = Vector3(0.0, -PI * 0.5, 0.0)
+	room_number(parent, "07", Vector3(PlaytestRoom.HALF_WIDTH - 0.012, 5.0, 2.0))
 	# Safety hatching on the floor in front of the exit.
 	var yellow: StandardMaterial3D = PlaytestKit.plain_material(Color(0.78, 0.6, 0.1), 0.7)
 	for index: int in 9:
@@ -132,11 +113,6 @@ static func build_observation_window(parent: Node3D) -> void:
 			frame,
 			PlaytestKit.NO_COLLISION
 		)
-	var sign_label: Label3D = text_label(
-		parent, "관찰실", PlaytestRoom.BODY_FONT, 90, Color(0.3, 0.3, 0.3)
-	)
-	sign_label.position = centre + Vector3(-2.6, 1.25, -0.02)
-	sign_label.rotation = Vector3(0.0, PI, 0.0)
 
 
 static func build_furniture(room: Node3D) -> void:
@@ -156,11 +132,6 @@ static func build_furniture(room: Node3D) -> void:
 				Vector3(0.05, 0.72, 0.05),
 				leg
 			)
-	var card: Label3D = text_label(
-		furniture, "교육용 시료 — 생일 케이크", PlaytestRoom.BODY_FONT, 40, Color(0.15, 0.15, 0.15)
-	)
-	card.position = table_centre + Vector3(0.0, 0.79, 0.3)
-	card.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
 
 
 static func build_lights(room: Node3D) -> void:
@@ -210,6 +181,16 @@ static func build_lights(room: Node3D) -> void:
 	table_lamp.spot_angle = 22.0
 	table_lamp.shadow_enabled = true
 	lights.add_child(table_lamp)
+
+
+## The room's number stencilled once on the east wall. Rooms carry no written explanations:
+## what a room is and what it asks for is on the display and in the objects themselves.
+static func room_number(parent: Node3D, number: String, at: Vector3) -> void:
+	var label: Label3D = text_label(
+		parent, number, PlaytestRoom.DISPLAY_FONT, 760, Color(0.24, 0.24, 0.24)
+	)
+	label.position = at
+	label.rotation = Vector3(0.0, -PI * 0.5, 0.0)
 
 
 static func text_label(
