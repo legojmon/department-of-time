@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://bl4uei3xemrwt"]
+
+[ext_resource type="Script" path="res://entities/components/port_fitting.gd" id="1_s41y7"]
+[ext_resource type="Material" path="res://rendering/materials/brass.tres" id="2_yhr6n"]
+[ext_resource type="Material" path="res://rendering/materials/dark_enamel.tres" id="3_57rfr"]
+[ext_resource type="Material" path="res://rendering/materials/pilot_lens.tres" id="4_v5wlf"]
+[ext_resource type="Material" path="res://rendering/materials/tag_enamel.tres" id="5_2qb88"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cd1wk"]
+top_radius = 0.06
+bottom_radius = 0.062
+height = 0.012
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_idm0v"]
+top_radius = 0.026
+bottom_radius = 0.034
+height = 0.05
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_nrlj2"]
+inner_radius = 0.024
+outer_radius = 0.036
+rings = 32
+ring_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0dte4"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.004
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_4w5kr"]
+inner_radius = 0.009
+outer_radius = 0.0135
+rings = 24
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_kkl37"]
+radius = 0.0105
+height = 0.0105
+radial_segments = 24
+rings = 8
+is_hemisphere = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4fneo"]
+top_radius = 0.0012
+bottom_radius = 0.0012
+height = 0.03
+radial_segments = 6
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_uexq1"]
+size = Vector3(0.058, 0.024, 0.0018)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vmqi4"]
+size = Vector3(0.05, 0.017, 0.0006)
+
+[node name="PortFitting" type="Node3D" unique_id=127591110]
+script = ExtResource("1_s41y7")
+
+[node name="Flange" type="MeshInstance3D" parent="." unique_id=1790231747]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.006)
+layers = 2
+material_override = ExtResource("2_yhr6n")
+gi_mode = 2
+mesh = SubResource("CylinderMesh_cd1wk")
+
+[node name="Nozzle" type="MeshInstance3D" parent="." unique_id=286180505]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.037)
+layers = 2
+material_override = ExtResource("2_yhr6n")
+gi_mode = 2
+mesh = SubResource("CylinderMesh_idm0v")
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=938861704]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.06)
+layers = 2
+material_override = ExtResource("2_yhr6n")
+gi_mode = 2
+mesh = SubResource("TorusMesh_nrlj2")
+
+[node name="Bore" type="MeshInstance3D" parent="." unique_id=1577907744]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0.0625)
+layers = 2
+material_override = ExtResource("3_57rfr")
+gi_mode = 2
+mesh = SubResource("CylinderMesh_0dte4")
+
+[node name="LensBezel" type="MeshInstance3D" parent="." unique_id=1571223623]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.043, 0.013)
+layers = 2
+material_override = ExtResource("2_yhr6n")
+gi_mode = 2
+mesh = SubResource("TorusMesh_4w5kr")
+
+[node name="Lens" type="MeshInstance3D" parent="." unique_id=151658029]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.043, 0.012)
+layers = 2
+material_override = ExtResource("4_v5wlf")
+cast_shadow = 0
+gi_mode = 2
+mesh = SubResource("SphereMesh_kkl37")
+
+[node name="Tag" type="Node3D" parent="." unique_id=114870268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.088, 0.003)
+
+[node name="Chain" type="MeshInstance3D" parent="Tag" unique_id=1136712642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, -0.0005)
+layers = 2
+material_override = ExtResource("2_yhr6n")
+gi_mode = 2
+mesh = SubResource("CylinderMesh_4fneo")
+
+[node name="Plate" type="MeshInstance3D" parent="Tag" unique_id=111596717]
+layers = 2
+material_override = ExtResource("2_yhr6n")
+gi_mode = 2
+mesh = SubResource("BoxMesh_uexq1")
+
+[node name="Face" type="MeshInstance3D" parent="Tag" unique_id=408506814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0011)
+layers = 2
+material_override = ExtResource("5_2qb88")
+gi_mode = 2
+mesh = SubResource("BoxMesh_vmqi4")
+
+[node name="Number" type="Label3D" parent="Tag" unique_id=1120681478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0016)
+layers = 2
+pixel_size = 0.00012
+shaded = true
+double_sided = false
+modulate = Color(0.03137255, 0.09019608, 0.11372549, 1)
+text = "No. 0000"
+font_size = 96
+outline_size = 0
