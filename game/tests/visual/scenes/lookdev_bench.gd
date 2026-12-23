@@ -1,14 +1,16 @@
 extends Node
 ## Frame-time benchmark of the look-development room. Run on a hidden desktop with v-sync off:
 ## [codeblock]
-## tools\hidden.ps1 <godot console exe> --path game --rendering-driver vulkan --resolution 1280x720 --disable-vsync \
+## tools\hidden.ps1 <godot console exe> --path game --rendering-driver vulkan \
+##       --resolution 1280x720 --disable-vsync \
 ##       res://tests/visual/scenes/lookdev_bench.tscn -- --tier=default --frames=600
 ## [/codeblock]
 ## Warms up (pipeline compilation, reflection probe), then measures every frame's wall time
 ## and the root viewport's measured CPU and GPU render time, prints min / p05 / median / p95 /
 ## p99 and quits. The low end matters when another program shares the GPU: the median then
 ## includes the time this process waited for it. A busy CPU matters just as much on an
-## integrated GPU, which shares its power budget: compare runs only on a calm machine. Budget: 16.7 ms at 1280x720 on the Default tier.
+## integrated GPU, which shares its power budget: compare runs only on a calm machine.
+## Budget: 16.7 ms at 1280x720 on the Default tier.
 ## [br][br]
 ## With [code]--costs[/code] it instead prints what each feature costs: every feature is
 ## switched off in turn, always next to a fresh measurement of the full room, and the median
