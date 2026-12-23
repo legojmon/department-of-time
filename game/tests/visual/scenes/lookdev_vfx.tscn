@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://v5metpx5eycx"]
+
+[ext_resource type="Script" path="res://tests/visual/scenes/lookdev_vfx.gd" id="1_vfx"]
+
+[node name="LookdevVfx" type="Node3D"]
+script = ExtResource("1_vfx")

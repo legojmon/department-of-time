@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bs334121h6imo"]
+
+[ext_resource type="PackedScene" path="res://tests/visual/scenes/lookdev_room.tscn" id="1_room"]
+
+[node name="LookdevRoom" instance=ExtResource("1_room")]
+view = 1
