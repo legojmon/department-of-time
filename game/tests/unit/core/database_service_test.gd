@@ -20,10 +20,26 @@ func after_test() -> void:
 
 
 func test_autoload_serves_the_shipped_definitions() -> void:
-	assert_array(Database.archetype_ids()).is_equal(
-		[&"birthday_cake", &"fallen_cabinet", &"seized_shutter", &"wall_clock", &"wearer"]
+	(
+		assert_array(Database.archetype_ids())
+		. is_equal(
+			[
+				&"birthday_cake",
+				&"blank_reel",
+				&"fallen_cabinet",
+				&"ice_floor",
+				&"jammed_shutter",
+				&"leaning_locker",
+				&"seized_shutter",
+				&"supply_clock",
+				&"wall_clock",
+				&"wearer",
+			]
+		)
 	)
-	assert_array(Database.stage_ids()).is_equal([&"edu_01", &"playtest_wearer"])
+	assert_array(Database.stage_ids()).is_equal(
+		[&"edu_01", &"playtest_ice", &"playtest_ledge", &"playtest_wearer"]
+	)
 	var cabinet: ObjectArchetype = Database.archetype(&"fallen_cabinet")
 	assert_str(cabinet.id).is_equal("fallen_cabinet")
 	var stage: StageDef = Database.stage(&"edu_01")
