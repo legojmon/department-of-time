@@ -78,8 +78,8 @@ func _title_shots() -> void:
 	if _only.has("title"):
 		await _shoot("title")
 	if _only.has("settings"):
-		title.settings_menu().open()
-		await _seconds(0.6)
+		title.choose(TitleMenu.Item.SETTINGS)
+		await _seconds(1.2)
 		await _shoot("settings")
 		title.settings_menu().close()
 		await _seconds(0.4)
@@ -118,17 +118,23 @@ func _pause_shots() -> void:
 	await _shoot("pause")
 
 
+## The street as the title shows it, without the title.
 func _still() -> void:
-	var scene: TitleScene = (
-		(load("res://ui/title_scene/title_scene.tscn") as PackedScene).instantiate() as TitleScene
-	)
+	var title: TitleMenu = _open_title()
+	var slot: SubViewport = title.background_viewport()
+	var scene: TitleScene = slot.get_child(0) as TitleScene
 	scene.hold_still = true
-	get_viewport().msaa_3d = Viewport.MSAA_8X
-	add_child(scene)
+	var picture: CanvasItem = title.get_node(^"BackgroundSlot") as CanvasItem
+	(picture.material as ShaderMaterial).set_shader_parameter(&"shade", 0.0)
+	for part: Node in title.get_children():
+		if part is CanvasItem and part != picture:
+			(part as CanvasItem).visible = false
+	await _seconds(0.3)
 	scene.apply_tier(TitleScene.Tier.HIGH)
+	slot.msaa_3d = Viewport.MSAA_8X
 	await _seconds(0.5)
 	await _shoot("still")
-	scene.queue_free()
+	title.queue_free()
 
 
 func _bench() -> void:

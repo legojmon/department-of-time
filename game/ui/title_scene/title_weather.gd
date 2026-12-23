@@ -209,7 +209,7 @@ func _build_near_rain() -> void:
 	var random: RandomNumberGenerator = _random(47)
 	var most: int = NEAR_COUNT[2]
 	var entries: Array[Dictionary] = []
-	for index: int in most - 14:
+	for index: int in most - 13:
 		var depth: float = 0.42 + 2.1 * pow(random.randf(), 1.4)
 		var at: Vector3 = _through_frame(random.randf_range(0.42, 1.0), random.randf(), depth)
 		(
@@ -226,11 +226,10 @@ func _build_near_rain() -> void:
 	# Placed by hand: the few that carry the foreground.
 	for big: Array in [
 		[Vector2(0.905, 0.60), 0.52, 0.0098, 0.0],
-		[Vector2(0.515, 0.215), 0.62, 0.0082, 0.0],
+		[Vector2(0.695, 0.165), 0.62, 0.0082, 0.0],
 		[Vector2(0.800, 0.845), 0.58, 0.0076, 0.0],
 		[Vector2(0.575, 0.690), 0.80, 0.0070, 0.0],
 		[Vector2(0.962, 0.330), 0.44, 0.0084, 0.25],
-		[Vector2(0.420, 0.900), 0.40, 0.0086, 0.45],
 	]:
 		var spot: Vector2 = big[0]
 		var away: float = big[1]

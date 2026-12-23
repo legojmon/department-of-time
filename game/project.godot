@@ -16,6 +16,9 @@ config/version="0.1.0"
 run/main_scene="res://app/app.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="DepartmentOfTime"
+boot_splash/bg_color=Color(0.01, 0.01, 0.01, 1)
+boot_splash/image="res://app/splash/splash.png"
+boot_splash/stretch_mode=4
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 

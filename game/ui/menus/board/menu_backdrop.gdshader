@@ -4,10 +4,10 @@ shader_type canvas_item;
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform vec3 ink : source_color = vec3(0.016, 0.027, 0.033);
-uniform float amount = 0.40;
+uniform float amount = 0.34;
 uniform float drained = 0.92;
 // Radius of the blur as a part of the screen's height.
-uniform float radius = 0.021;
+uniform float radius = 0.010;
 
 void fragment() {
 	vec2 aspect = vec2(SCREEN_PIXEL_SIZE.x / SCREEN_PIXEL_SIZE.y, 1.0);

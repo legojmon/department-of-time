@@ -39,7 +39,7 @@ const FORM_WIDTH: float = 580.0
 ## Space between the lettering and the form; the clipboard's head stands in it.
 const FORM_GAP: float = 92.0
 ## Left edge of the title block and the form.
-const LEFT: float = 140.0
+const LEFT: float = 124.0
 ## Pixels of the 3D picture for each pixel of the window, by quality tier.
 const RENDER_SCALES: Array[float] = [0.67, 1.0, 1.0]
 const RENDER_MSAA: Array[Viewport.MSAA] = [
