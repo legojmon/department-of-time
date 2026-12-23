@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends Control
-## The pause screen: the room blurs and dims behind a small paper slip, "근무 중단", that
+## The pause screen: the room blurs and drains behind a slip on a clipboard, "근무 중단", that
 ## names the room on hold and offers 근무 재개 / 환경설정 / 조퇴 as lines of the same kind of
 ## form as the title. A seal is struck on the chosen line before the choice is carried out.
 ## [br][br]
@@ -24,7 +24,7 @@ const ITEM_KEYS: Array[String] = ["menu.pause.resume", "menu.pause.settings", "m
 
 var _dim: ColorRect
 var _slip_holder: Control
-var _slip: BureauPanel
+var _slip: DutyBoard
 var _place: Label
 var _rows: Array[FormRow] = []
 var _settings: SettingsMenu
@@ -40,7 +40,7 @@ func _ready() -> void:
 	UiText.ensure_translations()
 	if theme == null:
 		theme = UiStyle.theme()
-	_dim = UiBuild.dimmer(0.56, 3.0)
+	_dim = DutyBoard.backdrop()
 	add_child(_dim)
 	_build_slip()
 	_settings = SettingsMenu.new()
@@ -54,6 +54,16 @@ func _ready() -> void:
 	_dim.modulate.a = 0.0
 	UiMotion.fade(_dim, 1.0, UiStyle.MOTION_BASE)
 	UiMotion.slide_in(_slip, Vector2(0.0, 28.0), UiStyle.MOTION_SLOW)
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	var view: Vector2 = size.max(Vector2.ONE)
+	var target: Vector2 = ((get_local_mouse_position() / view - Vector2(0.5, 0.5)) * 2.0).clamp(
+		-Vector2.ONE, Vector2.ONE
+	)
+	_slip.lean = _slip.lean.lerp(target, 1.0 - exp(-delta * 3.0))
 
 
 ## Shows [param place] (already translated, for example "B1 · 제1교육실") under the heading;
@@ -82,12 +92,9 @@ func _build_slip() -> void:
 	_slip_holder = Control.new()
 	_slip_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_slip_holder)
-	_slip = BureauPanel.new()
-	_slip.surface = BureauPanel.Surface.PAPER
+	_slip = DutyBoard.new()
 	_slip.grain_seed = 63.0
-	_slip.shadow_px = 30.0
-	_slip.band_px = 10.0
-	_slip.padding = Vector4(40.0, 40.0, 40.0, 30.0)
+	_slip.padding = Vector4(40.0, 62.0, 40.0, 30.0)
 	_slip.custom_minimum_size = Vector2(SLIP_WIDTH, 0.0)
 	_slip_holder.add_child(_slip)
 	var column: VBoxContainer = UiBuild.vbox(0)

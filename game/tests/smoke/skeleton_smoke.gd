@@ -301,6 +301,9 @@ func _check_stage_director() -> void:
 func _check_app_flow() -> void:
 	var app: App = (load("res://app/app.tscn") as PackedScene).instantiate() as App
 	app.options = LaunchOptions.parse(["--start=edu_01"])
+	_check(ResourceLoader.exists(app.start_scene), "start scene exists: %s" % app.start_scene)
+	# That scene would replace this one; the flow below goes through the stage loader.
+	app.start_scene = ""
 	add_child(app)
 	_check(await _wait_for_state(app, App.State.PLAYING), "--start reaches PLAYING")
 	var notice: PlaceholderScreen = app.session_view() as PlaceholderScreen
@@ -324,7 +327,12 @@ func _check_app_flow() -> void:
 		app.state() == App.State.TITLE and app.session_view() == null,
 		"back to TITLE ends the session"
 	)
-	_check(app.interface.has_node(^"Placeholder"), "title placeholder shown")
+	var title: TitleMenu = app.interface.get_node_or_null(^"TitleMenu") as TitleMenu
+	_check(title != null, "title menu shown")
+	_check(
+		title != null and title.background_viewport().get_child_count() == 1,
+		"title menu shows its scene"
+	)
 	app.start_game()
 	_check(app.state() == App.State.LOADING, "start_game enters LOADING")
 	_check(await _wait_for_state(app, App.State.PLAYING), "start stage reached from the title")

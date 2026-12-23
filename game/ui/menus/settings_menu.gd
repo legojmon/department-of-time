@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends Control
-## The settings request form: one paper sheet over the dimmed screen with four sections
+## The settings request form: one form on a clipboard over the blurred screen with four sections
 ## (화면, 소리, 조작, 표시). Every field writes to the [code]Settings[/code] autoload as soon
 ## as it changes, so the effect shows at once (quality emits [code]quality_changed[/code]
 ## through Settings, the UI scale and language apply live). Closing submits the form: the
@@ -30,7 +30,7 @@ var _syncing: bool = false
 var _writing: bool = false
 var _dim: ColorRect
 var _board: Control
-var _sheet: BureauPanel
+var _sheet: DutyBoard
 var _quality: TickChoice
 var _language: TickChoice
 var _sliders: Dictionary[StringName, GaugeSlider] = {}
@@ -55,6 +55,16 @@ func _ready() -> void:
 	_link_focus()
 	_sync_from_settings()
 	Settings.changed.connect(_on_settings_changed)
+
+
+func _process(delta: float) -> void:
+	if not _open:
+		return
+	var view: Vector2 = size.max(Vector2.ONE)
+	var target: Vector2 = ((get_local_mouse_position() / view - Vector2(0.5, 0.5)) * 2.0).clamp(
+		-Vector2.ONE, Vector2.ONE
+	)
+	_sheet.lean = _sheet.lean.lerp(target, 1.0 - exp(-delta * 3.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -138,16 +148,14 @@ func fields() -> Array[Control]:
 
 
 func _build() -> void:
-	_dim = UiBuild.dimmer(0.62, 3.0)
+	_dim = DutyBoard.backdrop()
 	add_child(_dim)
 	_board = Control.new()
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_board)
-	_sheet = BureauPanel.new()
-	_sheet.surface = BureauPanel.Surface.PAPER
+	_sheet = DutyBoard.new()
 	_sheet.grain_seed = 31.0
-	_sheet.shadow_px = 30.0
-	_sheet.padding = Vector4(60.0, 50.0, 60.0, 40.0)
+	_sheet.padding = Vector4(60.0, 66.0, 60.0, 40.0)
 	_sheet.custom_minimum_size = Vector2(SHEET_WIDTH, 0.0)
 	_board.add_child(_sheet)
 	var column: VBoxContainer = UiBuild.vbox(0)

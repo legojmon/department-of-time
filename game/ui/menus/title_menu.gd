@@ -1,11 +1,13 @@
 class_name TitleMenu
 extends Control
-## The start screen (doc 20 §4). A live 3D scene fills the background slot, muted and
-## darkened towards the left; until one is set, a still procedural room tone stands in.
-## On the left the bureau's name in official type, the narrow English line and its seal;
-## below, the menu is one duty approval form whose lines are 출근 / 이어서 근무 / 환경설정 /
-## 퇴근. Choosing a line strikes a seal in its cell, and the choice is carried out once the
-## seal has landed.
+## The start screen (doc 20 §4). A live 3D scene fills the background slot ([TitleScene], the
+## frozen street); until one is set, a still procedural room tone stands in. On the left the
+## bureau's name in official type and the narrow English line; below, on a clipboard, one duty
+## approval form whose lines are 출근 / 이어서 근무 / 환경설정 / 퇴근. Choosing a line strikes
+## a seal in its cell, and the choice is carried out once the seal has landed.
+## [br][br]
+## 출근 does one thing more: as the seal lands, time runs in the street for
+## [constant RUN_S], and the screen cuts to black before the game is asked for.
 ## [br][br]
 ## The App shell connects [signal start_requested] and [signal quit_requested];
 ## [signal continue_requested] falls back to [signal start_requested] while nothing listens.
@@ -22,27 +24,41 @@ enum Item { START, CONTINUE, SETTINGS, QUIT }
 
 ## Seconds between the seal and the choice being carried out.
 const CHOICE_DELAY_S: float = 0.26
+## Seconds the rain falls after 출근, starting as the seal lands.
+const RUN_S: float = 0.62
 ## How many times the protagonist has started a first day, today included.
 const FIRST_SHIFT_COUNT: int = 1848
 ## Save slot that 이어서 근무 continues.
 const CONTINUE_SLOT: int = 0
 ## Width of the approval form.
-const FORM_WIDTH: float = 600.0
+const FORM_WIDTH: float = 580.0
+## Space between the lettering and the form; the clipboard's head stands in it.
+const FORM_GAP: float = 92.0
 ## Left edge of the title block and the form.
-const LEFT: float = 132.0
+const LEFT: float = 140.0
+## Pixels of the 3D picture for each pixel of the window, by quality tier.
+const RENDER_SCALES: Array[float] = [0.67, 1.0, 1.0]
+const RENDER_MSAA: Array[Viewport.MSAA] = [
+	Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X
+]
+## Shift of the lettering against the picture as the pointer moves, in interface pixels.
+const LETTER_SHIFT: Vector2 = Vector2(-3.0, -2.0)
 const ITEM_KEYS: Array[String] = [
 	"menu.title.start", "menu.title.continue", "menu.title.settings", "menu.title.quit"
 ]
 
-## A scene to show in the background slot (for example the lobby); empty uses the still
-## room tone.
+## The scene shown in the background slot; empty uses the still room tone.
 @export var background_scene: PackedScene
 
 var _slot: SubViewport
-var _slot_view: SubViewportContainer
+var _slot_view: TextureRect
+var _scene: TitleScene
 var _backdrop: ColorRect
-var _mute: ColorRect
-var _shade: TextureRect
+var _cut: ColorRect
+var _form: DutyBoard
+var _heading: Control
+var _heading_rest: Vector2 = Vector2.ZERO
+var _lean: Vector2 = Vector2.ZERO
 var _rows: Array[FormRow] = []
 var _settings: SettingsMenu
 var _busy: bool = false
@@ -63,11 +79,32 @@ func _ready() -> void:
 	_settings = SettingsMenu.new()
 	_settings.closed.connect(_on_settings_closed)
 	add_child(_settings)
+	_cut = ColorRect.new()
+	_cut.name = "Cut"
+	_cut.color = Color.BLACK
+	_cut.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_cut.visible = false
+	add_child(_cut)
 	if background_scene != null:
 		set_background(background_scene.instantiate())
 	focus_first()
 	resized.connect(_layout)
+	get_viewport().size_changed.connect(_size_slot)
+	Events.quality_changed.connect(_on_quality_changed)
 	_layout()
+
+
+func _process(delta: float) -> void:
+	# The eye follows the pointer a little: paper, board and street shift by their depth.
+	var view: Vector2 = size.max(Vector2.ONE)
+	var target: Vector2 = ((get_local_mouse_position() / view - Vector2(0.5, 0.5)) * 2.0).clamp(
+		-Vector2.ONE, Vector2.ONE
+	)
+	_lean = _lean.lerp(target, 1.0 - exp(-delta * 3.0))
+	_form.lean = _lean
+	_heading.position = _heading_rest + (_lean * LETTER_SHIFT).round()
+	if _scene != null:
+		_scene.pointer = target
 
 
 ## Puts [param scene] (a 3D scene with its own camera) in the background slot, replacing
@@ -76,10 +113,11 @@ func set_background(scene: Node) -> void:
 	for child: Node in _slot.get_children():
 		_slot.remove_child(child)
 		child.queue_free()
+	_scene = scene as TitleScene
 	_slot.add_child(scene)
 	_slot_view.visible = true
-	_mute.visible = true
 	_backdrop.visible = false
+	_size_slot()
 
 
 ## The viewport behind the menu that the background scene renders in.
@@ -110,6 +148,7 @@ func choose(item: Item) -> void:
 ## through, for example the game failed to start).
 func reset() -> void:
 	_busy = false
+	_cut.visible = false
 	for line: FormRow in _rows:
 		line.reset()
 		line.set_locked(false)
@@ -129,73 +168,65 @@ func _build_background() -> void:
 	backdrop_material.shader = load("res://ui/shaders/backdrop.gdshader") as Shader
 	_backdrop.material = backdrop_material
 	add_child(_backdrop)
-	_slot_view = SubViewportContainer.new()
-	_slot_view.name = "BackgroundSlot"
-	_slot_view.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_slot_view.stretch = true
-	_slot_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_slot_view.visible = false
-	add_child(_slot_view)
 	_slot = SubViewport.new()
 	_slot.own_world_3d = true
 	_slot.handle_input_locally = false
 	_slot.audio_listener_enable_3d = false
-	_slot_view.add_child(_slot)
-	_mute = UiBuild.dimmer(0.34, 0.8)
-	_mute.visible = false
-	add_child(_mute)
-	_shade = TextureRect.new()
-	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_shade.stretch_mode = TextureRect.STRETCH_SCALE
-	var gradient: Gradient = Gradient.new()
-	gradient.set_color(0, Color(UiStyle.INK, 0.86))
-	gradient.set_color(1, Color(UiStyle.INK, 0.0))
-	gradient.add_point(0.32, Color(UiStyle.INK, 0.62))
-	var texture: GradientTexture2D = GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill_from = Vector2(0.0, 0.5)
-	texture.fill_to = Vector2(0.72, 0.5)
-	texture.width = 256
-	texture.height = 4
-	_shade.texture = texture
-	add_child(_shade)
+	_slot.positional_shadow_atlas_size = 0
+	add_child(_slot)
+	# Not a SubViewportContainer: that one renders at the interface's 1080 lines whatever the
+	# window has. Here the picture gets the window's own pixels (see _size_slot).
+	_slot_view = TextureRect.new()
+	_slot_view.name = "BackgroundSlot"
+	_slot_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_slot_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slot_view.stretch_mode = TextureRect.STRETCH_SCALE
+	_slot_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slot_view.texture = _slot.get_texture()
+	var frame: ShaderMaterial = ShaderMaterial.new()
+	frame.shader = load("res://ui/menus/board/title_frame.gdshader") as Shader
+	_slot_view.material = frame
+	_slot_view.visible = false
+	add_child(_slot_view)
+
+
+## Renders the picture at the window's own resolution, scaled by the quality tier.
+func _size_slot() -> void:
+	var stretch: Vector2 = get_viewport().get_stretch_transform().get_scale()
+	var pixels: Vector2i = Vector2i((size * stretch).round()).max(Vector2i(2, 2))
+	var tier: int = clampi(Settings.get_int(&"video", &"quality_tier"), 0, 2)
+	_slot.size = pixels
+	_slot.scaling_3d_scale = RENDER_SCALES[tier]
+	_slot.msaa_3d = RENDER_MSAA[tier]
+
+
+func _on_quality_changed(_tier: int) -> void:
+	_size_slot()
 
 
 func _build_title() -> void:
-	var block: HBoxContainer = UiBuild.hbox(30)
-	block.name = "TitleBlock"
-	block.position = Vector2(LEFT, 120.0)
-	add_child(block)
-	var words: VBoxContainer = UiBuild.vbox(4)
-	words.alignment = BoxContainer.ALIGNMENT_CENTER
-	block.add_child(words)
+	var words: VBoxContainer = UiBuild.vbox(6)
+	words.name = "TitleBlock"
+	words.position = Vector2(LEFT, 120.0)
+	add_child(words)
+	_heading = words
 	var heading: Label = UiBuild.label("menu.title.heading", &"DisplayLabel")
-	heading.add_theme_font_size_override(&"font_size", 92)
+	heading.add_theme_font_size_override(&"font_size", 96)
 	words.add_child(heading)
 	var english: Label = UiBuild.label("menu.title.subtitle", &"TrackedLabel")
 	english.add_theme_font_size_override(&"font_size", UiStyle.SIZE_BODY)
 	words.add_child(english)
-	var seal: BureauSeal = BureauSeal.new()
-	seal.seal_size = 148.0
-	seal.ink_color = Color(UiStyle.STAMP_RED, 0.9)
-	seal.ink_seed = 5.0
-	seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	seal.rotation = deg_to_rad(-7.0)
-	block.add_child(seal)
 
 
 func _build_form() -> void:
-	var form: BureauPanel = BureauPanel.new()
+	var form: DutyBoard = DutyBoard.new()
 	form.name = "Form"
-	form.surface = BureauPanel.Surface.PAPER
 	form.grain_seed = 47.0
-	form.shadow_px = 30.0
-	form.padding = Vector4(40.0, 34.0, 40.0, 28.0)
+	form.padding = Vector4(38.0, 62.0, 38.0, 28.0)
 	form.custom_minimum_size = Vector2(FORM_WIDTH, 0.0)
 	form.position = Vector2(LEFT, 400.0)
 	add_child(form)
+	_form = form
 	var column: VBoxContainer = UiBuild.vbox(0)
 	form.add_child(column)
 	var header: HBoxContainer = UiBuild.hbox(12)
@@ -293,10 +324,12 @@ func _layout() -> void:
 	var form: Control = get_node(^"Form") as Control
 	var block_height: float = block.get_combined_minimum_size().y
 	var form_height: float = form.get_combined_minimum_size().y
-	var total: float = block_height + 48.0 + form_height
+	var total: float = block_height + FORM_GAP + form_height
 	var top: float = maxf((view.y - total) * 0.5, 48.0)
-	block.position = Vector2(LEFT, top).round()
-	form.position = Vector2(LEFT, top + block_height + 48.0).round()
+	_heading_rest = Vector2(LEFT, top).round()
+	block.position = _heading_rest
+	form.position = Vector2(LEFT, top + block_height + FORM_GAP).round()
+	_size_slot()
 
 
 func _on_row_chosen(item: Item) -> void:
@@ -305,7 +338,17 @@ func _on_row_chosen(item: Item) -> void:
 	_busy = true
 	for line: FormRow in _rows:
 		line.set_locked(true)
+	if item == Item.START and _scene != null:
+		get_tree().create_timer(UiStyle.MOTION_STAMP).timeout.connect(_scene.run_time.bind(RUN_S))
+		_scene.time_ran.connect(_cut_to_game, CONNECT_ONE_SHOT)
+		return
 	get_tree().create_timer(CHOICE_DELAY_S).timeout.connect(_carry_out.bind(item))
+
+
+## The rain has stopped again: black, then the game.
+func _cut_to_game() -> void:
+	_cut.visible = true
+	_carry_out(Item.START)
 
 
 func _carry_out(item: Item) -> void:

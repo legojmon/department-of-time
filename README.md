@@ -69,4 +69,4 @@ GODOT=.tools/godot/Godot_v4.8-stable_win64_console.exe
 "$GODOT" -e --path game
 ```
 
-프로젝트 설정 `dot/start_stage`(기본 `edu_01`)가 타이틀에서 시작하는 스테이지다. CI(`.github/workflows/ci.yml`)는 같은 검사를 Linux에서 헤드리스로 실행하고, `v*` 태그는 Windows 빌드를 만든다(`release.yml`). 이름, 경로, 레이어 규칙은 [엔지니어링 계약서](docs/tech/CONTRACTS.md)를 따른다.
+타이틀의 `출근`은 `game/app/app.gd`의 `START_SCENE`(지금은 시험 플레이의 첫 방)을 연다. `App.start_scene`을 비우면 프로젝트 설정 `dot/start_stage`(기본 `edu_01`)의 스테이지를 불러온다. CI(`.github/workflows/ci.yml`)는 같은 검사를 Linux에서 헤드리스로 실행하고, `v*` 태그는 Windows 빌드를 만든다(`release.yml`). 이름, 경로, 레이어 규칙은 [엔지니어링 계약서](docs/tech/CONTRACTS.md)를 따른다.

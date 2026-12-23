@@ -1,6 +1,7 @@
-[gd_scene format=3 uid="uid://csyjmpc5o8k4d"]
+[gd_scene load_steps=3 format=3 uid="uid://csyjmpc5o8k4d"]
 
 [ext_resource type="Script" path="res://ui/menus/title_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://ui/title_scene/title_scene.tscn" id="2_street"]
 
 [node name="TitleMenu" type="Control"]
 layout_mode = 3
@@ -10,3 +11,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+background_scene = ExtResource("2_street")

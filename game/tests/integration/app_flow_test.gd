@@ -13,6 +13,8 @@ func test_enter_on_the_title_starts_the_game(
 	do_skip: bool = DisplayServer.get_name() == "headless", skip_reason: String = SKIP_REASON
 ) -> void:
 	var runner: GdUnitSceneRunner = scene_runner(APP_SCENE)
+	# The play-test scene would replace the test runner; go through the stage loader instead.
+	(runner.scene() as App).start_scene = ""
 	await _expect_state(runner, App.State.TITLE)
 	runner.simulate_key_pressed(KEY_ENTER)
 	@warning_ignore("redundant_await")  # A coroutine at run time.
@@ -25,6 +27,7 @@ func test_escape_pauses_and_resumes(
 	do_skip: bool = DisplayServer.get_name() == "headless", skip_reason: String = SKIP_REASON
 ) -> void:
 	var runner: GdUnitSceneRunner = scene_runner(APP_SCENE)
+	(runner.scene() as App).start_scene = ""
 	await _expect_state(runner, App.State.TITLE)
 	(runner.scene() as App).start_game()
 	await _expect_state(runner, App.State.PLAYING)

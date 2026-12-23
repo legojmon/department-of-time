@@ -22,11 +22,20 @@ enum State { BOOT, TITLE, LOADING, PLAYING, PAUSED }
 ## Project setting that names the stage started from the title.
 const START_STAGE_SETTING: String = "dot/start_stage"
 const DEFAULT_START_STAGE: StringName = &"edu_01"
+## Scene that 출근 opens while the game is a chain of play-test rooms. The one place to change
+## it; [member start_scene] overrides it per instance.
+const START_SCENE: String = "res://stages/playtest/playtest_room.tscn"
+
+## Scene that [method start_game] opens when no stage id is given. It replaces the App (the last
+## room of the chain opens the App again). Empty loads [method start_stage_id] inside the App.
+@export_file("*.tscn") var start_scene: String = START_SCENE
 
 ## Command-line options. Assign before the node enters the tree to override them (tests do).
 var options: LaunchOptions
 ## Stage that the LOADING state loads.
 var pending_stage_id: StringName = &""
+## Scene that the LOADING state opens instead of a stage; empty when a stage is loaded.
+var pending_scene: String = ""
 
 var _state: State = State.BOOT
 var _states: Dictionary[State, AppState] = {}
@@ -105,8 +114,10 @@ func change_state(next: State) -> bool:
 	return true
 
 
-## Leaves the title (or the current stage) and loads [param stage_id], or the start stage.
+## Leaves the title (or the current stage) and loads [param stage_id]. Without an id it opens
+## [member start_scene], or the start stage when that is empty.
 func start_game(stage_id: StringName = &"") -> void:
+	pending_scene = start_scene if stage_id == &"" else ""
 	pending_stage_id = stage_id if stage_id != &"" else start_stage_id()
 	change_state(State.LOADING)
 
