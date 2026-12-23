@@ -38,7 +38,9 @@ const RENDER_LAYERS: PackedStringArray = [
 const PHYSICS_LAYERS: PackedStringArray = [
 	"world", "player", "interactable", "props_dynamic", "triggers"
 ]
-const AUDIO_BUSES: PackedStringArray = ["Master", "Music", "Ambience", "SFX", "Voice", "UI"]
+const AUDIO_BUSES: PackedStringArray = [
+	"Master", "Music", "World", "Ambience", "SFX", "Voice", "UI"
+]
 ## Contract signals of Events and their argument counts.
 const EVENT_SIGNALS: Dictionary[StringName, int] = {
 	&"focus_changed": 2,
