@@ -1,4 +1,4 @@
-[gd_resource type="ORMMaterial3D" load_steps=4 format=3]
+[gd_resource type="ORMMaterial3D" format=3 uid="uid://c2n6wmtdh6bl4"]
 
 [ext_resource type="Texture2D" path="res://assets/materials/metal_enamel_green/metal_enamel_green_albedo.jpg" id="1_albedo"]
 [ext_resource type="Texture2D" path="res://assets/materials/metal_enamel_green/metal_enamel_green_normal.jpg" id="2_normal"]
