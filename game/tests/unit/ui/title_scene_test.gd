@@ -208,6 +208,49 @@ func test_the_street_can_be_reached_with_the_keyboard() -> void:
 	assert_bool(scene.is_still()).is_false()
 
 
+func test_the_street_answers_to_the_mouse() -> void:
+	var view: SubViewport = SubViewport.new()
+	view.size = Vector2i(1920, 1080)
+	view.handle_input_locally = true
+	add_child(view)
+	auto_free(view)
+	var menu: TitleMenu = (load(MENU) as PackedScene).instantiate() as TitleMenu
+	view.add_child(menu)
+	await await_millis(200)
+	var scene: TitleScene = menu.background_viewport().get_child(0) as TitleScene
+	var lamp: TitleSpot = menu.spot(TitleScene.Spot.LAMP)
+	_point(view, lamp.get_rect().end - Vector2(12.0, 12.0))
+	assert_bool(scene.parts().is_lamp_wanted()).is_true()
+	# Away from everything: the lamp goes out, and a click on the wet road leaves a ring.
+	var road: Vector2 = Vector2(1720.0, 1020.0)
+	_point(view, road)
+	assert_bool(scene.parts().is_lamp_wanted()).is_false()
+	var rings: int = scene.weather().next_ring()
+	_click(view, road)
+	assert_int(scene.weather().next_ring()).is_equal(rings + 1)
+	# Lines of the form take the mouse as well.
+	var quit: FormRow = menu.row(TitleMenu.Item.QUIT)
+	_point(view, quit.get_global_rect().get_center())
+	assert_bool(quit.has_focus()).is_true()
+
+
+func _point(view: Viewport, at: Vector2) -> void:
+	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
+	motion.position = at
+	motion.global_position = at
+	view.push_input(motion, true)
+
+
+func _click(view: Viewport, at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var button: InputEventMouseButton = InputEventMouseButton.new()
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.pressed = down
+		button.position = at
+		button.global_position = at
+		view.push_input(button, true)
+
+
 func _run(parts: TitleParts, seconds: float) -> void:
 	for step: int in ceili(seconds / 0.0166):
 		parts._process(0.0166)

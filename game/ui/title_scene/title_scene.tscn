@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://ks3kai13sqdk"]
 
 [ext_resource type="Script" path="res://ui/title_scene/title_scene.gd" id="1_scene"]
 [ext_resource type="PackedScene" path="res://ui/title_scene/vista.glb" id="2_vista"]
