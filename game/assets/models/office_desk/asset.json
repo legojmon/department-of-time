@@ -1,0 +1,71 @@
+{
+  "authors": [
+    "Ulan Cabanilla"
+  ],
+  "dimensions_mm": [
+    2000.0003576278687,
+    947.2135305404663,
+    787.5000089406967
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "metal_office_desk"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "metal_office_desk"
+    ]
+  },
+  "id": "office_desk",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "metal_office_desk"
+  ],
+  "nodes": [
+    "metal_office_desk_drawer_06",
+    "metal_office_desk_tray_01",
+    "metal_office_desk",
+    "metal_office_desk_drawer_04",
+    "metal_office_desk_drawer_03",
+    "metal_office_desk_drawer_05",
+    "metal_office_desk_drawer_02",
+    "metal_office_desk_drawer_01",
+    "metal_office_desk_tray_02"
+  ],
+  "page": "https://polyhaven.com/a/metal_office_desk",
+  "polycount": 6898,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "metal_office_desk",
+  "texture_policy": "world",
+  "textures": {
+    "textures/metal_office_desk_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/metal_office_desk_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/metal_office_desk_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Metal Office Desk",
+  "triangles": 6898,
+  "use": "Steel office desk with openable drawers (hero desk)"
+}

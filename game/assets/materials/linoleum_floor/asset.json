@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "Charlotte Baglioni"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "id": "linoleum_floor",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "linoleum_floor_albedo.jpg",
+      "normal": "linoleum_floor_normal.jpg",
+      "orm": "linoleum_floor_orm.jpg"
+    },
+    "real_size_m": 1.99,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/old_linoleum_flooring_01",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "old_linoleum_flooring_01",
+  "texture_policy": "world",
+  "textures": {
+    "linoleum_floor_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "linoleum_floor_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "linoleum_floor_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Old Linoleum Flooring 01",
+  "use": "Old linoleum floor tiles in clerical rooms"
+}

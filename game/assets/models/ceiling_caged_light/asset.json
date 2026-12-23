@@ -1,0 +1,70 @@
+{
+  "authors": [
+    "Ulan Cabanilla"
+  ],
+  "dimensions_mm": [
+    1161.8340015411377,
+    314.8960471153259,
+    750.0966191291809
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "caged_hanging_light"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "caged_hanging_light"
+    ]
+  },
+  "id": "ceiling_caged_light",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "caged_hanging_light"
+  ],
+  "nodes": [
+    "caged_hanging_light"
+  ],
+  "page": "https://polyhaven.com/a/caged_hanging_light",
+  "polycount": 22893,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "caged_hanging_light",
+  "texture_policy": "world",
+  "textures": {
+    "textures/caged_hanging_light_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/caged_hanging_light_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/caged_hanging_light_emissive_1k.jpg": {
+      "role": "emission",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/caged_hanging_light_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Caged Hanging Light",
+  "triangles": 22893,
+  "use": "Chain-hung caged fluorescent light for service corridors and plant rooms"
+}

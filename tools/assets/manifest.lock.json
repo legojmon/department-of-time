@@ -1,0 +1,2239 @@
+{
+  "assets": {
+    "birthday_cake": {
+      "api_id": "carrot_cake",
+      "authors": [
+        "Greg Zaal",
+        "James Ray Cock"
+      ],
+      "fetch_digest": "e0dc16633067ca913a7959efca2eb6b82451a4034076151da4788ebe6b7bbb1b",
+      "files": [
+        {
+          "md5": "085b7ba8dc8de57f5e8aadb9ed68dfe5",
+          "path": "carrot_cake.bin",
+          "role": "buffer",
+          "sha256": "4390df681a8e7d1c1ec8640addb94e422073ccb88d0b1e73971e13cd48bb12cb",
+          "size": 377492,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/carrot_cake/carrot_cake.bin"
+        },
+        {
+          "md5": "eb9cfc6b482f504742316814522b888d",
+          "path": "carrot_cake_2k.gltf",
+          "role": "scene",
+          "sha256": "b12396657fd0d6d70138c67d51da807dd4db8dc66aa22e170112949e5148419a",
+          "size": 2682,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/carrot_cake/carrot_cake_2k.gltf"
+        },
+        {
+          "md5": "72e4d17cb8c2d5b56583853970030b00",
+          "path": "textures/carrot_cake_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "16394cf38c71a658f0a2d712131c222b80b43147fd70f9da698687a77f5882f2",
+          "size": 3753463,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carrot_cake/carrot_cake_arm_2k.jpg"
+        },
+        {
+          "md5": "2309f9e756251916830a2d88762f224e",
+          "path": "textures/carrot_cake_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "fc951493885a7d42e9bfb884bd80f0f2a9c4181c65578cfc2e583e827b832521",
+          "size": 2596480,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carrot_cake/carrot_cake_diff_2k.jpg"
+        },
+        {
+          "md5": "fd3c408d93347da9229aaf9de04fa937",
+          "path": "textures/carrot_cake_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "1761d9cf8b8d624b73bb34e68c4f8518a960a4d8a2495c3ef39b119e68b1ac93",
+          "size": 4502170,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carrot_cake/carrot_cake_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "food",
+          "props"
+        ],
+        "date_published": 1660694400,
+        "dimensions_mm": [
+          225.42137652635574,
+          225.38353502750397,
+          97.57296415045857
+        ],
+        "files_hash": "b1fa5ea224d02682e75f74b2f0e5b1cc52f3e4c5",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 13790
+      },
+      "page": "https://polyhaven.com/a/carrot_cake",
+      "source": "polyhaven",
+      "title": "Carrot Cake"
+    },
+    "books_encyclopedia": {
+      "api_id": "book_encyclopedia_set_01",
+      "authors": [
+        "John Malcolm"
+      ],
+      "fetch_digest": "1f6bd6c64f7e9b2cbc46fd3b3299a479a11e63f6d713a6872f467f272a61d594",
+      "files": [
+        {
+          "md5": "ac617be6503e537c5d1a16a94313e866",
+          "path": "book_encyclopedia_set_01.bin",
+          "role": "buffer",
+          "sha256": "bbc726698b6e40ab5537b73e082f7bb4db97b9e6f978f52cdaf763dddc85d9ba",
+          "size": 2547932,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/book_encyclopedia_set_01/book_encyclopedia_set_01.bin"
+        },
+        {
+          "md5": "b5c1936b6b9b0883b7e817ff49f03388",
+          "path": "book_encyclopedia_set_01_2k.gltf",
+          "role": "scene",
+          "sha256": "6c8c76560ca8e3c28516c0831545db903111bea069ce569579c2848a2e781bed",
+          "size": 55011,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_2k.gltf"
+        },
+        {
+          "md5": "f851bc2c9998fa116044a6462a78d4c2",
+          "path": "textures/book_encyclopedia_set_01_cover_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "a8586332a573a522619b65ac709f4f513660878d543510c7adf634736cf8dfa9",
+          "size": 663503,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_arm_2k.jpg"
+        },
+        {
+          "md5": "5bdc3656803da131709b8459d7cc2622",
+          "path": "textures/book_encyclopedia_set_01_cover_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "b75dd3ba7b39bc57cc3c7118b24c18f2b99a298c72c1955084bc5845ac6f4092",
+          "size": 423488,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_diff_2k.jpg"
+        },
+        {
+          "md5": "d0b3c80e2d4c6735e2d53d2f9de81b4f",
+          "path": "textures/book_encyclopedia_set_01_cover_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "7585385f842380949303eba7250d2ffc23aeeb7e3928dff567d532e9b9452276",
+          "size": 75257,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "a19a5200b59c288f7b753d57db5f0506",
+          "path": "textures/book_encyclopedia_set_01_paper_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "507a75738825e1d9dd78dfc8f32441db67c0b1e7b116c044b47c7b9116194241",
+          "size": 302108,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_diff_2k.jpg"
+        },
+        {
+          "md5": "07765c22d4bc7626f93f2432c4137e78",
+          "path": "textures/book_encyclopedia_set_01_paper_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "5fdcfc21365bb9ef26e0822cdb27b5add3b4a55fe36a975a2f0fce3d061219d3",
+          "size": 566133,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "8ee25a87fbcc4d46dd5985e37b5ec99e",
+          "path": "textures/book_encyclopedia_set_01_paper_roughness_2k.jpg",
+          "role": "roughness",
+          "sha256": "8415728143b9270913ae3d79351400fbd5295bb56e6571ea8c829b68792d9ae4",
+          "size": 49548,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_roughness_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "props",
+          "decorative",
+          "books"
+        ],
+        "date_published": 1623767600,
+        "dimensions_mm": [
+          551.2974057346582,
+          163.06233406066895,
+          237.41818653931634
+        ],
+        "files_hash": "e9912207a0e5af455662c910d23d34ccbabb26ac",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 67306
+      },
+      "page": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "source": "polyhaven",
+      "title": "Book Encyclopedia Set 01"
+    },
+    "brass_worn": {
+      "api_id": "Metal048B",
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "fetch_digest": "1877a629bd3b7d8003ec1e5217fe62c736f8c3ac8b28c2685aa0fb0275deb97a",
+      "files": [
+        {
+          "path": "Metal048B_2K-JPG.zip",
+          "role": "archive",
+          "sha256": "45a5714f82cbc89607f7bdd961476b3c18576806ce55b3d5fd45fce3c632c301",
+          "size": 8924408,
+          "url": "https://ambientcg.com/get?file=Metal048B_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "maps": [
+          "color",
+          "displacement",
+          "normal",
+          "roughness",
+          "metalness"
+        ],
+        "tags": [
+          "48",
+          "dirty",
+          "fingerprints",
+          "gold",
+          "metal"
+        ],
+        "technique": "surface-fully-procedural"
+      },
+      "page": "https://ambientcg.com/a/Metal048B",
+      "source": "ambientcg",
+      "title": "Metal 048 B"
+    },
+    "cardboard_box": {
+      "api_id": "cardboard_box_01",
+      "authors": [
+        "Rahul Chaudhary"
+      ],
+      "fetch_digest": "9d42c77f7690affd2ac1964415374861072ad5e0b85830de3d3c1738a575ff0b",
+      "files": [
+        {
+          "md5": "64bea3a77434981017b8a06da4ccb0df",
+          "path": "cardboard_box_01.bin",
+          "role": "buffer",
+          "sha256": "7212d43b4cb56459e46d31ab34dc7c310fcfbe170f4a588416dea07ae5628a4b",
+          "size": 381936,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/cardboard_box_01/cardboard_box_01.bin"
+        },
+        {
+          "md5": "3a6c41cabb9dcd03b9a50aeab03edc04",
+          "path": "cardboard_box_01_2k.gltf",
+          "role": "scene",
+          "sha256": "feb1b53fa2edaae3708dc7d4f9f014d13a63e811b8bba334c36d86e75f61a002",
+          "size": 2903,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/cardboard_box_01/cardboard_box_01_2k.gltf"
+        },
+        {
+          "md5": "8ce163ffd6f1ed59e0504ff45326b95c",
+          "path": "textures/cardboard_box_01_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "fefb333764dbf17a6679ecd0e04fbe45ae5eb312813796bdb373cb12eb1ffcdd",
+          "size": 1309578,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_arm_2k.jpg"
+        },
+        {
+          "md5": "40a2ca17b3a7fb225798fe4d88868417",
+          "path": "textures/cardboard_box_01_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "5cdf1f747ba3f2fe656ed3258c2b74086f5ad727cbce58a821f34d0940c08053",
+          "size": 1987615,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_diff_2k.jpg"
+        },
+        {
+          "md5": "ddb48558effc348622d70b06550ca9a5",
+          "path": "textures/cardboard_box_01_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "b3d77c012e93be72547b9476ef83341b8f617e2c9b5ea9c82c9e8ea1132ea8a2",
+          "size": 3005768,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "industrial",
+          "containers",
+          "collection: the_shed"
+        ],
+        "date_published": 1671148800,
+        "dimensions_mm": [
+          387.02359795570374,
+          515.8704221248627,
+          341.7995423078537
+        ],
+        "files_hash": "2a37ded0aeebc15100db0e1d285ad36cf40b8f42",
+        "max_resolution": [
+          4096,
+          4096
+        ],
+        "polycount": 16952
+      },
+      "page": "https://polyhaven.com/a/cardboard_box_01",
+      "source": "polyhaven",
+      "title": "Cardboard Box 01"
+    },
+    "ceiling_acoustic": {
+      "api_id": "OfficeCeiling001",
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "fetch_digest": "5e7b1aafb04614bb8c16275b45b81aba8db9b20c5380dc42ffaba772efa0e255",
+      "files": [
+        {
+          "path": "OfficeCeiling001_2K-JPG.zip",
+          "role": "archive",
+          "sha256": "c28085beb79758a5364a72a0b2e3270836eaaf73fc7ed60b7f1f1212eb5c2653",
+          "size": 26204610,
+          "url": "https://ambientcg.com/get?file=OfficeCeiling001_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "dimensions_cm": {
+          "depth": 0,
+          "height": 385,
+          "width": 385
+        },
+        "maps": [
+          "color",
+          "displacement",
+          "normal",
+          "roughness",
+          "emission",
+          "ambient-occlusion",
+          "metalness"
+        ],
+        "tags": [
+          "1",
+          "ceiling",
+          "office"
+        ],
+        "technique": "surface-fully-procedural"
+      },
+      "page": "https://ambientcg.com/a/OfficeCeiling001",
+      "source": "ambientcg",
+      "title": "Office Ceiling 001"
+    },
+    "ceiling_caged_light": {
+      "api_id": "caged_hanging_light",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "fetch_digest": "18caf802ffdb4e993a069078af049b016652f71a2290ab53556bd658482e9fa7",
+      "files": [
+        {
+          "md5": "73e9a79c4971df680e554bc5aeac30da",
+          "path": "caged_hanging_light.bin",
+          "role": "buffer",
+          "sha256": "061a05a47a794fdcb43d032e512291369b5b9cd4db3c4d4975c23431b0c6a0c6",
+          "size": 711056,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/caged_hanging_light/caged_hanging_light.bin"
+        },
+        {
+          "md5": "e397480373c40e505387c85bec06540a",
+          "path": "caged_hanging_light_2k.gltf",
+          "role": "scene",
+          "sha256": "66b8d89bef8c41aeadd31ee0cba609a33612c001506bba997b011c67420cff20",
+          "size": 3098,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/caged_hanging_light/caged_hanging_light_2k.gltf"
+        },
+        {
+          "md5": "137f4d9b636255c5bddd3d304473d5fa",
+          "path": "textures/caged_hanging_light_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "9aa26b03e132c7ebb29c724ed83e7fb76d448e189d112e1d4517f69134151199",
+          "size": 3331285,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_arm_2k.jpg"
+        },
+        {
+          "md5": "76af733fdddea589e7159b663e6bbac4",
+          "path": "textures/caged_hanging_light_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "bfa7533e804b38086bc125343bf40403f3f808a6f0861718408793ad3ecb05fd",
+          "size": 2099065,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_diff_2k.jpg"
+        },
+        {
+          "md5": "a87b12eeb4d8457e193a7aa29f8914b6",
+          "path": "textures/caged_hanging_light_emissive_2k.jpg",
+          "role": "emission",
+          "sha256": "0f25838f744a8f9a57d1070a04c60dd720d047104708075c17992d8d2199cba2",
+          "size": 215883,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_emissive_2k.jpg"
+        },
+        {
+          "md5": "441c203535abb5d5980d15b84d5a22fa",
+          "path": "textures/caged_hanging_light_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "18fbce7b2dc01118c937c7c5ff88c31b044077cdb84421eaf05e89222761df0d",
+          "size": 2654221,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/caged_hanging_light/caged_hanging_light_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "lighting",
+          "industrial"
+        ],
+        "date_published": 1776178120,
+        "dimensions_mm": [
+          1161.8340015411377,
+          314.8960471153259,
+          750.0966191291809
+        ],
+        "files_hash": "3b600bb173b5c3711e15e83775d6aa63f6ea93e7",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 22893
+      },
+      "page": "https://polyhaven.com/a/caged_hanging_light",
+      "source": "polyhaven",
+      "title": "Caged Hanging Light"
+    },
+    "ceiling_fluorescent": {
+      "api_id": "mounted_fluorescent_lights",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "fetch_digest": "545469f6ef4d25101bd6b9a2717db3ef5b51e0858b5dc6d94a63a3d57af825ae",
+      "files": [
+        {
+          "md5": "8b7c24b1af686525c973f0c9d72440d6",
+          "path": "mounted_fluorescent_lights.bin",
+          "role": "buffer",
+          "sha256": "587851c1b4e09e4cf3438f3d8bb084d4591f6be3a7bb1b4324b84af97b3c5f03",
+          "size": 551720,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mounted_fluorescent_lights/mounted_fluorescent_lights.bin"
+        },
+        {
+          "md5": "2097c576c255b6943b568a0dd9c8df6f",
+          "path": "mounted_fluorescent_lights_2k.gltf",
+          "role": "scene",
+          "sha256": "4b103d87a23069802d033cdbafd16356715bdb42494c23f608f2f19d01dcb3ca",
+          "size": 21071,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_2k.gltf"
+        },
+        {
+          "md5": "d26b0c2e92b92d1df2871d9b719f7d84",
+          "path": "textures/mounted_fluorescent_lights_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "521e6afd5297234f4a23ea9c61506745c9b7c74f06510857636e863dd2ed7d32",
+          "size": 2442201,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_arm_2k.jpg"
+        },
+        {
+          "md5": "180cb2c1f3abbccfff3b0d2386ebf705",
+          "path": "textures/mounted_fluorescent_lights_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "b519a5b02cf7b220dff62b50862e98f5cfa15483158ca09845a75f73f828cfcd",
+          "size": 1176268,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_diff_2k.jpg"
+        },
+        {
+          "md5": "880b3f1a77da14d7eee3e06f5cafcbad",
+          "path": "textures/mounted_fluorescent_lights_emission_2k.jpg",
+          "role": "emission",
+          "sha256": "8f19530ed341bd219f87d4561b5575bb78cc879eac5390b7b95d86605862ebb4",
+          "size": 204959,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_emission_2k.jpg"
+        },
+        {
+          "md5": "425bc3892fe7994461f61e58989f9ea5",
+          "path": "textures/mounted_fluorescent_lights_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "e64a97826f538b4136bcf37851b85e75d6864c3e3f1cc195bb2b93e200def731",
+          "size": 772169,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/mounted_fluorescent_lights/mounted_fluorescent_lights_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "lighting",
+          "industrial"
+        ],
+        "date_published": 1776330248,
+        "dimensions_mm": [
+          912.1809005737305,
+          645.4365849494934,
+          35.35318718786584
+        ],
+        "files_hash": "925136bf6f55350a58bffea032832379144afa3b",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 17820
+      },
+      "page": "https://polyhaven.com/a/mounted_fluorescent_lights",
+      "source": "polyhaven",
+      "title": "Mounted Fluorescent Lights"
+    },
+    "clipboard": {
+      "api_id": "clipboard",
+      "authors": [
+        "ProgrammerOnCoffee"
+      ],
+      "fetch_digest": "9cdd26119a1c643c048c82304a21a52268fc2cd724681db84aa7d4c0da0ca390",
+      "files": [
+        {
+          "md5": "49e106c37117ba65e72816d3d09f9ea5",
+          "path": "clipboard.bin",
+          "role": "buffer",
+          "sha256": "c108d9cc94bc513ff9f91077e02cbe9f49a96d4907abd06803e379508fd98bb2",
+          "size": 184512,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/clipboard/clipboard.bin"
+        },
+        {
+          "md5": "15f5e2ef74129add39b4723c381f7f5c",
+          "path": "clipboard_1k.gltf",
+          "role": "scene",
+          "sha256": "82b06cce3894693d6e2f8d7bf760dbd9d59eca232cdfccda93dbeab7aa4b4549",
+          "size": 2738,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/clipboard/clipboard_1k.gltf"
+        },
+        {
+          "md5": "0c5d2b64984d32e13fc484aa4df5b98f",
+          "path": "textures/clipboard_arm_1k.jpg",
+          "role": "orm",
+          "sha256": "79658043713f9adb64d2dfc956e2818cda727d7a08fd85aa0967f1f4f9ce660f",
+          "size": 620747,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_arm_1k.jpg"
+        },
+        {
+          "md5": "bfcf21f8bd08f8180293fccfefe3428a",
+          "path": "textures/clipboard_diff_1k.jpg",
+          "role": "albedo",
+          "sha256": "2e823a490f24a70ff76418c578871f08608bfc370f64f5068d833e5ee63b457a",
+          "size": 572026,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_diff_1k.jpg"
+        },
+        {
+          "md5": "073ac31d4b1b916ed1d10040f0c1987f",
+          "path": "textures/clipboard_nor_gl_1k.jpg",
+          "role": "normal",
+          "sha256": "ea6700ba026222656f47c654d1631f075aedb57d52977ca22bdf8d417e1eca07",
+          "size": 406898,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/clipboard/clipboard_nor_gl_1k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "office",
+          "props"
+        ],
+        "date_published": 1782777600,
+        "dimensions_mm": [
+          228.6001443862915,
+          336.55010163784027,
+          41.990341851487756
+        ],
+        "files_hash": "c188892fc5d2e287b65d0db5b67c2e7eb2e50118",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 6176
+      },
+      "page": "https://polyhaven.com/a/clipboard",
+      "source": "polyhaven",
+      "title": "Clipboard"
+    },
+    "concrete_cast": {
+      "api_id": "concrete_wall_008",
+      "authors": [
+        "Charlotte Baglioni",
+        "Dario Barresi"
+      ],
+      "fetch_digest": "5630aa32d0d847935078fdac8092a1dce4898af2ca4939abf4435eb58872fa09",
+      "files": [
+        {
+          "md5": "b2f992f83c82627c5e4a05ac0caff50d",
+          "path": "concrete_wall_008_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "98e5e8f447e2ce92bb0349cb0c8265ca0b67c6fe6f6a1be31c4be8e986aa47c7",
+          "size": 2585631,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_arm_2k.jpg"
+        },
+        {
+          "md5": "9e834dad5c07a3ba452a2ad0f1454c9f",
+          "path": "concrete_wall_008_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "a3eb7b24c5cf6f113ec9b3be8ab1715360ef3cbf4b1699979414e44341f54846",
+          "size": 2666189,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_diff_2k.jpg"
+        },
+        {
+          "md5": "deca87f9fa074c7f041d23178f74ec95",
+          "path": "concrete_wall_008_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "58ce9b818772d37fe16e1154ea0278f3ab423ed34073357e786ef44f9ceef052",
+          "size": 2342650,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_wall_008/concrete_wall_008_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "outdoor",
+          "man made",
+          "wall",
+          "plaster-concrete",
+          "concrete",
+          "plaster"
+        ],
+        "date_published": 1675123200,
+        "dimensions_mm": [
+          2710.0000381469727,
+          2710.0000381469727
+        ],
+        "files_hash": "d77307121f21d7ce51b194dcc7456117afe03dd4",
+        "max_resolution": [
+          8192,
+          8192
+        ]
+      },
+      "page": "https://polyhaven.com/a/concrete_wall_008",
+      "source": "polyhaven",
+      "title": "Concrete Wall 008"
+    },
+    "desk_lamp": {
+      "api_id": "desk_lamp_arm_01",
+      "authors": [
+        "Kuutti Siitonen",
+        "Yann Kervran"
+      ],
+      "fetch_digest": "b51f7e77c3e025d28e7cc279a746982140c46409ebfb4eae5015c2150b9131ed",
+      "files": [
+        {
+          "md5": "29ffa5bb6bee35b066e46073124fee1a",
+          "path": "desk_lamp_arm_01.bin",
+          "role": "buffer",
+          "sha256": "07f34e32abecbaa63d28b9d12d6a0eb82b775a0f50c92327655909d72ff8489b",
+          "size": 736804,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/desk_lamp_arm_01/desk_lamp_arm_01.bin"
+        },
+        {
+          "md5": "93587e189642dc55cd6567703dc88fd6",
+          "path": "desk_lamp_arm_01_2k.gltf",
+          "role": "scene",
+          "sha256": "b3f03ff2c7c186ec73682f7447b3594db2362cbfc0d72a89d2d8967111d2a2b6",
+          "size": 4453,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/desk_lamp_arm_01/desk_lamp_arm_01_2k.gltf"
+        },
+        {
+          "md5": "7f4335c90f5be6ac9d9e0073a12cc7e5",
+          "path": "textures/desk_lamp_arm_01_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "d2d55bb3d929ab583d4068adc3dce4e45d29852fd37602ddbb992183a9471b79",
+          "size": 2801607,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_arm_2k.jpg"
+        },
+        {
+          "md5": "18b2a20186590642bf99537784bdc414",
+          "path": "textures/desk_lamp_arm_01_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "c5f8c5be367a40585f89ce0aeac0224e36146eef63c12864222af080a9784869",
+          "size": 2438937,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_diff_2k.jpg"
+        },
+        {
+          "md5": "f576a49c0203d1115fd4fb4b68f0548c",
+          "path": "textures/desk_lamp_arm_01_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "289e2b9a9d0dcbc02dd8d8dbe612380c13dc48fb7c4484fb39c303f6cf822379",
+          "size": 2491219,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/desk_lamp_arm_01/desk_lamp_arm_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "lighting",
+          "rigged",
+          "collection: the_shed"
+        ],
+        "date_published": 1661904000,
+        "dimensions_mm": [
+          617.3093914985657,
+          408.02252292633057,
+          879.0190517902374
+        ],
+        "files_hash": "e15dd68e575e78092f99c7179cd031525428bbc1",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 25710
+      },
+      "page": "https://polyhaven.com/a/desk_lamp_arm_01",
+      "source": "polyhaven",
+      "title": "Desk Lamp Arm 01"
+    },
+    "drawer_cabinet": {
+      "api_id": "vintage_wooden_drawer_01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "fetch_digest": "a0efb2eb51d2b268131a22fd1eabe287d8a9f8feab917cc0218cfdb3ed8e35ea",
+      "files": [
+        {
+          "md5": "28f98f082b9ed7d4850f827ccd43298e",
+          "path": "textures/vintage_wooden_drawer_01_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "96ad2018f8a5a5935491994b6c5d7172cf3ab108cca7c404c87c9dc58da14095",
+          "size": 2403596,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_arm_2k.jpg"
+        },
+        {
+          "md5": "f6cc1eede61f59bb9375540fb679ccb8",
+          "path": "textures/vintage_wooden_drawer_01_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "9b32c5a27b97e36b13d7beddeaf4f2badfac39312b931d1b23af1e057d10df1e",
+          "size": 2294557,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_diff_2k.jpg"
+        },
+        {
+          "md5": "9684c9244c7a843caf0a63943424b0b7",
+          "path": "textures/vintage_wooden_drawer_01_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "9c778882b86c4ea484e15037efb5f84e669882358abf728f511aedab5f95abd5",
+          "size": 1974716,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "61ea9192d2199cd76f54623942b5bde4",
+          "path": "vintage_wooden_drawer_01.bin",
+          "role": "buffer",
+          "sha256": "1c9982901f1ad4f4bb431b239f893e6fbf7953d9f16a1369e418554c7f0fbd89",
+          "size": 187680,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_wooden_drawer_01/vintage_wooden_drawer_01.bin"
+        },
+        {
+          "md5": "396aea7875aceeb54b2c512804ff71ab",
+          "path": "vintage_wooden_drawer_01_2k.gltf",
+          "role": "scene",
+          "sha256": "fba5bc73ffd5014f77fd8e1df8a4d91820e7d3b1fcb719409853daaf5a0b191d",
+          "size": 11781,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/vintage_wooden_drawer_01/vintage_wooden_drawer_01_2k.gltf"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "furniture",
+          "shelves",
+          "table"
+        ],
+        "date_published": 1629244800,
+        "dimensions_mm": [
+          1715.1139974594116,
+          1006.912887096405,
+          1090.839296579361
+        ],
+        "files_hash": "e69bd9d075f5690013ddc01c1ce9534cab9c0657",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 5184
+      },
+      "page": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+      "source": "polyhaven",
+      "title": "Vintage Wooden Drawer 01"
+    },
+    "hdri_office_night": {
+      "api_id": "unfinished_office_night",
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "fetch_digest": "e9ceeda5869c7ebe7e9da091df62fdeecd35c66df13897b755869e7ea94e7770",
+      "files": [
+        {
+          "md5": "9cb779ebcc8773d015b56e71e6c10883",
+          "path": "unfinished_office_night_2k.hdr",
+          "role": "hdri",
+          "sha256": "67b763235db6b0236a9a889b73c48b29c07a924140e493c68f036d7c337d2f2c",
+          "size": 5813789,
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/unfinished_office_night_2k.hdr"
+        }
+      ],
+      "kind": "hdri",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "artificial light",
+          "urban",
+          "night",
+          "indoor",
+          "medium contrast"
+        ],
+        "date_published": 1668556800,
+        "files_hash": "830c341749b78d24f7030755d4bd13a75873a66f",
+        "max_resolution": [
+          16384,
+          8192
+        ]
+      },
+      "page": "https://polyhaven.com/a/unfinished_office_night",
+      "source": "polyhaven",
+      "title": "Unfinished Office Night"
+    },
+    "hdri_warehouse": {
+      "api_id": "empty_warehouse_01",
+      "authors": [
+        "Sergej Majboroda"
+      ],
+      "fetch_digest": "3e9b8f0d736b05e9f11a22b9dd637605556a33a9e9b9ca11a6a2e76718cbf771",
+      "files": [
+        {
+          "md5": "bc3fa539601289d2a176b5e8d3be1740",
+          "path": "empty_warehouse_01_2k.hdr",
+          "role": "hdri",
+          "sha256": "9734d30c83fe480a2a7c7521b7bdb816d869c2468d45d3794bde729d6181f830",
+          "size": 6581920,
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/empty_warehouse_01_2k.hdr"
+        }
+      ],
+      "kind": "hdri",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "indoor",
+          "urban",
+          "morning-afternoon",
+          "medium contrast",
+          "artificial light"
+        ],
+        "date_published": 1595887200,
+        "files_hash": "7e10341dec13cd2b0992c0b0c179458f55bf457e",
+        "max_resolution": [
+          16384,
+          8192
+        ]
+      },
+      "page": "https://polyhaven.com/a/empty_warehouse_01",
+      "source": "polyhaven",
+      "title": "Empty Warehouse 01"
+    },
+    "linoleum_floor": {
+      "api_id": "old_linoleum_flooring_01",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "fetch_digest": "2103b225e86f96a052c183c6fbd5c93a5744ec49685ba3fc2d7446c3a5a962e7",
+      "files": [
+        {
+          "md5": "852dc4b610bc545617e1e230c5074163",
+          "path": "old_linoleum_flooring_01_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "ada039212d9433dab61d9e38029be8ebbc4104e609b986d38e3fbfef84733b8e",
+          "size": 2085017,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_linoleum_flooring_01/old_linoleum_flooring_01_arm_2k.jpg"
+        },
+        {
+          "md5": "9d503eab059374f985e25210967ca816",
+          "path": "old_linoleum_flooring_01_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "ef60d08efe91b2c79fa215affd73e2ba7e81ae175a61651e6bd9f2f3ff3607f5",
+          "size": 2702594,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_linoleum_flooring_01/old_linoleum_flooring_01_diff_2k.jpg"
+        },
+        {
+          "md5": "e229e73b51297087828b9fc941167251",
+          "path": "old_linoleum_flooring_01_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "9d3d36b6d6961b3b98dc33590cacccf54be4ca0a9910e2801f84782457183097",
+          "size": 1768391,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_linoleum_flooring_01/old_linoleum_flooring_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "floor",
+          "man made"
+        ],
+        "date_published": 1762300800,
+        "dimensions_mm": [
+          1990.0001287460327,
+          1990.0001287460327
+        ],
+        "files_hash": "30459998d3baea458b0403be4a15998b094e0f34",
+        "max_resolution": [
+          16384,
+          16384
+        ]
+      },
+      "page": "https://polyhaven.com/a/old_linoleum_flooring_01",
+      "source": "polyhaven",
+      "title": "Old Linoleum Flooring 01"
+    },
+    "metal_enamel_green": {
+      "api_id": "green_metal_rust",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "fetch_digest": "53669984c6ff50863cbb4786b792501dcbc8c1efb265fc11760901be0384cb0f",
+      "files": [
+        {
+          "md5": "d2b0d367da9f077b0f5727be761896fa",
+          "path": "green_metal_rust_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "5e6592a800b82bff8cd24fa0ceb84588c1396ee56992ab8c85fd44f607f4de46",
+          "size": 477556,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_arm_2k.jpg"
+        },
+        {
+          "md5": "fed1afb0e3b6f5a5710cee229fd54897",
+          "path": "green_metal_rust_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "727515554ffb6410be82d3625a2837fe46612cb186ec391f77c50bd52c4d7ab2",
+          "size": 787402,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_diff_2k.jpg"
+        },
+        {
+          "md5": "379dfb43f495a44569674717e974b920",
+          "path": "green_metal_rust_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "45ec5d256c91ccf4a87dd4c4a90f6c58b460f3862287f014bfde432055ece239",
+          "size": 357436,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "metal",
+          "outdoor",
+          "indoor",
+          "man made",
+          "dirty"
+        ],
+        "date_published": 1529548100,
+        "dimensions_mm": [
+          1000,
+          1000
+        ],
+        "files_hash": "fd6cc162a0eb0eb8e0e2fb4d7f1b977dda4626b3",
+        "max_resolution": [
+          8192,
+          8192
+        ]
+      },
+      "page": "https://polyhaven.com/a/green_metal_rust",
+      "source": "polyhaven",
+      "title": "Green Metal Rust"
+    },
+    "notepads": {
+      "api_id": "office_notepads",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "fetch_digest": "c668a06eae52ef06b39921981a89465d265d26e23f6a445e240a7d4f601d0e7d",
+      "files": [
+        {
+          "md5": "d749a23361b8d854fad7a03a80b4cc6d",
+          "path": "office_notepads.bin",
+          "role": "buffer",
+          "sha256": "4095356347a19a2e64ee2f5cee46d50d9bdf7c52f617573bca94cfe6e494842c",
+          "size": 17740,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/office_notepads/office_notepads.bin"
+        },
+        {
+          "md5": "74b027b592ecc50b485f07d75728e95c",
+          "path": "office_notepads_1k.gltf",
+          "role": "scene",
+          "sha256": "dec1bd1f656e21bbda8957bcd19a715b1d1fbc5f9f153ada7ccdaf8407d97411",
+          "size": 15568,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/office_notepads/office_notepads_1k.gltf"
+        },
+        {
+          "md5": "9232150728af44604f8ec2dc6c409084",
+          "path": "textures/office_notepads_arm_1k.jpg",
+          "role": "orm",
+          "sha256": "a4a1c7356075ab0de890ae7de0397a0b4c35f6dd7feacafe3a32e773b76c7e68",
+          "size": 445320,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/office_notepads/office_notepads_arm_1k.jpg"
+        },
+        {
+          "md5": "8e0b41ecab0c337761582b50499b465c",
+          "path": "textures/office_notepads_diff_1k.jpg",
+          "role": "albedo",
+          "sha256": "6cce5f76748a73954a9158904b6d26319f028f796166c140b3cbf0bbb7c62727",
+          "size": 460873,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/office_notepads/office_notepads_diff_1k.jpg"
+        },
+        {
+          "md5": "ab84db9081b5fa234edd539d8ac8d8bf",
+          "path": "textures/office_notepads_nor_gl_1k.jpg",
+          "role": "normal",
+          "sha256": "d6be173e3c16755e3c163724b205114f0dc93ff2d6a746b819815f4100432018",
+          "size": 393394,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/office_notepads/office_notepads_nor_gl_1k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "props",
+          "office"
+        ],
+        "date_published": 1780963200,
+        "dimensions_mm": [
+          1102.7901768684387,
+          659.8375737667084,
+          21.99999988079071
+        ],
+        "files_hash": "1b1e0a6083b9f9425d6ab424b6a3f3bb7553a05f",
+        "max_resolution": [
+          4096,
+          4096
+        ],
+        "polycount": 666
+      },
+      "page": "https://polyhaven.com/a/office_notepads",
+      "source": "polyhaven",
+      "title": "Office Notepads"
+    },
+    "office_chair": {
+      "api_id": "SchoolChair_01",
+      "authors": [
+        "Ethan Place"
+      ],
+      "fetch_digest": "3aa5a29abac169cbed3713e71b83a7583c0a1e81cb4b00767db4fd756a10bd95",
+      "files": [
+        {
+          "md5": "d1f13f71f9f9979cde18c798e25dd9d3",
+          "path": "SchoolChair_01.bin",
+          "role": "buffer",
+          "sha256": "7d64d556ba88d3962778085b9a190f1adb0d84e667bca8ef032c0ae34b31a9fe",
+          "size": 134912,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/SchoolChair_01/SchoolChair_01.bin"
+        },
+        {
+          "md5": "016fdd2aba321eab4403cfd9dc3a8539",
+          "path": "SchoolChair_01_2k.gltf",
+          "role": "scene",
+          "sha256": "f072f367f9282032bcc6fefb9ceb01cc2776166d9026a75583f2c8a7767e9693",
+          "size": 2695,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/SchoolChair_01/SchoolChair_01_2k.gltf"
+        },
+        {
+          "md5": "af75fdea20a3b4243284819a8f6f40e2",
+          "path": "textures/SchoolChair_01_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "270a10398ee3a5753dd4208f2eb3ee97edcb00ccf3ac3227d00b276403d00df4",
+          "size": 325085,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/SchoolChair_01/SchoolChair_01_arm_2k.jpg"
+        },
+        {
+          "md5": "f21246498e86dd86c79fdc8e24591def",
+          "path": "textures/SchoolChair_01_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "7fabb6303317102d68afd3ccc9de247c3ec16577133f45a2d0cd13e550728a89",
+          "size": 174857,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/SchoolChair_01/SchoolChair_01_diff_2k.jpg"
+        },
+        {
+          "md5": "267db01c1df22cae446bd0e948ff9b29",
+          "path": "textures/SchoolChair_01_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "c7f018f35c03f3d42728da0e2aa032c0deea20210cd6b49328c56bde279e60ad",
+          "size": 915279,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/SchoolChair_01/SchoolChair_01_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "furniture",
+          "seating"
+        ],
+        "date_published": 1585605600,
+        "dimensions_mm": [
+          565.8532977104187,
+          675.2548813819885,
+          1006.035539903678
+        ],
+        "files_hash": "f78668ddf3cabcf60afe57e8df1e1982a482617c",
+        "max_resolution": [
+          4096,
+          4096
+        ],
+        "polycount": 5072
+      },
+      "page": "https://polyhaven.com/a/SchoolChair_01",
+      "source": "polyhaven",
+      "title": "School Chair 01"
+    },
+    "office_desk": {
+      "api_id": "metal_office_desk",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "fetch_digest": "c86d0132c07ea607a90184eadb4105c48524d857dfbe8817b483df4c9b2f2f69",
+      "files": [
+        {
+          "md5": "96f258b9a64d36ca011f44de23da7c65",
+          "path": "metal_office_desk.bin",
+          "role": "buffer",
+          "sha256": "65b558f41a75ad4822e31cc2a97eb34ed359199279a6bfbd650deb27cef78767",
+          "size": 229700,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_office_desk/metal_office_desk.bin"
+        },
+        {
+          "md5": "f8b7985eb522e5c3508ccff43c05d922",
+          "path": "metal_office_desk_2k.gltf",
+          "role": "scene",
+          "sha256": "4323f2e6cae9abb82146449b45445ee9446068c5a9b2ca23e018503b3b0af035",
+          "size": 13510,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_office_desk/metal_office_desk_2k.gltf"
+        },
+        {
+          "md5": "69cfca0d98399bbc5dc62c007f1f2a4a",
+          "path": "textures/metal_office_desk_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "23c94b99aec8c9b105ff4d843ac41f229b0effb97abe921f0f8b506ccfd76952",
+          "size": 2724325,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_office_desk/metal_office_desk_arm_2k.jpg"
+        },
+        {
+          "md5": "62e40035b94716516bd932f83e76ba0c",
+          "path": "textures/metal_office_desk_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "3f5854edc8a7979ed4576b914c184bda64d7e6ee9969357738703be49118da30",
+          "size": 1787420,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_office_desk/metal_office_desk_diff_2k.jpg"
+        },
+        {
+          "md5": "b4bd4cd202f44d16a26e70c3fb6e611c",
+          "path": "textures/metal_office_desk_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "25392e7682c43ca07abbbbe717388b9e6d40bbca663836916204f99ac0378d34",
+          "size": 490814,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_office_desk/metal_office_desk_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "furniture",
+          "table",
+          "office"
+        ],
+        "date_published": 1774015468,
+        "dimensions_mm": [
+          2000.0003576278687,
+          947.2135305404663,
+          787.5000089406967
+        ],
+        "files_hash": "13ee4406fb7e01400933d6fb6fc0a852faebe799",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 6898
+      },
+      "page": "https://polyhaven.com/a/metal_office_desk",
+      "source": "polyhaven",
+      "title": "Metal Office Desk"
+    },
+    "paper_creased": {
+      "api_id": "Paper003",
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "fetch_digest": "cc25732ea69b90f672b24ac39d6efb17fd97defed2737dfe967c6498101d2b37",
+      "files": [
+        {
+          "path": "Paper003_2K-JPG.zip",
+          "role": "archive",
+          "sha256": "7939efd9c04e3da41341386730ad657034ed19dafc2211bad80e6f5182e89a2c",
+          "size": 7668597,
+          "url": "https://ambientcg.com/get?file=Paper003_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "maps": [
+          "color",
+          "displacement",
+          "normal",
+          "roughness"
+        ],
+        "tags": [
+          "3",
+          "creased",
+          "paper",
+          "white"
+        ],
+        "technique": "surface-approximated"
+      },
+      "page": "https://ambientcg.com/a/Paper003",
+      "source": "ambientcg",
+      "title": "Paper 003"
+    },
+    "pipes_valves": {
+      "api_id": "modular_industrial_pipes_01",
+      "authors": [
+        "Jorge Camacho"
+      ],
+      "fetch_digest": "6bbba2fb6c255b70da07710dbcca40b7a828c6ffdde32adb30f8cb0e2fbb20d5",
+      "files": [
+        {
+          "md5": "a18d063dc719e19b9c20d2f8c0a8bec4",
+          "path": "modular_industrial_pipes_01.bin",
+          "role": "buffer",
+          "sha256": "2e11e1a7dabd56b1e158364f48b0b388bf316fcab61a01274740db75dbafa448",
+          "size": 515160,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_industrial_pipes_01/modular_industrial_pipes_01.bin"
+        },
+        {
+          "md5": "bbebab7237a94e81b515705590912085",
+          "path": "modular_industrial_pipes_01_2k.gltf",
+          "role": "scene",
+          "sha256": "cfa5b78079a89be885bfffadd9e3d82980c455c1a41a72aea6a01f9b3ace75b1",
+          "size": 15014,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_2k.gltf"
+        },
+        {
+          "md5": "d08cbdc8251a683bd13e4a8647c18b3d",
+          "path": "textures/modular_industrial_pipes_01_group01_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "13474d35bd64ccbffaee7cf15b6c889294a45c924a8da37b24dbb13924b5f9ee",
+          "size": 3197008,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_arm_2k.jpg"
+        },
+        {
+          "md5": "a0e9a3734c94e78233be0e594b193d37",
+          "path": "textures/modular_industrial_pipes_01_group01_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "310a12247dfbbcaacafa1106e6b7cfc4b68c4d2674b6464b2e8199a21c3f5ed7",
+          "size": 1934173,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_diff_2k.jpg"
+        },
+        {
+          "md5": "99560301689fdf0a73c11c556b6d1007",
+          "path": "textures/modular_industrial_pipes_01_group01_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "6ef90f868c2224d9f7de8d9639601c4dd915dc8c51144db0526e9ab940f2b9c4",
+          "size": 2788490,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "4f158e99ce400d82fd73f598cbf3581d",
+          "path": "textures/modular_industrial_pipes_01_group02_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "b114cf8d9ef958cbabd9f1cf5f4a0b33b8301d2aa7b4600a4e3f346c5d7b5be3",
+          "size": 3302784,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_arm_2k.jpg"
+        },
+        {
+          "md5": "eb892cae76bb2ddee13128c365f3b61e",
+          "path": "textures/modular_industrial_pipes_01_group02_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "89c4de4912204e62bb238cb626a3ddad3ba128799ecb834edf1086d7afc62966",
+          "size": 2024502,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_diff_2k.jpg"
+        },
+        {
+          "md5": "abdd30e0897de12a41860d242f395ab2",
+          "path": "textures/modular_industrial_pipes_01_group02_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "c9ec4ba0df837c7684f2c42adb9722c4ecb9284db7a5dd3190af90da3d89c5e0",
+          "size": 2840017,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "industrial",
+          "structures"
+        ],
+        "date_published": 1623767625,
+        "dimensions_mm": [
+          1402.8016328811646,
+          307.5956106185913,
+          1954.6396136283875
+        ],
+        "files_hash": "43a80d0f0f527ea832f00a5d6512ec0ef70a5910",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 12340
+      },
+      "page": "https://polyhaven.com/a/modular_industrial_pipes_01",
+      "source": "polyhaven",
+      "title": "Modular Industrial Pipes 01"
+    },
+    "plaster_painted": {
+      "api_id": "painted_plaster_wall",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "fetch_digest": "355cc590f8d1a7e06a00a99a869632aebd0822bf469338b4d7184b3b4b9f4bc4",
+      "files": [
+        {
+          "md5": "b66f912016257faa7e71a1530e387545",
+          "path": "painted_plaster_wall_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "8d6a2e391e87130aabb1dc6fea23e6ebcc80aca6559a0aa82e57b75729055be5",
+          "size": 2159906,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_arm_2k.jpg"
+        },
+        {
+          "md5": "32f4f4e5ded7d20e55e337004d0d9691",
+          "path": "painted_plaster_wall_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "6fd812ed8dd5be1873c29aeef38ce9bf1fb30a22c6d4b3a12db725e98c26a1be",
+          "size": 3132937,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_diff_2k.jpg"
+        },
+        {
+          "md5": "18faf9f7949aefdb3ae7cef7195cba04",
+          "path": "painted_plaster_wall_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "2d601a46ed5ce2af866741c53cafa3cba472620c272e633b6484d4de16a80eb1",
+          "size": 4048392,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_plaster_wall/painted_plaster_wall_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "wall",
+          "plaster-concrete",
+          "outdoor"
+        ],
+        "date_published": 1706140800,
+        "dimensions_mm": [
+          2000,
+          2000
+        ],
+        "files_hash": "77e9d68a3359a2815a60a62fd3f0eba0f2f41994",
+        "max_resolution": [
+          16384,
+          16384
+        ]
+      },
+      "page": "https://polyhaven.com/a/painted_plaster_wall",
+      "source": "polyhaven",
+      "title": "Painted Plaster Wall"
+    },
+    "player_body": {
+      "api_id": null,
+      "authors": [
+        "MakeHuman Community (CC0 base mesh, targets, rig, weights, system assets)",
+        "Department of Time (build script)"
+      ],
+      "fetch_digest": "6f5cc8dc7498473d0995de638e5e09db1c7a1bd1a295b6b332c0d7fdba7138a9",
+      "files": [
+        {
+          "path": "add-on-mpfb-v2.0.18.zip",
+          "role": "archive",
+          "sha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+          "size": 45956992,
+          "url": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip"
+        },
+        {
+          "path": "makehuman_system_assets_cc0.zip",
+          "role": "archive",
+          "sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+          "size": 280737770,
+          "url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+        }
+      ],
+      "kind": "character",
+      "license": "CC0-1.0",
+      "meta": {},
+      "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "source": "url",
+      "title": "Player body (built from MakeHuman CC0 data)"
+    },
+    "plywood": {
+      "api_id": "Wood057",
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "fetch_digest": "51d83cbed8e6a6b0a83d29115007b051dfc303796d7760bb6f86b7921bf518a7",
+      "files": [
+        {
+          "path": "Wood057_2K-JPG.zip",
+          "role": "archive",
+          "sha256": "39910f32c759687b45e227968f574b4f23284daa42a31da2a69304ec8030ea67",
+          "size": 28288679,
+          "url": "https://ambientcg.com/get?file=Wood057_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "dimensions_cm": {
+          "depth": 0,
+          "height": 40,
+          "width": 40
+        },
+        "maps": [
+          "color",
+          "displacement",
+          "normal",
+          "roughness"
+        ],
+        "tags": [
+          "057",
+          "57",
+          "beige",
+          "brown",
+          "fine",
+          "furniture",
+          "interior",
+          "light",
+          "plywood",
+          "scratched",
+          "scratches",
+          "smooth",
+          "unstructured",
+          "wood",
+          "wood057",
+          "worn"
+        ],
+        "technique": "surface-photometric-stereo"
+      },
+      "page": "https://ambientcg.com/a/Wood057",
+      "source": "ambientcg",
+      "title": "Wood 057"
+    },
+    "potted_plant": {
+      "api_id": "potted_plant_02",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "fetch_digest": "428c6bd809dbb4d623ff2820d0d2c9c0edafae16ec89d11d56e4466b13411d6a",
+      "files": [
+        {
+          "md5": "cdbd4619b2596c9c469ad34676085fa8",
+          "path": "potted_plant_02.bin",
+          "role": "buffer",
+          "sha256": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+          "size": 1852244,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin"
+        },
+        {
+          "md5": "9161f84da94065f5b3888347c0f275ce",
+          "path": "potted_plant_02_2k.gltf",
+          "role": "scene",
+          "sha256": "80ab49cb61737244f50b805ddde3dd64e461b2a244817f8882e95a97c916d158",
+          "size": 6653,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/potted_plant_02/potted_plant_02_2k.gltf"
+        },
+        {
+          "md5": "96aa3bba976e762eedced66d9832c2a5",
+          "path": "textures/potted_plant_02_leaves_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "f70de9a4b735b740e79d4e7720a47eae5e2bb4a289880cdae5905d156223bd7d",
+          "size": 584084,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_diff_2k.jpg"
+        },
+        {
+          "md5": "c187345d2875a28be93e61db4dd61558",
+          "path": "textures/potted_plant_02_leaves_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "2ae648b12ea457fb720f9adc6f8dc9feb8d5409e43f3b9f2ce7f089b3eef12f6",
+          "size": 481780,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "0b1e1d0c38da3a5d73dc1274fc739fa0",
+          "path": "textures/potted_plant_02_leaves_rough_2k.jpg",
+          "role": "roughness",
+          "sha256": "399e61a82069b3e344cece76c128f84a664dd44719331450877b671906e01e27",
+          "size": 435284,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_leaves_rough_2k.jpg"
+        },
+        {
+          "md5": "d7c6055680866af21f73e14a57bbd7d3",
+          "path": "textures/potted_plant_02_pot_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "21672040b5de49e7dae07452431b4fe5cf401494f5ab5157b5f54a146cc68383",
+          "size": 596006,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_diff_2k.jpg"
+        },
+        {
+          "md5": "0b333cfc921defac311dc9232f2f01b9",
+          "path": "textures/potted_plant_02_pot_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "8e8c2e96de90e793712a9db8a6cea7a38f7fd5ec489b8134b586a42ebbbfcb11",
+          "size": 494387,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "08a89ef59d4fd0b19a925cc4d2c512af",
+          "path": "textures/potted_plant_02_pot_rough_2k.jpg",
+          "role": "roughness",
+          "sha256": "c1f341bfa5e610dab2fd31aad4068fa20cf957b098912da5949bca996d7649bf",
+          "size": 426559,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/potted_plant_02/potted_plant_02_pot_rough_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "decorative",
+          "plants",
+          "potted plants",
+          "nature"
+        ],
+        "date_published": 1628208000,
+        "dimensions_mm": [
+          701.1570334434509,
+          657.3865860700607,
+          841.1787391305552
+        ],
+        "files_hash": "155661c96a28b9eb143e866daeb41f5a076d6677",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 69806
+      },
+      "page": "https://polyhaven.com/a/potted_plant_02",
+      "source": "polyhaven",
+      "title": "Potted Plant 02"
+    },
+    "rubber_black": {
+      "api_id": "Rubber004",
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "fetch_digest": "b5dbb31a512b5d49bc012258208d808d801993bc4df757cfb1fc2891e2c230d2",
+      "files": [
+        {
+          "path": "Rubber004_2K-JPG.zip",
+          "role": "archive",
+          "sha256": "dc1566f645f6ef7853bb3a3e7a15ef450edbb90cbd471c6097d44cd04521bea0",
+          "size": 30486130,
+          "url": "https://ambientcg.com/get?file=Rubber004_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "dimensions_cm": {
+          "depth": 0,
+          "height": 75,
+          "width": 75
+        },
+        "maps": [
+          "color",
+          "displacement",
+          "normal",
+          "roughness"
+        ],
+        "tags": [
+          "4",
+          "black",
+          "floor",
+          "gym",
+          "rubber"
+        ],
+        "technique": "surface-fully-procedural"
+      },
+      "page": "https://ambientcg.com/a/Rubber004",
+      "source": "ambientcg",
+      "title": "Rubber 004"
+    },
+    "shelving_metal": {
+      "api_id": "worn_metal_rack",
+      "authors": [
+        "Luca B"
+      ],
+      "fetch_digest": "683a1a4f88e95be26a63ebf63c08f705202f5ee4820d6525bae49df697ab861a",
+      "files": [
+        {
+          "md5": "198f4e502af5e32793dfad3619b35365",
+          "path": "textures/worn_metal_rack_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "1f88a4c7d864e533a1556f82334d5a0b9494172494287ec657b82527abbe48ea",
+          "size": 2554965,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/worn_metal_rack/worn_metal_rack_arm_2k.jpg"
+        },
+        {
+          "md5": "93a7ce5bf674a9dbcaedfe16d60b19fe",
+          "path": "textures/worn_metal_rack_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "7ffcb11dc334a424c77154ef2dcbc310a1dba0eebfc6f7b9e52bb3c99fc75961",
+          "size": 2201125,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/worn_metal_rack/worn_metal_rack_diff_2k.jpg"
+        },
+        {
+          "md5": "ec0f269005fd8aceed4f1231f82ab676",
+          "path": "textures/worn_metal_rack_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "dab6e92bd938e5ce0ddccba9f948ee64c585c87cec797ec9211cabe9ae1c663d",
+          "size": 1761299,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/worn_metal_rack/worn_metal_rack_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "d7e62674d4846c5899323efd9c549f55",
+          "path": "worn_metal_rack.bin",
+          "role": "buffer",
+          "sha256": "b8cfa4138b7c0e0e69738c6f24dec7fecdc2f336f524312db48167816776fd13",
+          "size": 269400,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/worn_metal_rack/worn_metal_rack.bin"
+        },
+        {
+          "md5": "3be2012ae3bd41f71fd42312ca5fb816",
+          "path": "worn_metal_rack_2k.gltf",
+          "role": "scene",
+          "sha256": "cec4dab53535d3bf36ae47485917dfacbd670b75c39467c1d0a8faf206540802",
+          "size": 2796,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/worn_metal_rack/worn_metal_rack_2k.gltf"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "furniture",
+          "shelves",
+          "industrial"
+        ],
+        "date_published": 1781913600,
+        "dimensions_mm": [
+          915.4166579246521,
+          600.0000238418579,
+          1899.9999766365256
+        ],
+        "files_hash": "5bed308294006c2efe5bb02212e72fb8c4192628",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 6372
+      },
+      "page": "https://polyhaven.com/a/worn_metal_rack",
+      "source": "polyhaven",
+      "title": "Worn Metal Rack"
+    },
+    "steel_brushed": {
+      "api_id": "Metal009",
+      "authors": [
+        "ambientCG (Lennart Demes)"
+      ],
+      "fetch_digest": "8838fa44f1f991ddaf5472ca2d58436763cb77902eff7c517efec56c6037bdf9",
+      "files": [
+        {
+          "path": "Metal009_2K-JPG.zip",
+          "role": "archive",
+          "sha256": "6f79f53d5073e65707c5765316fa9257f4604e1790093be5a51ed8226761a7f0",
+          "size": 16660145,
+          "url": "https://ambientcg.com/get?file=Metal009_2K-JPG.zip"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "maps": [
+          "color",
+          "displacement",
+          "normal",
+          "roughness",
+          "metalness"
+        ],
+        "tags": [
+          "9",
+          "brushed",
+          "bumpy",
+          "metal",
+          "scratches",
+          "silver",
+          "steel"
+        ],
+        "technique": "surface-fully-procedural"
+      },
+      "page": "https://ambientcg.com/a/Metal009",
+      "source": "ambientcg",
+      "title": "Metal 009"
+    },
+    "steel_rusty": {
+      "api_id": "rusty_metal_04",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "fetch_digest": "d3f14ca68e1725cc89574fd8ce79409b758053e03fbe529179b4f007ec13ac1e",
+      "files": [
+        {
+          "md5": "62baf816b4e6c839c94a6d9769bffa56",
+          "path": "rusty_metal_04_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "ac62465ccd41994d31fc5b6f0c1651a1e9cdd2d80ec32e3bb0cc3b4fe22f3caa",
+          "size": 2940102,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_arm_2k.jpg"
+        },
+        {
+          "md5": "4506564abb3ff16ff7a3dfecf0386ba8",
+          "path": "rusty_metal_04_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "dc17baa7c113af0a8db59a7166dbebd1d8bc842e69b1f07b89d9e90531ebbd22",
+          "size": 3463347,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_diff_2k.jpg"
+        },
+        {
+          "md5": "b524a2a880732090097c02371c9d21d7",
+          "path": "rusty_metal_04_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "b230568d198778afbf3d104d2951e2e2306ddb276bc1ed2f441b9040c58af537",
+          "size": 3582694,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "man made",
+          "metal"
+        ],
+        "date_published": 1741219200,
+        "dimensions_mm": [
+          2000,
+          2000
+        ],
+        "files_hash": "1c144f4e2b09d58f75430ae32d992b5d8aae53eb",
+        "max_resolution": [
+          16384,
+          16384
+        ]
+      },
+      "page": "https://polyhaven.com/a/rusty_metal_04",
+      "source": "polyhaven",
+      "title": "Rusty Metal 04"
+    },
+    "stool_metal": {
+      "api_id": "metal_stool_02",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "fetch_digest": "64ee3120638e5cf1c4e01e07de9f2eaab0a3dacd4300aa7d57753d8c388f228b",
+      "files": [
+        {
+          "md5": "e2e2cc4b51e8311ac936430e5f51afc2",
+          "path": "metal_stool_02.bin",
+          "role": "buffer",
+          "sha256": "17127317d391eb90ce3446739463b1067cc490210db821769b7a46bd1ff02e1c",
+          "size": 182872,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_stool_02/metal_stool_02.bin"
+        },
+        {
+          "md5": "682310ea2ae87c64a60d6e7bd7e0d023",
+          "path": "metal_stool_02_2k.gltf",
+          "role": "scene",
+          "sha256": "c0a80667a99cfd61cd2fae6068edc2f39e587b05f71cd6789e4d2254f63c9f09",
+          "size": 2897,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_stool_02/metal_stool_02_2k.gltf"
+        },
+        {
+          "md5": "665673219ae80e7ef4ee0f1934a59d3b",
+          "path": "textures/metal_stool_02_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "179c6a64e33c42ff3f165808bf1d6cb1fda8b6597e419ad3ca8e1e57cd0bfb33",
+          "size": 3249581,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_stool_02/metal_stool_02_arm_2k.jpg"
+        },
+        {
+          "md5": "42cab92762a3e8f2ccb122faa88b784c",
+          "path": "textures/metal_stool_02_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "2f44542084e11ab5105a6d5ff2c0d1e2c7ff67b089c37b45da0508cccf1400e1",
+          "size": 3009886,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_stool_02/metal_stool_02_diff_2k.jpg"
+        },
+        {
+          "md5": "07aae7cf5d08a612bcd86fc29d395b5e",
+          "path": "textures/metal_stool_02_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "66a0a7ef49bf1dc88747487e206827e3c816ea37d27e83a1fd345afa18fdf5f6",
+          "size": 3292853,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_stool_02/metal_stool_02_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "furniture",
+          "seating"
+        ],
+        "date_published": 1774343758,
+        "dimensions_mm": [
+          448.09985160827637,
+          473.0903208255768,
+          458.12273025512695
+        ],
+        "files_hash": "29a398d96185a14754014ab69c60629baecb5aed",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 6532
+      },
+      "page": "https://polyhaven.com/a/metal_stool_02",
+      "source": "polyhaven",
+      "title": "Metal Stool 02"
+    },
+    "tea_cups": {
+      "api_id": "tea_set_01",
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger",
+        "Rico Cilliers"
+      ],
+      "fetch_digest": "635b7675bf3642a4da5a9e7002c175fa2a69109bc9df605f94f17c1679b1b4bf",
+      "files": [
+        {
+          "md5": "9f26672d452e5d155da484951b6277ae",
+          "path": "tea_set_01.bin",
+          "role": "buffer",
+          "sha256": "5ddd90f031a71832842f9030c2f7f0aa07b2c96f3d3cc4aa5cfaa5dbb14aa7b0",
+          "size": 941776,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tea_set_01/tea_set_01.bin"
+        },
+        {
+          "md5": "157b3a5ace1f2dfd4419789ff4180c59",
+          "path": "tea_set_01_1k.gltf",
+          "role": "scene",
+          "sha256": "479b93c5e5f121994a5582b329132c70c2076b2990673f9169721541e5c389a2",
+          "size": 15836,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tea_set_01/tea_set_01_1k.gltf"
+        },
+        {
+          "md5": "119115b0c556d85ec257f480b0dc58a6",
+          "path": "textures/tea_set_01_arm_1k.jpg",
+          "role": "orm",
+          "sha256": "160661eccada2ab02a78d4957ca804921d31633489433517f20f34f0db7ef502",
+          "size": 559750,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_arm_1k.jpg"
+        },
+        {
+          "md5": "e6a77ef283da8541a67cddc2ff698830",
+          "path": "textures/tea_set_01_diff_1k.jpg",
+          "role": "albedo",
+          "sha256": "110eb0aa11b6f532792e8b161cbe8e7a9a2b94694f217b4d9745fe32f3945ed8",
+          "size": 509631,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_diff_1k.jpg"
+        },
+        {
+          "md5": "5618e35b021585a23b2e2f04faa92f9b",
+          "path": "textures/tea_set_01_nor_gl_1k.jpg",
+          "role": "normal",
+          "sha256": "0b3d5998d1d60a46a9807ccdbc8245464de4ba479bbca3eda6257575dc25b342",
+          "size": 255598,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_nor_gl_1k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "props",
+          "dishes"
+        ],
+        "date_published": 1636070400,
+        "dimensions_mm": [
+          918.4822738170624,
+          483.876571059227,
+          164.99304870376363
+        ],
+        "files_hash": "56e8ed17e683a9335871e8e8ad9a444ba44e6c1c",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 40296
+      },
+      "page": "https://polyhaven.com/a/tea_set_01",
+      "source": "polyhaven",
+      "title": "Tea Set 01"
+    },
+    "terrazzo_floor": {
+      "api_id": "terrazzo_tiles",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "fetch_digest": "6c8d6b288ac7f665280dad08baeb98d119eb2ddb7b9132413f0ec5592f114a69",
+      "files": [
+        {
+          "md5": "0fb422cdf520645d1f842fb455915130",
+          "path": "terrazzo_tiles_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "4480ba6a92d33d475b730126bb9608cfaa93d9b4b668b57181102cf23c380f1e",
+          "size": 2023471,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_arm_2k.jpg"
+        },
+        {
+          "md5": "b4bfb01525c22e611d9a0651f372ae91",
+          "path": "terrazzo_tiles_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "26cc390c19e468de03fc9699198398590a7adc1ddd4972e6d6fb65d76403bb66",
+          "size": 4554044,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_diff_2k.jpg"
+        },
+        {
+          "md5": "6fdd6cc116b9018108b91f3d5ddf1cff",
+          "path": "terrazzo_tiles_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "48f79a943f626c90cfeac4528b765d9f7df862883890a9d05ddf00a2209e0fa4",
+          "size": 509402,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/terrazzo_tiles/terrazzo_tiles_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "tiles"
+        ],
+        "date_published": 1746489600,
+        "dimensions_mm": [
+          2000,
+          2000
+        ],
+        "files_hash": "62f6e4d8c61e84c16c55b049f4e0bcf4a8cb45b8",
+        "max_resolution": [
+          16384,
+          16384
+        ]
+      },
+      "page": "https://polyhaven.com/a/terrazzo_tiles",
+      "source": "polyhaven",
+      "title": "Terrazzo Tiles"
+    },
+    "wall_clock": {
+      "api_id": "wall_clock",
+      "authors": [
+        "PierreB3D"
+      ],
+      "fetch_digest": "dbeb161217d712f5e515b79921537691ec1eeb82cbb4de6e737c76f11036a3f9",
+      "files": [
+        {
+          "md5": "ed8c40eb182408045f7e587e790e1822",
+          "path": "textures/wall_clock_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "64abb99936b15516db3c6792218fedcf03fea79a1d9d857a24ce4da6dcd8bcff",
+          "size": 1467693,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_arm_2k.jpg"
+        },
+        {
+          "md5": "9465708b64357430f7188bd8e1d4b60d",
+          "path": "textures/wall_clock_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "21cbd3829b6ba34bf28b1f3c5aca8a0238cd33f3ce410db62d2c071ce34cc3ee",
+          "size": 1365701,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_diff_2k.jpg"
+        },
+        {
+          "md5": "5c2c974defcd3a229582da08d1aad957",
+          "path": "textures/wall_clock_glass_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "674521e856529e2f29bac20316648accb9bcf3e513a48ea2d133781df3f23533",
+          "size": 1063371,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_glass_arm_2k.jpg"
+        },
+        {
+          "md5": "2ec93d11817eb54c49e381da63cd8af0",
+          "path": "textures/wall_clock_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "f51a9339cdfdb2d7253a6355e6fcafb1a0cb318f4bdcb3f944e21597182ae31c",
+          "size": 866785,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wall_clock/wall_clock_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "f1399287d9ad2fa2cfb303e95bbdbc45",
+          "path": "wall_clock.bin",
+          "role": "buffer",
+          "sha256": "61d9fe03e871508230160de546ef505f3f4405b1e82c167536945a483a8bb639",
+          "size": 132412,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wall_clock/wall_clock.bin"
+        },
+        {
+          "md5": "a50be83f0d2b8c9bf94187ef0194ee59",
+          "path": "wall_clock_2k.gltf",
+          "role": "scene",
+          "sha256": "6c961d2d74dd3d5c175dca01a0b064e4c83bece262c459e730df9120b6ba85ee",
+          "size": 9008,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wall_clock/wall_clock_2k.gltf"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "collection: project_lighthouse",
+          "decorative",
+          "appliances"
+        ],
+        "date_published": 1780963200,
+        "dimensions_mm": [
+          320.4909861087799,
+          47.2230945505423,
+          320.4909861087799
+        ],
+        "files_hash": "fc0ad245260fa648e218d18da62574fea75aac33",
+        "max_resolution": [
+          4096,
+          4096
+        ],
+        "polycount": 3658
+      },
+      "page": "https://polyhaven.com/a/wall_clock",
+      "source": "polyhaven",
+      "title": "Wall Clock"
+    },
+    "wall_paint_cracked": {
+      "api_id": "peeling_painted_wall",
+      "authors": [
+        "Dimitrios Savva"
+      ],
+      "fetch_digest": "b260752d2d61372e53cbcf7a0620eb4c377151ca81a04dd5e6e3b0b01c89ecdd",
+      "files": [
+        {
+          "md5": "c180b9939a28badc4bfb773cb51f91d2",
+          "path": "peeling_painted_wall_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "be7375003fd99dde094bf2448954ddf2220110da7d2f587d2a5241529e5db6b3",
+          "size": 3447409,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/peeling_painted_wall/peeling_painted_wall_arm_2k.jpg"
+        },
+        {
+          "md5": "d9dab051d395f410f7644fd8cabe58a4",
+          "path": "peeling_painted_wall_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "49e438e8a0195c20b1ac73fa2a4763409ec7d6bc005fb48d53f30a1ec5d73d05",
+          "size": 1742944,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/peeling_painted_wall/peeling_painted_wall_diff_2k.jpg"
+        },
+        {
+          "md5": "fa989e75ef10c84a347a841128c58e21",
+          "path": "peeling_painted_wall_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "62d09e8db4ef1969f1f50986081af0dbbac64d3784adc0ff09ff020bf1ab9c91",
+          "size": 4067269,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/peeling_painted_wall/peeling_painted_wall_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "wall",
+          "man made"
+        ],
+        "date_published": 1732147200,
+        "dimensions_mm": [
+          1800.0000715255737,
+          1800.0000715255737
+        ],
+        "files_hash": "e3a5ea448465b946fd1281e8e1c20c6a71114f33",
+        "max_resolution": [
+          8192,
+          8192
+        ]
+      },
+      "page": "https://polyhaven.com/a/peeling_painted_wall",
+      "source": "polyhaven",
+      "title": "Peeling Painted Wall"
+    },
+    "waste_bin": {
+      "api_id": "metal_trash_can",
+      "authors": [
+        "GurJas Studios"
+      ],
+      "fetch_digest": "dd966ed7327b6d2fb80a65c3d9f172df502e53be805cb210d66820a1adc15c86",
+      "files": [
+        {
+          "md5": "fbde1679a66ea644223b97ebc8336a77",
+          "path": "metal_trash_can.bin",
+          "role": "buffer",
+          "sha256": "a9b9f526b655bef865933335f2cfc8c8f0bd1a35fda05b290a93e3061f2b6c8a",
+          "size": 378288,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_trash_can/metal_trash_can.bin"
+        },
+        {
+          "md5": "f6089fb6e3a6e56c1671bc0a3a2da13b",
+          "path": "metal_trash_can_2k.gltf",
+          "role": "scene",
+          "sha256": "6d1ebfbbd1fc4bfa59f5c9ab9138981200e67d9dcf30a405045f6e415153b633",
+          "size": 15481,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/metal_trash_can/metal_trash_can_2k.gltf"
+        },
+        {
+          "md5": "635558bf6d3c32ff8c81727cb5c83414",
+          "path": "textures/metal_trash_can_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "168c3143575152a64c4d5b205a53e0748d76eeb6ea8376e14914b41c9f6fd6a2",
+          "size": 2756651,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_arm_2k.jpg"
+        },
+        {
+          "md5": "9320eaea1cad31ba288ead643aa13a2a",
+          "path": "textures/metal_trash_can_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "2f2cec31a3d8cd2117eb0358e253e53f78181310975441b9e6e45b580d0079e7",
+          "size": 2073937,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_diff_2k.jpg"
+        },
+        {
+          "md5": "a2a82099a9f7330a852047a24b1dcabe",
+          "path": "textures/metal_trash_can_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "7bb12839b501bdb605be02a8ba86c3f283197ec35bbcb5be5a85e8cdfdb7f953",
+          "size": 3034809,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_nor_gl_2k.jpg"
+        },
+        {
+          "md5": "531274b720ddc1b7ef2e94d3c2acb2fe",
+          "path": "textures/metal_trash_can_rust_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "410d2508ed6ef2525f2126979f5a55f0f3d273bcb4ab5231f1a624c47f300488",
+          "size": 2270609,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_rust_arm_2k.jpg"
+        },
+        {
+          "md5": "92ff88b0455c0d8d2e234727e2b494a7",
+          "path": "textures/metal_trash_can_rust_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "b927a4eeb7be65eb8f0bb1fd8d4ae19647bf7a86759c09c0de43cdc8256a45d6",
+          "size": 2716140,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_rust_diff_2k.jpg"
+        },
+        {
+          "md5": "4c6cbca1e0d276f7206d94708ecec624",
+          "path": "textures/metal_trash_can_rust_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "48c901b6acd1fa161fc9d0de0f4b6945629315133819f2d5ad5957a67686722c",
+          "size": 4229931,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/metal_trash_can/metal_trash_can_rust_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "model",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "industrial",
+          "containers",
+          "collection: hidden_alley"
+        ],
+        "date_published": 1695772800,
+        "dimensions_mm": [
+          1846.9352722167969,
+          556.2898814678192,
+          906.1697272554738
+        ],
+        "files_hash": "3ecbee3adbcc53b4af3c8f010e76e10c5b7558a2",
+        "max_resolution": [
+          8192,
+          8192
+        ],
+        "polycount": 13960
+      },
+      "page": "https://polyhaven.com/a/metal_trash_can",
+      "source": "polyhaven",
+      "title": "Metal Trash Can"
+    },
+    "wood_dark_varnished": {
+      "api_id": "lacquered_cherry_wood",
+      "authors": [
+        "Jenelle van Heerden",
+        "Rico Cilliers"
+      ],
+      "fetch_digest": "6865bc55a9caa617fbf83f649345b0d2401d38c39ab72ca8d3ffa43140cec457",
+      "files": [
+        {
+          "md5": "9c84e195fd57b8678740a75845036c43",
+          "path": "lacquered_cherry_wood_arm_2k.jpg",
+          "role": "orm",
+          "sha256": "e6110a56a9df252e1d3593862185cff1afd0071ba8014509a6f9c9fa8e056a0b",
+          "size": 2878924,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_arm_2k.jpg"
+        },
+        {
+          "md5": "abffe0901084d6e0ef2455331e08cce7",
+          "path": "lacquered_cherry_wood_diff_2k.jpg",
+          "role": "albedo",
+          "sha256": "15728956eae2ae99a4d23e69f94f9690a063477e253c92d04c7109b7702332b8",
+          "size": 2694321,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_diff_2k.jpg"
+        },
+        {
+          "md5": "6917d694b4b79e49aa3379566231099e",
+          "path": "lacquered_cherry_wood_nor_gl_2k.jpg",
+          "role": "normal",
+          "sha256": "82464d2d317e36ef59c1d1007c5c104868b83a869318dc0a1f0f3d21f65332a5",
+          "size": 667293,
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_nor_gl_2k.jpg"
+        }
+      ],
+      "kind": "material",
+      "license": "CC0-1.0",
+      "meta": {
+        "categories": [
+          "wood"
+        ],
+        "date_published": 1786448942,
+        "dimensions_mm": [
+          1000,
+          1000
+        ],
+        "files_hash": "51529acac26452171bca6186287876dfd926378e",
+        "max_resolution": [
+          16384,
+          16384
+        ]
+      },
+      "page": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "source": "polyhaven",
+      "title": "Lacquered Cherry Wood"
+    }
+  },
+  "note": "Generated by tools/assets/fetch.py --resolve; sha256 values are added by --sync. Do not edit.",
+  "schema": 1
+}

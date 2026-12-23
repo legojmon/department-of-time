@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "Amal Kumar"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "id": "plaster_painted",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "plaster_painted_albedo.jpg",
+      "normal": "plaster_painted_normal.jpg",
+      "orm": "plaster_painted_orm.jpg"
+    },
+    "real_size_m": 2.0,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/painted_plaster_wall",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "painted_plaster_wall",
+  "texture_policy": "world",
+  "textures": {
+    "plaster_painted_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "plaster_painted_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "plaster_painted_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Painted Plaster Wall",
+  "use": "Painted plaster walls above the gloss-paint dado"
+}

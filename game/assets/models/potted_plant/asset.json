@@ -1,0 +1,85 @@
+{
+  "authors": [
+    "Rico Cilliers"
+  ],
+  "dimensions_mm": [
+    701.1570334434509,
+    657.3865860700607,
+    841.1787391305552
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "potted_plant_02_pot"
+    ]
+  },
+  "id": "potted_plant",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "potted_plant_02_pot",
+    "potted_plant_02_leaves"
+  ],
+  "nodes": [
+    "potted_plant_02_pot",
+    "potted_plant_02_leaves",
+    "potted_plant_02_dirt"
+  ],
+  "page": "https://polyhaven.com/a/potted_plant_02",
+  "polycount": 69806,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "potted_plant_02",
+  "texture_policy": "world",
+  "textures": {
+    "textures/potted_plant_02_leaves_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/potted_plant_02_leaves_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/potted_plant_02_leaves_rough_2k.jpg": {
+      "role": "roughness",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/potted_plant_02_pot_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/potted_plant_02_pot_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/potted_plant_02_pot_rough_2k.jpg": {
+      "role": "roughness",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Potted Plant 02",
+  "triangles": 69806,
+  "use": "Office pot plant (alpha-tested leaves)"
+}

@@ -1,0 +1,74 @@
+{
+  "authors": [
+    "James Ray Cock",
+    "Jurita Burger",
+    "Rico Cilliers"
+  ],
+  "dimensions_mm": [
+    918.4822738170624,
+    483.876571059227,
+    164.99304870376363
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "tea_set_01"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "tea_set_01"
+    ]
+  },
+  "id": "tea_cups",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "tea_set_01"
+  ],
+  "nodes": [
+    "tea_set_01_plate_large_square_01",
+    "tea_set_01_cup_small_01",
+    "tea_set_01_saucer_circular_03",
+    "tea_set_01_plate_large_circular_03",
+    "tea_set_01_sugar_cup_01",
+    "tea_set_01_teapot_01",
+    "tea_set_01_cup_small_02",
+    "tea_set_01_saucer_circular_04",
+    "tea_set_01_sugar_cup_01_lid",
+    "tea_set_01_teapot_01_lid"
+  ],
+  "page": "https://polyhaven.com/a/tea_set_01",
+  "polycount": 40296,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "tea_set_01",
+  "texture_policy": "small",
+  "textures": {
+    "textures/tea_set_01_arm_1k.jpg": {
+      "role": "orm",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/tea_set_01_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/tea_set_01_nor_gl_1k.jpg": {
+      "role": "normal",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "title": "Tea Set 01",
+  "triangles": 40296,
+  "use": "Porcelain cups, saucers and teapot (no CC0 mug exists on Poly Haven or ambientCG)"
+}

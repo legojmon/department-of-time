@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "ambientCG (Lennart Demes)"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "id": "brass_worn",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "brass_worn_albedo.jpg",
+      "normal": "brass_worn_normal.jpg",
+      "orm": "brass_worn_orm.jpg"
+    },
+    "real_size_m": 0.5,
+    "technique": "surface-fully-procedural"
+  },
+  "page": "https://ambientcg.com/a/Metal048B",
+  "registered": false,
+  "source": "ambientcg",
+  "source_id": "Metal048B",
+  "texture_policy": "world",
+  "textures": {
+    "brass_worn_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "brass_worn_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "brass_worn_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Metal 048 B",
+  "use": "Worn brass of the port fittings, numbered tags and handles"
+}

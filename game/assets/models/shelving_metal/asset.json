@@ -1,0 +1,63 @@
+{
+  "authors": [
+    "Luca B"
+  ],
+  "dimensions_mm": [
+    915.4166579246521,
+    600.0000238418579,
+    1899.9999766365256
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "worn_metal_rack"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "worn_metal_rack"
+    ]
+  },
+  "id": "shelving_metal",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "worn_metal_rack"
+  ],
+  "nodes": [
+    "worn_metal_rack"
+  ],
+  "page": "https://polyhaven.com/a/worn_metal_rack",
+  "polycount": 6372,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "worn_metal_rack",
+  "texture_policy": "world",
+  "textures": {
+    "textures/worn_metal_rack_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/worn_metal_rack_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/worn_metal_rack_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Worn Metal Rack",
+  "triangles": 6372,
+  "use": "Painted steel shelving for archives and storage rooms"
+}
