@@ -18,7 +18,6 @@ var _level: float = 0.0
 func _init() -> void:
 	attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
 	max_db = 3.0
-	set_process(false)
 
 
 ## Sets how far the sound carries: [param reach] is the distance in metres at which it has
@@ -45,12 +44,20 @@ func level() -> float:
 	return _level
 
 
+func _ready() -> void:
+	# Not in _init: a node with a _process has it switched on again when it enters the tree,
+	# and a one-shot that ran it would stop itself in its first frame.
+	set_process(not _loop_id.is_empty())
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 
 
-## Moves the loop towards [member wanted] by [param delta] seconds.
+## Moves the loop towards [member wanted] by [param delta] seconds; does nothing for a one-shot.
 func advance(delta: float) -> void:
+	if _loop_id.is_empty():
+		return
 	var seconds: float = attack_s if wanted > _level else release_s
 	_level = move_toward(_level, clampf(wanted, 0.0, 1.0), delta / maxf(seconds, 0.001))
 	if _level <= 0.0:

@@ -93,14 +93,16 @@ func is_watching(vessel: TimeVessel) -> bool:
 
 
 ## Ice, or the water it became, for a player standing at [param feet] on [param collider];
-## empty for any other floor. The port of the ice rides on its surface, so feet below it in
-## a melted basin are wet.
+## empty for any other floor ([param collider] may be null). The port of the ice rides on its
+## surface, so feet below it in a melted basin are wet.
 func wet_floor(collider: Node, feet: Vector3) -> StringName:
 	for entry: _Watched in _watched:
 		if entry.archetype != &"ice_floor" or not is_instance_valid(entry.vessel):
 			continue
 		if not entry.reached[0]:
-			return &"ice" if TimeVessel.find_for(collider) == entry.vessel else &""
+			if collider != null and TimeVessel.find_for(collider) == entry.vessel:
+				return &"ice"
+			continue
 		if feet.y < entry.vessel.port_global_position().y:
 			return &"water"
 	return &""

@@ -229,3 +229,18 @@ func test_menu_buttons_get_their_paper_and_stamp() -> void:
 	assert_int(button.focus_entered.get_connections().size()).is_equal(1)
 	assert_int(button.pressed.get_connections().size()).is_equal(1)
 	assert_object(_sfx.ui.play(&"ui_stamp_light")).is_not_null()
+
+
+func test_a_one_shot_is_still_playing_after_its_first_frames() -> void:
+	# A pooled voice once stopped itself in its first frame: every signal was right, and the
+	# room was silent.
+	var voice: SfxVoice = _sfx.play_at(&"cabinet_fall", Vector3(0.0, 1.0, -2.0))
+	for _frame: int in 4:
+		await get_tree().process_frame
+	assert_bool(voice.playing).is_true()
+	assert_float(voice.get_playback_position()).is_greater(0.0)
+
+
+func test_the_lights_and_the_room_sag_with_the_flow() -> void:
+	assert_bool(SfxCatalog.is_loop(&"lights_sag")).is_true()
+	assert_object(_sfx.get_node_or_null(^"Loop_lights_sag_0")).is_not_null()

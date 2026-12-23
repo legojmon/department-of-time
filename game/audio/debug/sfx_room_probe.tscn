@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bt2e1pqrtvnla"]
+
+[ext_resource type="Script" path="res://audio/debug/sfx_room_probe.gd" id="1"]
+
+[node name="SfxRoomProbe" type="Node"]
+script = ExtResource("1")

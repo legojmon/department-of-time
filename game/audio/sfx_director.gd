@@ -7,7 +7,8 @@ extends Node
 ## sfx.bind(player, self)  # after the player, the props and the arc presenter exist
 ## [/codeblock]
 ## From then on it follows the player's feet, the T-01, the two arcs, the age of every object
-## in the stage (see [SfxProps]) and the stage's objectives. Things that move for another
+## in the stage (see [SfxProps]), what gets knocked over or used (see [SfxThings]) and the
+## stage's objectives. Things that move for another
 ## reason are played by hand with [method play_at] or tied to an objective with
 ## [method watch_objective].
 ## [br][br]
@@ -43,6 +44,8 @@ const REACH: Dictionary[StringName, Vector3] = {
 	&"tape_wind": Vector3(2.2, 30.0, 5000.0),
 	&"tape_reel": Vector3(1.6, 20.0, 5000.0),
 	&"locker_lean": Vector3(3.5, 40.0, 5000.0),
+	&"things": Vector3(2.0, 30.0, 6000.0),
+	&"lights_sag": Vector3(4.0, 40.0, 6000.0),
 }
 ## Floor names of the scenes, by the steps they get; anything else is concrete.
 const FLOORS: Dictionary[StringName, StringName] = {
@@ -53,6 +56,10 @@ const FLOORS: Dictionary[StringName, StringName] = {
 	&"water": &"water",
 }
 
+## How far the room tone's pitch drops while time runs at full rate: the mains sags.
+const BED_SAG: float = 0.012
+const CEILING_UP: float = 2.2
+
 ## Room tone faded in by [method bind]; empty for none.
 @export var bed: StringName = &"bed_room"
 
@@ -60,6 +67,8 @@ const FLOORS: Dictionary[StringName, StringName] = {
 var bank: SfxBank
 ## The objects of the room.
 var props: SfxProps
+## What lies about and can be used.
+var things: SfxThings
 ## Stamps and paper; also what a pause menu inside the stage can use.
 var ui: SfxUi
 
@@ -74,11 +83,13 @@ var _last_ms: Dictionary[StringName, int] = {}
 var _held: Array[SfxVoice] = []
 var _body: SfxVoice
 var _tension: SfxVoice
+var _lights: SfxVoice
 var _was_holding: Array[bool] = [false, false]
 var _missed: Array[bool] = [false, false]
 var _beds: Array[AudioStreamPlayer] = []
 var _bed_index: int = 0
 var _bed_fade: Tween
+var _floor_ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 var _objective_sounds: Dictionary[StringName, _ObjectiveSound] = {}
 
 
@@ -106,6 +117,9 @@ func _ready() -> void:
 	_body = add_loop(&"transfer_body", 0)
 	_tension = add_loop(&"transfer_tension", 0)
 	_tension.release_s = 0.1
+	_lights = add_loop(&"lights_sag", 0)
+	_lights.attack_s = 0.25
+	_lights.release_s = 0.5
 	for index: int in 2:
 		var bed_player: AudioStreamPlayer = AudioStreamPlayer.new()
 		bed_player.name = "Bed%d" % index
@@ -121,6 +135,10 @@ func _ready() -> void:
 	props.name = "Props"
 	props.setup(self)
 	add_child(props)
+	things = SfxThings.new()
+	things.name = "Things"
+	things.setup(self)
+	add_child(things)
 
 
 ## Starts following [param player] and [param stage]. Call it once, in the tree, when the
@@ -144,6 +162,7 @@ func bind(player: PlayerController, stage: StageRoot) -> void:
 		if child is T01ArcPresenter:
 			bind_arcs(child as T01ArcPresenter)
 	props.watch_stage(stage)
+	things.watch_stage(stage)
 	Events.objective_changed.connect(_on_objective_changed)
 	if not bed.is_empty():
 		set_bed(bed, 1.5)
@@ -174,6 +193,11 @@ func play_at(id: StringName, position: Vector3, trim_db: float = 0.0) -> SfxVoic
 	voice.play()
 	played.emit(id, position)
 	return voice
+
+
+## True when a sound can start without cutting another one short.
+func has_free_voice() -> bool:
+	return not _voices[_free_voice()].playing
 
 
 ## Plays [param done_sound] at [param position] when objective [param objective_id] is met
@@ -255,6 +279,11 @@ func _process(_delta: float) -> void:
 	_tension.wanted = rate * rate
 	_body.pitch_scale = 0.97 + 0.03 * rate
 	_tension.pitch_scale = 0.97 + 0.06 * rate
+	# The fittings overhead starve, and the hum of the whole room gives a little.
+	_lights.wanted = rate
+	_lights.global_position = middle + Vector3.UP * CEILING_UP
+	for bed_player: AudioStreamPlayer in _beds:
+		bed_player.pitch_scale = 1.0 - BED_SAG * rate
 	if _arcs == null or not is_instance_valid(_arcs):
 		return
 	for side: int in 2:
@@ -302,23 +331,43 @@ func _on_footstep(foot: int, speed: float, surface: StringName) -> void:
 	play_at(step_id(_floor_name(surface), speed, foot), at, trim)
 
 
-## The floor under the player: what the player reports, else what is written on the prop
-## around the collider, else ice or the water it became.
-func _floor_name(reported: StringName) -> StringName:
+## The floor under the player: what the player reports, else ice or the water it became, else
+## what is written on the collider under the feet or on the mesh that holds it. The player
+## reports nothing on level ground, because walking along a floor does not collide with it,
+## so this looks down itself, once a step.
+func _floor_name(reported: StringName = &"") -> StringName:
 	if not reported.is_empty():
 		return reported
-	var hit: KinematicCollision3D = _player.get_last_slide_collision()
-	var collider: Node = hit.get_collider() as Node if hit != null else null
-	if collider == null:
-		return &""
-	var holder: Node = collider.get_parent()
-	if holder != null and holder.has_meta(&"surface"):
-		return StringName(str(holder.get_meta(&"surface")))
-	return props.wet_floor(collider, _player.global_position)
+	var feet: Vector3 = _player.global_position
+	_floor_ray.from = feet + Vector3.UP * 0.3
+	_floor_ray.to = feet + Vector3.DOWN * 0.5
+	_floor_ray.collision_mask = _player.collision_mask
+	_floor_ray.exclude = [_player.get_rid()]
+	var hit: Dictionary = _player.get_world_3d().direct_space_state.intersect_ray(_floor_ray)
+	var node: Node = null
+	if hit.has(&"collider"):
+		node = hit[&"collider"]
+	var wet: StringName = props.wet_floor(node, feet)
+	if not wet.is_empty():
+		return wet
+	for _level: int in 2:
+		if node == null:
+			break
+		if node.has_meta(&"surface"):
+			return StringName(str(node.get_meta(&"surface")))
+		node = node.get_parent()
+	return &""
+
+
+## Feet that go into or out of water say so, over the sound of the shoes.
+func _splash(trim_db: float) -> void:
+	if _floor_name() == &"water":
+		play_at(step_id(&"water", 0.0, _starts % 2), _player.global_position, trim_db)
 
 
 func _on_jumped() -> void:
 	play_at(&"jump_takeoff", _player.global_position)
+	_splash(0.0)
 
 
 func _on_landed(fall_speed: float) -> void:
@@ -326,6 +375,7 @@ func _on_landed(fall_speed: float) -> void:
 		return
 	var hard: bool = fall_speed >= LAND_HARD_FROM
 	play_at(&"land_hard" if hard else &"land_soft", _player.global_position)
+	_splash(8.0 if hard else 4.0)
 
 
 func _on_latch(side: int, strength: float) -> void:
