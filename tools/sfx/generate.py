@@ -139,14 +139,20 @@ def main() -> int:
     parser.add_argument("--out", default=str(OUT))
     args = parser.parse_args()
     began = time.perf_counter()
-    jobs = [(s.id, args.out) for s in SOUNDS if args.only in s.id]
+    jobs = [(s.id, args.out) for s in SOUNDS if args.only in f"{s.folder}/{s.id}"]
     if not jobs:
         print(f"no sound id contains '{args.only}'", file=sys.stderr)
         return 2
     # Long sounds first, so the last worker is not left with a bed.
     jobs.sort(key=lambda job: -BY_ID[job[0]].seconds[1] * (BY_ID[job[0]].variants + 1))
-    with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        entries = [entry for group in pool.map(build_all, jobs) for entry in group]
+    if args.jobs == 1:
+        # No worker for one job: on Windows a spawned worker now and then starts with a dead
+        # pipe handle (WinError 6) and takes the whole run with it.
+        groups = [build_all(job) for job in jobs]
+    else:
+        with ProcessPoolExecutor(max_workers=args.jobs) as pool:
+            groups = list(pool.map(build_all, jobs))
+    entries = [entry for group in groups for entry in group]
     took = {}
     for entry in entries:
         took[entry["id"]] = took.get(entry["id"], 0.0) + entry.pop("_took")

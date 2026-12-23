@@ -232,7 +232,7 @@ def draw(folder: Path, out: Path, only: str) -> None:
 
     groups: dict[str, list[Sound]] = {}
     for sound in SOUNDS:
-        if only in sound.id:
+        if only in f"{sound.folder}/{sound.id}":
             groups.setdefault(sound.folder, []).append(sound)
     out.mkdir(parents=True, exist_ok=True)
     for name, sounds in groups.items():
@@ -273,7 +273,7 @@ def main() -> int:
     rows, wrong = [], []
     print(f"{'sound':22} n  LUFS        TP max  centroid     sub  air tone decay      rough floor wave gap")
     for sound in SOUNDS:
-        if args.only not in sound.id:
+        if args.only not in f"{sound.folder}/{sound.id}":
             continue
         mine = []
         for variant in range(sound.variants):

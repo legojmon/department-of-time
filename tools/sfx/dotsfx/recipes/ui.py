@@ -28,6 +28,8 @@ def _paper(rng: np.random.Generator, n: int, speed: np.ndarray, grain_m: float =
     peak = float(np.max(speed)) + EPS
     sheet = housing("paper_sheet", [(760, 0.0022, 0.5), (1650, 0.0017, 0.9), (2900, 0.0012, 1.0), (4600, 0.0008, 0.7), (6900, 0.0006, 0.35)], 6, 0.02, 0.18)
     buckle = grains(rng, lambda t: 420.0 * float(speed[min(int(t * SR), n - 1)]) / peak, 0.0, n / SR, 0.4, (40e-6, 220e-6), 1.0, 430.0)
+    # A sheet that has nearly stopped only ticks faintly; at full level that is a click.
+    buckle.a = [a * (float(speed[min(int(t * SR), n - 1)]) / peak) ** 0.8 for t, a in zip(buckle.t, buckle.a)]
     crackle = sheet.strike(rng, buckle, n)
     return 0.6 * rub / (np.sqrt(np.mean(rub**2)) + EPS) + 0.5 * crackle / (np.sqrt(np.mean(crackle**2)) + EPS)
 

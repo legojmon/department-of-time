@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .recipes import beds, feet, props, tool, ui
+from .recipes import beds, feet, props, things, tool, ui
 
 Recipe = Callable[[np.random.Generator, int], np.ndarray]
 
@@ -67,14 +67,57 @@ def _steps() -> list[Sound]:
         for side in ("l", "r"):
             out.append(
                 Sound(
-                    f"foot_{surface}_walk_{side}", "feet", feet.step_recipe(surface, "walk", side), 5, -24.0, -7.0,
+                    f"foot_{surface}_walk_{side}", "feet", feet.step_recipe(surface, "walk", side), 5, -24.0, -11.0 if surface == "ice" else -8.5,
                     "SFX", method, centroid=(250.0, 3600.0), decay=(0.03, 0.8), seconds=(0.12, 1.3),
                 )
             )
     return out
 
 
-SOUNDS: list[Sound] = _steps() + [
+#: Loose things by the surface name their scenes give them: what is struck, then the accepted
+#: centroid. The game picks soft or hard by the speed of the hit and trims within each.
+KNOCKS: dict[str, tuple[str, tuple[float, float]]] = {
+    "ceramic": ("mug or saucer modes", (900.0, 5500.0)),
+    "paper": ("sheets, displaced air", (250.0, 4500.0)),
+    "cardboard": ("damped carton walls, flaps", (130.0, 2200.0)),
+    "steel": ("tin or flask modes", (600.0, 5000.0)),
+    "wood": ("tray or stool modes", (250.0, 2600.0)),
+    "plastic": ("bin or cup modes", (300.0, 3200.0)),
+}
+
+
+def _knocks() -> list[Sound]:
+    out = []
+    for surface, (what, centroid) in KNOCKS.items():
+        for hard in (False, True):
+            out.append(
+                Sound(
+                    f"knock_{surface}_{'hard' if hard else 'soft'}", "things", things.knock_recipe(surface, hard), 5,
+                    -20.0 if hard else -26.0, -2.0 if hard else -5.0, "SFX",
+                    f"{MODEL}: {what}, floor, grit; one landing, no baked bounces",
+                    hp=70.0, centroid=centroid, decay=(0.02, 0.8), seconds=(0.1, 1.6),
+                )
+            )
+    return out
+
+
+def _fixture(sound_id: str, recipe: Recipe, level: float, mix_db: float, what: str, **limits: object) -> Sound:
+    return Sound(sound_id, "things", recipe, 4, level, mix_db, "SFX", f"{MODEL}: {what}", hp=70.0, **limits)
+
+
+SOUNDS: list[Sound] = _steps() + _knocks() + [
+    _fixture("drawer_open", things.drawer_open, -23.0, -3.0, "catch, worn slides, end stop, loose pens", centroid=(250.0, 3200.0), decay=(0.05, 0.9), seconds=(0.4, 1.9)),
+    _fixture("drawer_close", things.drawer_close, -20.0, -3.0, "worn slides, front against the frame, loose pens", centroid=(200.0, 3000.0), decay=(0.05, 0.9), seconds=(0.4, 1.9)),
+    _fixture("switch_on", things.switch_on, -27.0, -4.0, "bakelite tumbler, wall box, contact blade", centroid=(500.0, 4500.0), decay=(0.005, 0.4), seconds=(0.06, 1.1)),
+    _fixture("switch_off", things.switch_off, -27.5, -4.0, "bakelite tumbler, wall box", centroid=(400.0, 4200.0), decay=(0.005, 0.4), seconds=(0.06, 1.1)),
+    _fixture("valve_turn", things.valve_turn, -24.0, -4.0, "dry packing on the stem, threads, pipe", centroid=(200.0, 2600.0), decay=(0.05, 1.5), seconds=(0.7, 2.5)),
+    _fixture("lid_open", things.lid_open, -25.0, -4.0, "hinge, thin lid against its stop", centroid=(300.0, 3800.0), decay=(0.05, 0.9), seconds=(0.3, 2.0)),
+    _fixture("lid_close", things.lid_close, -21.0, -3.0, "thin lid on the can", centroid=(300.0, 3800.0), decay=(0.05, 0.9), seconds=(0.3, 2.0)),
+    _fixture("phone_lift", things.phone_lift, -25.0, -4.0, "handset off its prongs, hook switch, gongs, cord", centroid=(300.0, 3000.0), decay=(0.03, 0.6), seconds=(0.2, 1.7)),
+    _fixture("phone_down", things.phone_down, -22.0, -4.0, "handset on its prongs, hook switch, gongs", centroid=(300.0, 3000.0), decay=(0.03, 0.6), seconds=(0.2, 1.7)),
+    _fixture("page_lift", things.page_lift, -31.0, -4.0, "sheet friction, buckling, flap", centroid=(700.0, 5500.0), decay=(0.05, 0.6), seconds=(0.2, 1.1)),
+    _fixture("page_down", things.page_down, -30.0, -4.0, "sheet friction, flap, desk", centroid=(500.0, 5500.0), decay=(0.05, 0.6), seconds=(0.2, 1.1)),
+    Sound("lights_sag", "things", things.lights_sag, 1, -29.0, -12.0, "SFX", f"{MODEL}: ballasts on a low line, tubes striking again", loop=True, hp=70.0, centroid=(120.0, 1800.0), seconds=(5.9, 6.1)),
     Sound("jump_takeoff", "feet", feet.takeoff, 5, -29.0, -5.0, "SFX", f"{MODEL}: soles pressing free, cloth", centroid=(300.0, 3500.0), decay=(0.05, 0.6), seconds=(0.15, 1.0)),
     Sound("land_soft", "feet", feet.land_soft, 5, -23.0, -5.0, "SFX", f"{MODEL}: two shoes, body weight, cloth", centroid=(150.0, 2500.0), decay=(0.04, 0.8), seconds=(0.2, 1.4)),
     Sound("land_hard", "feet", feet.land_hard, 5, -19.0, -3.0, "SFX", f"{MODEL}: two shoes, body weight, cloth, loose buckles", centroid=(120.0, 2200.0), decay=(0.05, 1.2), seconds=(0.3, 2.0)),
