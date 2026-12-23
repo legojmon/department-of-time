@@ -1,0 +1,230 @@
+{
+  "authors": [
+    "MakeHuman Community (CC0 base mesh, targets, rig, weights, system assets)",
+    "Department of Time (build script)"
+  ],
+  "build": {
+    "animations": {
+      "idle": {
+        "fps": 30,
+        "in_place": true,
+        "seconds": 4.0
+      },
+      "walk": {
+        "fps": 30,
+        "in_place": true,
+        "seconds": 1.0
+      }
+    },
+    "bones": 53,
+    "height_m": 1.717,
+    "macro_targets": {
+      "asian-male-old": 0.0923,
+      "asian-male-young": 0.9077,
+      "height/male-old-averagemuscle-averageweight-maxheight": 0.0111,
+      "height/male-young-averagemuscle-averageweight-maxheight": 0.1089,
+      "universal-male-old-averagemuscle-averageweight": 0.0923,
+      "universal-male-young-averagemuscle-averageweight": 0.9077
+    },
+    "parts": {
+      "body": {
+        "source": "skins/young_asian_male/young_asian_male.mhmat",
+        "triangles": 15236
+      },
+      "eyebrows": {
+        "hides_body_vertices": 0,
+        "source": "eyebrows/eyebrow001/eyebrow001.mhclo",
+        "triangles": 192
+      },
+      "eyelashes": {
+        "hides_body_vertices": 0,
+        "source": "eyelashes/eyelashes01/eyelashes01.mhclo",
+        "triangles": 368
+      },
+      "eyes": {
+        "hides_body_vertices": 0,
+        "source": "eyes/high-poly/high-poly.mhclo",
+        "triangles": 2040
+      },
+      "hair": {
+        "hides_body_vertices": 0,
+        "source": "hair/short04/short04.mhclo",
+        "triangles": 1050
+      },
+      "shoes": {
+        "hides_body_vertices": 3206,
+        "source": "clothes/shoes04/shoes04.mhclo",
+        "triangles": 3320
+      },
+      "suit": {
+        "hides_body_vertices": 6410,
+        "source": "clothes/male_elegantsuit01/male_elegantsuit01.mhclo",
+        "triangles": 14956
+      }
+    },
+    "phenotype": {
+      "age_years": 31,
+      "gender": 1.0,
+      "height": 0.56,
+      "muscle": 0.5,
+      "race": {
+        "african": 0.0,
+        "asian": 1.0,
+        "caucasian": 0.0
+      },
+      "weight": 0.5
+    },
+    "rig": "MakeHuman game_engine (Unreal-style bone names)",
+    "triangles": 37162
+  },
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": []
+  },
+  "id": "player_body",
+  "kind": "character",
+  "license": "CC0-1.0",
+  "materials": [
+    "player_body_body",
+    "player_body_suit",
+    "player_body_shoes",
+    "player_body_hair",
+    "player_body_eyebrows",
+    "player_body_eyelashes",
+    "player_body_eyes"
+  ],
+  "nodes": [
+    "Root",
+    "pelvis",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "ball_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r",
+    "ball_r",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "clavicle_l",
+    "clavicle_r",
+    "upperarm_l",
+    "lowerarm_l",
+    "hand_l",
+    "upperarm_r",
+    "lowerarm_r",
+    "hand_r",
+    "neck_01",
+    "head",
+    "index_01_l",
+    "index_01_r",
+    "index_02_l",
+    "index_02_r",
+    "index_03_l",
+    "index_03_r",
+    "middle_01_l",
+    "middle_01_r",
+    "middle_02_l",
+    "middle_02_r",
+    "middle_03_l",
+    "middle_03_r",
+    "pinky_01_l",
+    "pinky_01_r",
+    "pinky_02_l",
+    "pinky_02_r",
+    "pinky_03_l",
+    "pinky_03_r",
+    "ring_01_l",
+    "ring_01_r",
+    "ring_02_l",
+    "ring_02_r",
+    "ring_03_l",
+    "ring_03_r",
+    "thumb_01_l",
+    "thumb_01_r",
+    "thumb_02_l",
+    "thumb_02_r",
+    "thumb_03_l",
+    "thumb_03_r",
+    "Skeleton",
+    "body",
+    "suit",
+    "shoes",
+    "hair",
+    "eyebrows",
+    "eyelashes",
+    "eyes",
+    "player_body"
+  ],
+  "page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "registered": false,
+  "source": "url",
+  "source_id": null,
+  "texture_policy": "registered",
+  "textures": {
+    "textures/eyebrows_albedo.png": {
+      "role": "albedo",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "textures/eyelashes_albedo.png": {
+      "role": "albedo",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "textures/eyes_albedo.png": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/hair_albedo.png": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/shoes_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/shoes_normal.jpg": {
+      "role": "normal",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/skin_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/suit_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Player body (built from MakeHuman CC0 data)",
+  "triangles": 37162,
+  "use": "Protagonist (employee 000001, a 31-year-old Korean clerk in a suit) for mirrors, shadows and first-person arms"
+}

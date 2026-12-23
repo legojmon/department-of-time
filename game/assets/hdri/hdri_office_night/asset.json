@@ -1,0 +1,21 @@
+{
+  "authors": [
+    "Sergej Majboroda"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "hdri": {
+    "file": "hdri_office_night.hdr",
+    "resolution": "2k"
+  },
+  "header_lines_dropped": [],
+  "id": "hdri_office_night",
+  "kind": "hdri",
+  "license": "CC0-1.0",
+  "page": "https://polyhaven.com/a/unfinished_office_night",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "unfinished_office_night",
+  "texture_policy": "world",
+  "title": "Unfinished Office Night",
+  "use": "Look-dev and fallback reflections; bare office under diffuse ceiling lights"
+}

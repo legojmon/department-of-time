@@ -1,0 +1,63 @@
+{
+  "authors": [
+    "Rahul Chaudhary"
+  ],
+  "dimensions_mm": [
+    387.02359795570374,
+    515.8704221248627,
+    341.7995423078537
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "cardboard_box_01"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "cardboard_box_01"
+    ]
+  },
+  "id": "cardboard_box",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "cardboard_box_01"
+  ],
+  "nodes": [
+    "cardboard_box_01"
+  ],
+  "page": "https://polyhaven.com/a/cardboard_box_01",
+  "polycount": 16952,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "cardboard_box_01",
+  "texture_policy": "world",
+  "textures": {
+    "textures/cardboard_box_01_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/cardboard_box_01_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/cardboard_box_01_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Cardboard Box 01",
+  "triangles": 16952,
+  "use": "Taped archive box"
+}

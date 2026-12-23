@@ -1,0 +1,77 @@
+{
+  "authors": [
+    "PierreB3D"
+  ],
+  "dimensions_mm": [
+    320.4909861087799,
+    47.2230945505423,
+    320.4909861087799
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "wall_clock",
+      "wall_clock_glass"
+    ],
+    "glass": [
+      "wall_clock_glass"
+    ],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "wall_clock"
+    ]
+  },
+  "id": "wall_clock",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "wall_clock",
+    "wall_clock_glass"
+  ],
+  "nodes": [
+    "wall_clock_minute_hand",
+    "wall_clock_second_hand",
+    "wall_clock_hours_hand",
+    "wall_clock"
+  ],
+  "page": "https://polyhaven.com/a/wall_clock",
+  "polycount": 3658,
+  "registered": true,
+  "source": "polyhaven",
+  "source_id": "wall_clock",
+  "texture_policy": "registered",
+  "textures": {
+    "textures/wall_clock_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/wall_clock_diff_2k.jpg": {
+      "role": "albedo",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/wall_clock_glass_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/wall_clock_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Wall Clock",
+  "triangles": 3658,
+  "use": "Wall clock with separate hour, minute and second hands (registered storage object in edu_01)"
+}

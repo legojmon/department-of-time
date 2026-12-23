@@ -1,0 +1,48 @@
+{
+  "authors": [
+    "Amal Kumar"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "id": "terrazzo_floor",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "terrazzo_floor_albedo.jpg",
+      "normal": "terrazzo_floor_normal.jpg",
+      "orm": "terrazzo_floor_orm.jpg"
+    },
+    "real_size_m": 2.0,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/terrazzo_tiles",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "terrazzo_tiles",
+  "texture_policy": "world",
+  "textures": {
+    "terrazzo_floor_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "terrazzo_floor_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "terrazzo_floor_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Terrazzo Tiles",
+  "use": "Waxed terrazzo (artificial stone) floors of the offices and corridors"
+}

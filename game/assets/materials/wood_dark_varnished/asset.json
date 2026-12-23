@@ -1,0 +1,49 @@
+{
+  "authors": [
+    "Jenelle van Heerden",
+    "Rico Cilliers"
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "id": "wood_dark_varnished",
+  "kind": "material",
+  "license": "CC0-1.0",
+  "material": {
+    "maps": {
+      "albedo": "wood_dark_varnished_albedo.jpg",
+      "normal": "wood_dark_varnished_normal.jpg",
+      "orm": "wood_dark_varnished_orm.jpg"
+    },
+    "real_size_m": 1.0,
+    "technique": null
+  },
+  "page": "https://polyhaven.com/a/lacquered_cherry_wood",
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "lacquered_cherry_wood",
+  "texture_policy": "world",
+  "textures": {
+    "wood_dark_varnished_albedo.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "wood_dark_varnished_normal.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "wood_dark_varnished_orm.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Lacquered Cherry Wood",
+  "use": "Dark varnished wood for desks, counters and wall panelling"
+}

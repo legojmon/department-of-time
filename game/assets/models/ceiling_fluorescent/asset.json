@@ -1,0 +1,82 @@
+{
+  "authors": [
+    "Ulan Cabanilla"
+  ],
+  "dimensions_mm": [
+    912.1809005737305,
+    645.4365849494934,
+    35.35318718786584
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "mounted_fluorescent_lights",
+      "mounted_fluorescent_lights_glass"
+    ],
+    "glass": [
+      "mounted_fluorescent_lights_glass"
+    ],
+    "glass_made_transparent": [
+      "mounted_fluorescent_lights_glass"
+    ],
+    "kept_double_sided": [],
+    "single_sided": [
+      "mounted_fluorescent_lights"
+    ]
+  },
+  "id": "ceiling_fluorescent",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "mounted_fluorescent_lights",
+    "mounted_fluorescent_lights_glass"
+  ],
+  "nodes": [
+    "mounted_fluorescent_lights_a",
+    "mounted_fluorescent_lights_f",
+    "mounted_fluorescent_lights_d",
+    "mounted_fluorescent_lights_b",
+    "mounted_fluorescent_lights_g",
+    "mounted_fluorescent_lights_e",
+    "mounted_fluorescent_lights_c"
+  ],
+  "page": "https://polyhaven.com/a/mounted_fluorescent_lights",
+  "polycount": 17820,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "mounted_fluorescent_lights",
+  "texture_policy": "world",
+  "textures": {
+    "textures/mounted_fluorescent_lights_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/mounted_fluorescent_lights_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/mounted_fluorescent_lights_emission_1k.jpg": {
+      "role": "emission",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/mounted_fluorescent_lights_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "Mounted Fluorescent Lights",
+  "triangles": 17820,
+  "use": "Ceiling-mounted fluorescent fixtures (seven variants)"
+}

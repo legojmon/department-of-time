@@ -1,0 +1,63 @@
+{
+  "authors": [
+    "Ethan Place"
+  ],
+  "dimensions_mm": [
+    565.8532977104187,
+    675.2548813819885,
+    1006.035539903678
+  ],
+  "generated_by": "tools/assets/process.py (pipeline 5) - do not edit",
+  "gltf_patch": {
+    "ao_added": [
+      "SchoolChair_01"
+    ],
+    "glass": [],
+    "glass_made_transparent": [],
+    "kept_double_sided": [],
+    "single_sided": [
+      "SchoolChair_01"
+    ]
+  },
+  "id": "office_chair",
+  "kind": "model",
+  "license": "CC0-1.0",
+  "materials": [
+    "SchoolChair_01"
+  ],
+  "nodes": [
+    "SchoolChair_01"
+  ],
+  "page": "https://polyhaven.com/a/SchoolChair_01",
+  "polycount": 5072,
+  "registered": false,
+  "source": "polyhaven",
+  "source_id": "SchoolChair_01",
+  "texture_policy": "world",
+  "textures": {
+    "textures/SchoolChair_01_arm_2k.jpg": {
+      "role": "orm",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    "textures/SchoolChair_01_diff_1k.jpg": {
+      "role": "albedo",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "textures/SchoolChair_01_nor_gl_2k.jpg": {
+      "role": "normal",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  },
+  "title": "School Chair 01",
+  "triangles": 5072,
+  "use": "Steel-tube chair for clerk rows and classrooms (no CC0 swivel task chair exists)"
+}
