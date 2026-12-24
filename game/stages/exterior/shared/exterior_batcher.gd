@@ -11,7 +11,7 @@ extends RefCounted
 var chunk_size: float = 64.0
 
 var _groups: Dictionary[String, Array] = {}
-var _singles: Array[Dictionary] = []
+var _singles: Array[ExteriorRecords.Placement] = []
 var _instances: int = 0
 
 
@@ -22,7 +22,8 @@ func add(piece: StringName, xform: Transform3D) -> void:
 	)
 	var key: String = "%s|%d|%d" % [piece, cell.x, cell.y]
 	if not _groups.has(key):
-		_groups[key] = []
+		var empty: Array[Transform3D] = []
+		_groups[key] = empty
 	_groups[key].append(xform)
 	_instances += 1
 
@@ -35,10 +36,22 @@ func add_single(
 	near: float = 0.0,
 	far: float = 0.0,
 	mirrored: bool = true
-) -> void:
-	_singles.append(
-		{&"piece": piece, &"xform": xform, &"near": near, &"far": far, &"mirrored": mirrored}
-	)
+) -> ExteriorRecords.Placement:
+	var single: ExteriorRecords.Placement = ExteriorRecords.Placement.new(piece, xform)
+	single.near = near
+	single.far = far
+	single.mirrored = mirrored
+	_singles.append(single)
+	return single
+
+
+## Transforms queued with [method add] for [param piece], in every chunk.
+func transforms_of(piece: StringName) -> Array[Transform3D]:
+	var out: Array[Transform3D] = []
+	for key: String in _groups:
+		if key.get_slice("|", 0) == String(piece):
+			out.append_array(_groups[key])
+	return out
 
 
 ## Instances queued with [method add].
@@ -61,9 +74,8 @@ func triangle_count(kit: ExteriorKit) -> int:
 	var total: int = 0
 	for key: String in _groups:
 		total += kit.triangle_count(StringName(key.get_slice("|", 0))) * _groups[key].size()
-	for single: Dictionary in _singles:
-		var piece: StringName = single[&"piece"]
-		total += kit.triangle_count(piece)
+	for single: ExteriorRecords.Placement in _singles:
+		total += kit.triangle_count(single.piece)
 	return total
 
 
@@ -82,14 +94,13 @@ func build(
 		var source: Mesh = kit.mesh(piece)
 		if source == null:
 			continue
-		var xforms: Array = _groups[key]
+		var xforms: Array[Transform3D] = _groups[key]
 		var multimesh: MultiMesh = MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.mesh = source
 		multimesh.instance_count = xforms.size()
 		for index: int in xforms.size():
-			var xform: Transform3D = xforms[index]
-			multimesh.set_instance_transform(index, xform)
+			multimesh.set_instance_transform(index, xforms[index])
 		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		node.name = key.replace("|", "_")
 		node.multimesh = multimesh
@@ -103,29 +114,33 @@ func build(
 			twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mirror_parent.add_child(twin)
 	for index: int in _singles.size():
-		var single: Dictionary = _singles[index]
-		var piece: StringName = single[&"piece"]
-		var source: Mesh = kit.mesh(piece)
+		var single: ExteriorRecords.Placement = _singles[index]
+		var source: Mesh = kit.mesh(single.piece)
 		if source == null:
 			continue
 		var node: MeshInstance3D = _single_node(single, source, material)
-		node.name = "%s_%d" % [piece, index]
+		node.name = "%s_%d" % [single.piece, index]
+		if not single.casts_shadow:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(node)
-		var wants_twin: bool = single[&"mirrored"]
-		if mirror_parent != null and wants_twin:
+		if mirror_parent != null and single.mirrored:
+			# A reflection is wanted at every distance, so the twin ignores the near limit.
 			var twin: MeshInstance3D = _single_node(single, source, mirror_material)
 			twin.name = node.name
+			twin.visibility_range_begin = 0.0
 			twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mirror_parent.add_child(twin)
 
 
-func _single_node(single: Dictionary, source: Mesh, material: Material) -> MeshInstance3D:
+func _single_node(
+	single: ExteriorRecords.Placement, source: Mesh, material: Material
+) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.mesh = source
-	node.transform = single[&"xform"]
+	node.transform = single.xform
 	node.material_override = material
-	node.visibility_range_begin = single[&"near"]
-	node.visibility_range_end = single[&"far"]
+	node.visibility_range_begin = single.near
+	node.visibility_range_end = single.far
 	if node.visibility_range_begin > 0.0:
 		node.visibility_range_begin_margin = 1.0
 	if node.visibility_range_end > 0.0:

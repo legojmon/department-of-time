@@ -34,6 +34,7 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.teleport(surface.spawn_transform(&"BureauSteps"))
+	player.t01().stowed = true
 	aging = PlaytestAging.new()
 	aging.name = "Aging"
 	add_child(aging)

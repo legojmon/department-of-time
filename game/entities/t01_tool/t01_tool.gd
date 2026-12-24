@@ -94,6 +94,8 @@ var future_target: TimeVessel:
 var wearer: TimeVessel
 ## When false the tool ignores commands and the transfer action (menus, cut-scenes).
 var input_enabled: bool = true
+## Put away: the tool is lowered and ignores commands, for places where nothing can be traded.
+var stowed: bool = false
 ## Hit-feel hooks: latch, transfer start, pulse and stop, each with a strength.
 var feedback: T01Feedback = T01Feedback.new()
 ## Seconds between [signal T01Feedback.transfer_pulse] at the full rate (set from
@@ -121,7 +123,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var held: bool = input_enabled and (Input.is_action_pressed(TRANSFER_ACTION) or _press_pending)
+	var held: bool = _listens() and (Input.is_action_pressed(TRANSFER_ACTION) or _press_pending)
 	_press_pending = false
 	update_transfer(delta, held)
 
@@ -249,7 +251,7 @@ func fire(rewind: bool) -> void:
 ## marks the input handled); [constant PlayerInput.Command.CLEAR] is only used when there
 ## was something to clear, so Esc falls through to the pause menu otherwise.
 func handle_command(command: PlayerInput.Command) -> bool:
-	if not input_enabled:
+	if not _listens():
 		return false
 	var used: bool = true
 	match command:
@@ -275,7 +277,7 @@ func handle_command(command: PlayerInput.Command) -> bool:
 ## The transfer action went down: starts the session now, on the frame of the press, when
 ## the coupling allows it (or shows why not). The next physics tick moves the first time.
 func press_transfer() -> void:
-	if not input_enabled:
+	if not _listens():
 		return
 	_drop_lost_targets()
 	_press_pending = true
@@ -508,3 +510,7 @@ static func _look_up_rules() -> void:
 	var constants: Dictionary = script.get_script_constant_map()
 	if constants.has("STRUCK_OFF_KEY"):
 		_struck_off_key = str(constants["STRUCK_OFF_KEY"])
+
+
+func _listens() -> bool:
+	return input_enabled and not stowed

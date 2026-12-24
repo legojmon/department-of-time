@@ -100,8 +100,8 @@ static func pavements(material: Material) -> MeshInstance3D:
 	return node
 
 
-## Static collision for the ground and every solid in [param solids] (centre, size, yaw).
-static func collision(solids: Array[Dictionary]) -> StaticBody3D:
+## Static collision for the ground and every solid in [param solids].
+static func collision(solids: Array[ExteriorRecords.Solid]) -> StaticBody3D:
 	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "Collision"
 	body.collision_layer = 1
@@ -131,18 +131,16 @@ static func collision(solids: Array[Dictionary]) -> StaticBody3D:
 		var slab: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
 		slab.points = points
 		_add_shape(body, slab, Transform3D.IDENTITY)
-	for solid: Dictionary in solids:
-		var centre: Vector3 = solid[&"centre"]
-		var yaw: float = solid.get(&"yaw", 0.0)
-		var where: Transform3D = Transform3D(Basis(Vector3.UP, yaw), centre)
-		if solid.has(&"radius"):
+	for solid: ExteriorRecords.Solid in solids:
+		var where: Transform3D = Transform3D(Basis(Vector3.UP, solid.yaw), solid.centre)
+		if solid.radius > 0.0:
 			var post: CylinderShape3D = CylinderShape3D.new()
-			post.radius = solid[&"radius"]
-			post.height = solid[&"height"]
+			post.radius = solid.radius
+			post.height = solid.size.y
 			_add_shape(body, post, where)
 		else:
 			var box: BoxShape3D = BoxShape3D.new()
-			box.size = solid[&"size"]
+			box.size = solid.size
 			_add_shape(body, box, where)
 	return body
 

@@ -13,6 +13,8 @@ import os
 import random
 import sys
 
+from mathutils import Vector
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import MeshBuilder, decimated_copy, export_glb, move, reset_scene, rot_x, rot_y, rot_z, scale  # noqa: E402
@@ -288,7 +290,7 @@ def bureau_portal() -> MeshBuilder:
     b.box((0, -0.5, 0.45), (width + 1.0, 1.0, 0.9), "concrete_dark", 0.8)
     # Carved name above the recess.
     b.push(move(0, -0.02, rh + 3.9))
-    b.text("시간 관리국", 2.3, "concrete_dark", depth=0.0, shade=0.42, spacing=1.25)
+    b.text("시간 관리국", 1.45, "concrete_dark", depth=0.0, shade=0.3, spacing=1.12)
     b.pop()
     b.box((0, -0.06, rh + 1.6), (rw + 6.0, 0.12, 0.12), "concrete_dark", 0.5)
     # Inside the recess: back wall glazing grid, canopy, revolving door.
@@ -485,21 +487,53 @@ def trash_bin() -> MeshBuilder:
 
 
 def street_tree() -> MeshBuilder:
+    """A pollarded plane tree late in the year: knuckled boughs, thin shoots, the leaves that are left."""
     rng = random.Random(7)
     b = MeshBuilder()
-    b.cyl((0, 0, 0), (0.05, 0.02, 3.0), 0.16, "wood", n=7, r1=0.11, shade=0.7)
-    crown: list[tuple[float, float, float, float]] = []
-    for k in range(5):
-        angle = k * 2.4 + 0.4
-        tip = (math.cos(angle) * 1.5, math.sin(angle) * 1.5, 4.2 + rng.uniform(0, 1.2))
-        b.cyl((0.05, 0.02, 2.8 + k * 0.05), tip, 0.07, "wood", n=5, r1=0.03, shade=0.7)
-        crown.append((tip[0], tip[1], tip[2] + 0.4, rng.uniform(1.2, 1.7)))
-    crown.append((0, 0, 5.9, 1.8))
-    for cx, cy, cz, radius in crown:
-        b.push(move(cx, cy, cz) @ rot_z(rng.uniform(0, 360)) @ scale(1, 1, 0.78))
-        profile = [(radius * math.sin(math.pi * t), -radius * math.cos(math.pi * t)) for t in (0.02, 0.2, 0.42, 0.62, 0.82, 0.98)]
-        b.lathe(profile, "foliage", n=7, shade=rng.uniform(0.7, 1.0), smooth=False)
-        b.pop()
+
+    def limb(start: Vector, heading: Vector, length: float, r0: float, r1: float, sides: int, bend: float,
+             steps: int) -> list[Vector]:
+        points = [start]
+        direction = heading.normalized()
+        for step in range(steps):
+            wander = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.3, 1.0))) * bend
+            direction = (direction + wander).normalized()
+            points.append(points[-1] + direction * (length / steps))
+            f0, f1 = step / steps, (step + 1) / steps
+            b.cyl(points[-2], points[-1], r0 + (r1 - r0) * f0, "wood", n=sides, r1=r0 + (r1 - r0) * f1,
+                  shade=0.55, caps=False)
+        return points
+
+    def leaf(at: Vector) -> None:
+        # A leaf is one bent kite: two faces with their own tilt, so each catches the light apart.
+        spin = rng.uniform(0, 2 * math.pi)
+        droop = rng.uniform(0.2, 1.1)
+        out = Vector((math.cos(spin) * math.cos(droop), math.sin(spin) * math.cos(droop), -math.sin(droop)))
+        side = Vector((-math.sin(spin), math.cos(spin), rng.uniform(-0.5, 0.5))).normalized()
+        size = rng.uniform(0.15, 0.27)
+        stem, tip = at, at + out * size
+        middle = at + out * size * 0.45
+        lift = out.cross(side) * size * 0.16
+        shade = rng.uniform(0.55, 1.25)
+        b.poly([stem, middle + side * size * 0.5 + lift, tip], "foliage", shade)
+        b.poly([stem, tip, middle - side * size * 0.5 + lift], "foliage", shade * 0.8)
+
+    trunk = limb(Vector((0, 0, 0)), Vector((0.02, 0.01, 1)), 2.9, 0.17, 0.12, 8, 0.05, 3)
+    for k in range(6):
+        angle = k * 2.4 + rng.uniform(-0.3, 0.3)
+        heading = Vector((math.cos(angle), math.sin(angle), rng.uniform(0.75, 1.5)))
+        bough = limb(trunk[-1] - Vector((0, 0, rng.uniform(0, 0.4))), heading, rng.uniform(1.7, 2.3), 0.085, 0.05, 5, 0.16, 3)
+        for n in range(4):
+            root = bough[1 + n % 3] if n < 3 else bough[-1]
+            spread = Vector((math.cos(angle + (n - 1.5) * 0.8), math.sin(angle + (n - 1.5) * 0.8), rng.uniform(0.3, 1.3)))
+            shoot = limb(root, spread, rng.uniform(1.0, 1.7), 0.034, 0.016, 4, 0.22, 2)
+            for m in range(4):
+                at = shoot[1 + m % 2]
+                twig_way = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.2, 1.0))) + spread * 0.6
+                twig = limb(at, twig_way, rng.uniform(0.5, 0.95), 0.012, 0.004, 3, 0.2, 1)
+                for _leaf in range(6):
+                    leaf(twig[0].lerp(twig[1], rng.uniform(0.25, 1.0))
+                         + Vector((rng.gauss(0, 0.07), rng.gauss(0, 0.07), rng.gauss(0, 0.07))))
     b.box((0, 0, 0.02), (1.3, 1.3, 0.04), "grating", 0.7)
     return b
 
@@ -928,6 +962,15 @@ def crane() -> MeshBuilder:
 # ------------------------------------------------------------------------------------------ main
 
 def main() -> None:
+    if "--street" in sys.argv:
+        build_street()
+        return
+    build_buildings()
+    build_street()
+    build_vehicles()
+
+
+def build_buildings() -> None:
     reset_scene()
     buildings = [
         ("bld_a", building(14.0, 3, 12.0, "tile", 101)),
@@ -953,6 +996,8 @@ def main() -> None:
         print(f"  {name}: {mb.triangle_count()} tris")
     export_glb(os.path.join(OUT, "buildings.glb"), objects)
 
+
+def build_street() -> None:
     reset_scene()
     street = [
         ("lamppost", lamppost()), ("traffic_light", traffic_light()), ("utility_pole", utility_pole()),
@@ -967,6 +1012,8 @@ def main() -> None:
         print(f"  {name}: {mb.triangle_count()} tris")
     export_glb(os.path.join(OUT, "street.glb"), objects)
 
+
+def build_vehicles() -> None:
     reset_scene()
     vehicles = [
         ("sedan", sedan()), ("taxi", sedan(taxi=True)), ("hatchback", sedan(hatch=True)), ("city_bus", city_bus()),

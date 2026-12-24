@@ -16,6 +16,7 @@ const DETAIL_MEAN: float = 0.3
 
 var _meshes: Dictionary[StringName, Mesh] = {}
 var _shapes: Dictionary[StringName, Shape3D] = {}
+var _triangles: Dictionary[StringName, int] = {}
 
 
 ## Adds every mesh of the GLB at [param path]. Returns false when the file cannot be loaded.
@@ -57,16 +58,19 @@ func piece_names() -> Array[StringName]:
 
 ## Triangles of [param piece] at full detail.
 func triangle_count(piece: StringName) -> int:
+	if _triangles.has(piece):
+		return _triangles[piece]
 	var found: Mesh = _meshes.get(piece)
 	if found == null:
 		return 0
-	var arrays: ArrayMesh = found as ArrayMesh
-	if arrays == null:
-		return 0
-	var indices: int = 0
-	for surface: int in arrays.get_surface_count():
-		indices += arrays.surface_get_array_index_len(surface)
-	return floori(indices / 3.0)
+	var total: int = 0
+	for surface: int in found.get_surface_count():
+		var arrays: Array = found.surface_get_arrays(surface)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		total += floori((indices.size() if not indices.is_empty() else vertices.size()) / 3.0)
+	_triangles[piece] = total
+	return total
 
 
 ## The shared greyscale material. [param mirrored] selects the variant for reflections.

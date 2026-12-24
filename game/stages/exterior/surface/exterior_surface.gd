@@ -23,7 +23,8 @@ const SKYLINE_SHADER: String = "res://stages/exterior/shaders/exterior_skyline.g
 const MAX_DRAW_NODES: int = 700
 const MAX_TRIANGLES: int = 900000
 ## Distance at which figures and vehicles switch to their low-detail meshes.
-const FIGURE_LOD_DISTANCE: float = 16.0
+const FIGURE_LOD_DISTANCE: float = 9.0
+const SPLASH_CROWNS: int = 140
 const VEHICLE_LOD_DISTANCE: float = 34.0
 const _BRASS: Color = Color(1.0, 0.72, 0.3)
 const _TAG: Color = Color(1.0, 0.9, 0.62)
@@ -91,7 +92,7 @@ func _ready() -> void:
 		add_child(holder)
 		add_child(SurfaceAtmosphere.sun())
 	var pool: Vector4 = shared[&"sun_pool_a"]
-	add_child(SurfaceAtmosphere.light_shafts(pool, 10, 1647))
+	add_child(SurfaceAtmosphere.light_shafts(pool, 5, 1647))
 	_stats[&"draw_nodes"] = _layout.batcher.draw_count() + 8
 	_stats[&"instances"] = _layout.batcher.instance_count()
 	_stats[&"triangles"] = _layout.batcher.triangle_count(_kit)
@@ -109,6 +110,16 @@ func set_colour_hint_enabled(enabled: bool) -> void:
 	for index: int in _hint_materials.size():
 		var tint: Color = _hint_tints[index] if enabled else Color.WHITE
 		_hint_materials[index].set_shader_parameter(&"tint", Vector3(tint.r, tint.g, tint.b))
+
+
+## Whether the registered port shows its colour.
+func is_colour_hint_enabled() -> bool:
+	return colour_hint_enabled
+
+
+## The current rain density scale, 0..2.
+func get_rain_density() -> float:
+	return rain_density
 
 
 ## Scales the number of hanging raindrops: 0 none, 1 the default, 2 a downpour. Clamped.
@@ -173,20 +184,28 @@ func _group(group_name: String, group_scale: Vector3) -> Node3D:
 ## Figures, vehicles and birds go through the same batcher as the static street.
 func _queue_dynamic_pieces() -> void:
 	var batcher: ExteriorBatcher = _layout.batcher
-	for figure: Dictionary in _crowd.figures:
-		var piece: StringName = figure[&"piece"]
-		var xform: Transform3D = figure[&"xform"]
-		batcher.add_single(piece, xform, 0.0, FIGURE_LOD_DISTANCE, false)
-		batcher.add_single(StringName(piece + "_lod1"), xform, FIGURE_LOD_DISTANCE, 0.0, true)
-	for vehicle: Dictionary in _crowd.vehicles:
-		var piece: StringName = vehicle[&"piece"]
-		var xform: Transform3D = vehicle[&"xform"]
-		batcher.add_single(piece, xform, 0.0, VEHICLE_LOD_DISTANCE, false)
-		batcher.add_single(StringName(piece + "_lod1"), xform, VEHICLE_LOD_DISTANCE, 0.0, true)
-	for pigeon: Dictionary in _crowd.pigeons:
-		var piece: StringName = pigeon[&"piece"]
-		var xform: Transform3D = pigeon[&"xform"]
-		batcher.add(piece, xform)
+	for figure: ExteriorRecords.Placement in _crowd.figures:
+		var far_piece: StringName = StringName(figure.piece + "_lod1")
+		batcher.add_single(figure.piece, figure.xform, 0.0, FIGURE_LOD_DISTANCE, false)
+		batcher.add_single(far_piece, figure.xform, FIGURE_LOD_DISTANCE, 0.0, true)
+	for vehicle: ExteriorRecords.Placement in _crowd.vehicles:
+		var far_piece: StringName = StringName(vehicle.piece + "_lod1")
+		batcher.add_single(vehicle.piece, vehicle.xform, 0.0, VEHICLE_LOD_DISTANCE, false)
+		batcher.add_single(far_piece, vehicle.xform, VEHICLE_LOD_DISTANCE, 0.0, true)
+	for pigeon: ExteriorRecords.Placement in _crowd.pigeons:
+		batcher.add(pigeon.piece, pigeon.xform)
+	# Splash crowns: drops caught in the instant they hit the road.
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1647
+	var crowns: int = 0
+	while crowns < SPLASH_CROWNS:
+		var x: float = rng.randf_range(-70.0, 70.0)
+		var z: float = rng.randf_range(-9.4, 9.4)
+		var turn: Basis = Basis(Vector3.UP, rng.randf() * TAU).scaled(
+			Vector3.ONE * rng.randf_range(0.7, 1.5)
+		)
+		batcher.add(&"splash_crown", Transform3D(turn, Vector3(x, 0.004, z)))
+		crowns += 1
 
 
 func _build_skyline(world: Node3D, mirror: Node3D) -> void:
@@ -205,17 +224,17 @@ func _build_skyline(world: Node3D, mirror: Node3D) -> void:
 
 
 func _build_rain(shared: Dictionary) -> void:
-	var roofs: Array[Dictionary] = []
+	var roofs: Array[ExteriorRecords.Roof] = []
 	roofs.append_array(_layout.roofs)
 	roofs.append_array(_crowd.roofs)
 	var bureau: Vector3 = SurfacePlan.BUREAU_ORIGIN
 	roofs.append(
-		{
-			&"centre": Vector2(bureau.x, bureau.z - 5.0),
-			&"half": Vector2(SurfacePlan.BUREAU_WIDTH * 0.5, 5.2),
-			&"yaw": 0.0,
-			&"height": SurfacePlan.SHELTER_HEIGHT
-		}
+		ExteriorRecords.Roof.box(
+			Vector2(bureau.x, bureau.z - 5.0),
+			Vector2(SurfacePlan.BUREAU_WIDTH * 0.5, 5.2),
+			0.0,
+			SurfacePlan.SHELTER_HEIGHT
+		)
 	)
 	_shelter_image = RainShelterMap.build(
 		roofs, SurfacePlan.SHELTER_RECT, SurfacePlan.SHELTER_HEIGHT
@@ -242,7 +261,7 @@ func _build_colour_hint(world: Node3D, mono: ShaderMaterial) -> void:
 	node.name = "RegisteredPort"
 	node.mesh = source
 	var at: Vector3 = SurfacePlan.HINT_LAMPPOST + Vector3(0.0, SurfacePlan.KERB_HEIGHT + 1.32, 0.0)
-	node.transform = Transform3D(Basis(Vector3.UP, PI * 0.75), at)
+	node.transform = Transform3D(Basis(Vector3.UP, -0.45), at)
 	for surface: int in source.get_surface_count():
 		var surface_name: String = source.surface_get_material(surface).resource_name
 		if surface_name == "ext_mono":
@@ -282,24 +301,26 @@ func _build_spawns() -> void:
 
 
 func _build_collision() -> void:
-	var solids: Array[Dictionary] = []
+	var solids: Array[ExteriorRecords.Solid] = []
 	solids.append_array(_layout.solids)
-	for vehicle: Dictionary in _crowd.vehicles:
-		var piece: StringName = vehicle[&"piece"]
-		var xform: Transform3D = vehicle[&"xform"]
-		var roof: Vector3 = SurfaceCrowd.VEHICLE_ROOFS[piece]
+	for vehicle: ExteriorRecords.Placement in _crowd.vehicles:
+		var roof: Vector3 = SurfaceCrowd.VEHICLE_ROOFS[vehicle.piece]
 		solids.append(
-			{
-				&"centre": xform.origin + Vector3(0.0, roof.y * 0.5, 0.0),
-				&"size": Vector3(roof.x * 2.0, roof.y, roof.z * 2.0),
-				&"yaw": xform.basis.get_euler().y
-			}
+			ExteriorRecords.Solid.box(
+				vehicle.xform.origin + Vector3(0.0, roof.y * 0.5, 0.0),
+				Vector3(roof.x * 2.0, roof.y, roof.z * 2.0),
+				vehicle.xform.basis.get_euler().y
+			)
 		)
-	for figure: Dictionary in _crowd.figures:
-		var xform: Transform3D = figure[&"xform"]
+	for figure: ExteriorRecords.Placement in _crowd.figures:
 		solids.append(
-			{&"centre": xform.origin + Vector3(0.0, 0.9, 0.0), &"radius": 0.3, &"height": 1.8}
+			ExteriorRecords.Solid.post(figure.xform.origin + Vector3(0.0, 0.9, 0.0), 0.3, 1.8)
 		)
+	for piece: StringName in [&"lamppost", &"utility_pole", &"traffic_light", &"street_tree"]:
+		for xform: Transform3D in _layout.batcher.transforms_of(piece):
+			solids.append(
+				ExteriorRecords.Solid.post(xform.origin + Vector3(0.0, 1.5, 0.0), 0.2, 3.0)
+			)
 	var body: StaticBody3D = SurfaceGround.collision(solids)
 	var portal: Shape3D = _kit.shape(&"bureau_portal_col")
 	if portal != null:

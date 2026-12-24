@@ -15,8 +15,9 @@ uniform sampler2D detail_tex : source_color, repeat_enable, filter_linear_mipmap
 uniform float detail_mean = 0.3;
 uniform float asphalt_grey = 0.05;
 uniform float paint_grey = 0.52;
-uniform float puddle_amount : hint_range(0.0, 1.0) = 0.42;
-uniform float puddle_reflectivity = 0.92;
+uniform float puddle_amount : hint_range(0.0, 1.0) = 0.38;
+uniform float puddle_reflectivity = 0.85;
+uniform float glare_energy = 1.5; // The streak of light on the wet road under the cloud break.
 uniform float film_reflectivity = 0.5;
 uniform float avenue_half_width = 10.0;
 uniform float lane_width = 3.3;
@@ -93,20 +94,22 @@ void fragment() {
 	float dist = length(v_world - CAMERA_POSITION_WORLD);
 	float soft = clamp(dist * 0.0025, 0.01, 0.4);
 	float d = texture(detail_tex, p * 0.37).g / detail_mean;
-	float coarse = texture(noise_tex, p * 0.045).g;
+	vec3 broad = texture(noise_tex, p * 0.045).rgb;
+	float coarse = broad.g;
 	float wear = texture(noise_tex, p * 0.31 + 0.17).g;
 	float paint = markings(p, soft) * smoothstep(0.2, 0.5, wear + coarse * 0.35);
 	float grey = asphalt_grey * clamp(d, 0.5, 1.6) * (0.8 + 0.4 * coarse);
 	grey = mix(grey, paint_grey * (0.75 + 0.25 * d), paint);
 
 	// Standing water: broad pools, more of it along the gutters.
-	float gutter = smoothstep(avenue_half_width - 2.2, avenue_half_width - 0.2, abs(p.y)) * 0.22;
-	float pools = texture(noise_tex, p * 0.017).r * 0.6 + texture(noise_tex, p * 0.061 + 0.4).b * 0.4;
+	float gutter = smoothstep(avenue_half_width - 2.2, avenue_half_width - 0.2, abs(p.y)) * 0.1;
+	vec3 wide = texture(noise_tex, p * 0.017).rgb;
+	float pools = wide.r * 0.6 + broad.b * 0.4;
 	float puddle = smoothstep(0.94 - puddle_amount, 1.02 - puddle_amount, pools + gutter);
 
 	// Frozen ripple rings where drops had just landed.
 	float rings = 0.0;
-	float ring_fade = smoothstep(45.0, 12.0, dist);
+	float ring_fade = smoothstep(26.0, 9.0, dist);
 	if (ring_fade > 0.0 && puddle > 0.01) {
 		vec2 cell = floor(p / 0.6);
 		for (int j = -1; j <= 1; j++) {
@@ -126,14 +129,23 @@ void fragment() {
 	}
 
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float fresnel = 0.05 + 0.95 * pow(1.0 - ndv, 3.0);
-	float film = film_reflectivity * smoothstep(0.25, 0.8, wear * 0.6 + d * 0.3);
+	float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 3.6);
+	float film = film_reflectivity * (0.5 + 0.5 * broad.r) * (0.85 + 0.15 * wear);
 	float reflect_amount = mix(film, puddle_reflectivity, puddle) * fresnel;
 	reflect_amount *= 1.0 - paint * 0.55 * (1.0 - puddle);
 	reflect_amount = clamp(reflect_amount * (1.0 - 0.6 * abs(rings)), 0.0, 0.97);
 
 	ALBEDO = vec3(grey * mix(1.0, 0.45, puddle) + max(rings, 0.0) * 0.05);
 	ROUGHNESS = 1.0;
+	// Rough water draws the bright gap in the clouds out into a long streak towards the viewer.
+	vec3 from_eye = normalize(v_world - CAMERA_POSITION_WORLD);
+	vec3 bounce = vec3(from_eye.x, -from_eye.y, from_eye.z);
+	vec3 sun = normalize(sun_dir);
+	float turn = atan(bounce.x * sun.z - bounce.z * sun.x, bounce.x * sun.x + bounce.z * sun.z);
+	float lift = asin(clamp(bounce.y, -1.0, 1.0)) - asin(sun.y);
+	float glare = exp(-turn * turn / 0.012) * exp(-lift * lift / 0.16);
+	float sheen = mix(film * 1.2, 1.0, puddle) * (0.55 + 0.45 * wear) * (1.0 - paint * 0.4);
+	EMISSION = vec3(glare * glare_energy * sheen);
 	ALPHA = 1.0 - reflect_amount;
 }
 

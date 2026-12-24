@@ -13,7 +13,7 @@ const int WAKE = 8;
 
 uniform vec3 lattice = vec3(18.0, 12.0, 18.0); // Repeat in x and z; y is the height of the volume.
 uniform float drop_width = 0.007;
-uniform float drop_height = 0.022;
+uniform float drop_height = 0.016;
 uniform float min_pixels = 1.15;
 uniform float opacity = 0.6;
 uniform float sky_value = 0.85;
@@ -36,6 +36,7 @@ varying float v_alpha;
 varying float v_phase;
 varying vec2 v_sun_2d;
 varying float v_seed;
+varying float v_big;
 
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
@@ -81,6 +82,7 @@ void vertex() {
 	float wide = max(width, pixel * min_pixels);
 	float tall = max(height, pixel * min_pixels * 2.2);
 	float coverage = (width / wide) * (height / tall);
+	v_big = smoothstep(2.0, 5.0, width / pixel);
 
 	float edge = max(abs(rel.x) / lattice.x, abs(rel.y) / lattice.z) * 2.0;
 	float fade = 1.0 - smoothstep(fade_start, 1.0, edge);
@@ -113,11 +115,13 @@ void fragment() {
 	float rim = smoothstep(0.5, 0.95, r) * 0.5 * sky_value;
 	vec2 sun_2d = normalize(v_sun_2d + vec2(0.0001));
 	float glint = exp(-dot(p - sun_2d * 0.45, p - sun_2d * 0.45) * 9.0);
-	float alpha = body * opacity * v_alpha;
+	// Water is clear: a drop shows as a bright crescent below, a dark cap above, little between.
+	float glass = mix(0.3, 1.0, smoothstep(0.25, 0.9, r)) * mix(1.0, 0.55, smoothstep(0.0, 0.6, -p.y) * (1.0 - smoothstep(0.5, 0.9, r)));
+	float alpha = body * opacity * v_alpha * mix(1.0, glass, v_big);
 	vec3 colour = vec3(value + rim) * alpha;
 	colour += vec3(glint * body * v_alpha * glint_energy * v_sun * v_phase);
 	// Even outside the light a drop catches a little of the bright sky.
 	colour += vec3(body * v_alpha * 0.1 * sky_value);
-	ALBEDO = mix(fog_color * alpha, colour, clamp(v_alpha * 4.0, 0.0, 1.0));
+	ALBEDO = colour;
 	ALPHA = alpha;
 }

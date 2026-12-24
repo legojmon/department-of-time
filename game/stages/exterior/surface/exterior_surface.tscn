@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://stages/exterior/surface/exterior_surface.gd" id="1_dabbq"]
+
+[node name="ExteriorSurface" type="Node3D" unique_id=931534118]
+script = ExtResource("1_dabbq")
+
+[node name="Spawns" type="Node3D" parent="." unique_id=20634661]
+
+[node name="BureauSteps" type="Marker3D" parent="Spawns" unique_id=2127877387]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.9, -20.2)
+gizmo_extents = 0.6
+
+[node name="Crossing" type="Marker3D" parent="Spawns" unique_id=1763375054]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4, 0, 2)
+gizmo_extents = 0.6
+
+[node name="EastEnd" type="Marker3D" parent="Spawns" unique_id=1754080019]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 80, 0, -1.5)
+gizmo_extents = 0.6
+
+[node name="WestEnd" type="Marker3D" parent="Spawns" unique_id=1773421834]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -88, 0.15, 12.5)
+gizmo_extents = 0.6

@@ -389,6 +389,8 @@ func _report_latency() -> void:
 
 
 func _wants_lowered() -> bool:
+	if _tool != null and _tool.stowed:
+		return true
 	if _player != null:
 		return _player.is_view_lowered()
 	if _tool != null:

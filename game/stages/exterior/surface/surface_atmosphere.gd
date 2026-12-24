@@ -5,7 +5,7 @@ extends RefCounted
 const SKY_SHADER: String = "res://stages/exterior/shaders/exterior_sky.gdshader"
 const CARD_SHADER: String = "res://stages/exterior/shaders/exterior_card.gdshader"
 ## Grey of the haze on the horizon; the fog and the skyline fade to it.
-const HAZE_GREY: float = 0.6
+const HAZE_GREY: float = 0.46
 
 
 ## The environment of the street: overcast sky with its break, depth fog, no real-time GI.
@@ -38,11 +38,17 @@ static func environment() -> Environment:
 	env.fog_sky_affect = 0.0
 	env.fog_height = 0.0
 	env.fog_height_density = 0.0
-	env.glow_enabled = true
+	# No bloom on the street: it cost more than a millisecond for a halo round the cloud break.
+	env.glow_enabled = false
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.02
 	env.glow_hdr_threshold = 1.2
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	# AgX alone leaves an overcast street milky: the print is pulled down to real blacks.
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 0.98
+	env.adjustment_contrast = 1.28
+	env.adjustment_saturation = 1.0
 	return env
 
 
@@ -55,8 +61,8 @@ static func sun() -> DirectionalLight3D:
 	light.light_energy = 4.2
 	light.light_specular = 1.0
 	light.shadow_enabled = true
-	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	light.directional_shadow_max_distance = 110.0
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	light.directional_shadow_max_distance = 60.0
 	light.directional_shadow_split_1 = 0.22
 	light.directional_shadow_blend_splits = false
 	light.shadow_bias = 0.06
@@ -99,11 +105,12 @@ static func light_shafts(pool: Vector4, count: int, seed_value: int) -> MeshInst
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = load(CARD_SHADER) as Shader
 	material.set_shader_parameter(&"streak_noise", load(ExteriorKit.NOISE_TEXTURE))
-	material.set_shader_parameter(&"energy", 0.16)
+	material.set_shader_parameter(&"energy", 0.11)
 	material.set_shader_parameter(&"streak_scale", 2.0)
 	material.set_shader_parameter(&"length_fade_in", 0.5)
 	material.set_shader_parameter(&"length_fade_out", 0.12)
 	material.set_shader_parameter(&"near_fade", 10.0)
+	material.set_shader_parameter(&"toward", SurfacePlan.SUN_DIRECTION)
 	material.set_shader_parameter(&"soft_depth", 6.0)
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.name = "LightShafts"

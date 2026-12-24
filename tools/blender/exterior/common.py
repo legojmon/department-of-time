@@ -46,6 +46,7 @@ MATERIALS: dict[str, tuple[float, float, float, float, float]] = {
     "brass": (0.62, 0.32, 1.0, 0.0, 0.0),
     "tag": (0.86, 0.6, 0.0, 0.0, 0.2),
     "numeral": (0.88, 0.7, 0.0, 0.0, 0.6),
+    "numeral_paint": (0.9, 0.7, 0.0, 0.14, 0.5),
     "window_wall": (0.3, 0.6, 0.0, 0.0, 0.3),
     "pipe": (0.42, 0.42, 0.5, 0.0, 0.3),
     "grating": (0.24, 0.55, 0.6, 0.0, 0.2),

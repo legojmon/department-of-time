@@ -55,12 +55,12 @@ const WEST_ROW_SOUTH: Array[StringName] = [&"bld_h", &"bld_l", &"bld_a", &"bld_d
 
 ## Instanced and single pieces to draw.
 var batcher: ExteriorBatcher = ExteriorBatcher.new()
-## Solid boxes for collision as (centre, size, yaw in radians).
-var solids: Array[Dictionary] = []
+## Solids for collision.
+var solids: Array[ExteriorRecords.Solid] = []
 ## Roofs for the rain shelter map (see [RainShelterMap]).
-var roofs: Array[Dictionary] = []
-## Buildings as (piece, transform), for occluders.
-var buildings: Array[Dictionary] = []
+var roofs: Array[ExteriorRecords.Roof] = []
+## Buildings, for occluders.
+var buildings: Array[ExteriorRecords.Placement] = []
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -130,20 +130,21 @@ func _side_row(
 
 func _building(piece: StringName, origin: Vector3, yaw: float, shadows: bool) -> void:
 	var xform: Transform3D = Transform3D(Basis(Vector3.UP, yaw), origin)
-	batcher.add_single(piece, xform)
-	buildings.append({&"piece": piece, &"xform": xform, &"shadows": shadows})
+	var placed: ExteriorRecords.Placement = batcher.add_single(piece, xform)
+	placed.casts_shadow = shadows
+	buildings.append(placed)
 	var width: float = BUILDINGS.get(piece, 30.0)
 	var height: float = BUILDING_HEIGHTS.get(piece, 40.0)
 	var depth: float = BUILDING_DEPTH if piece != &"bld_station" else 18.0
 	var centre: Vector3 = xform * Vector3(0.0, height * 0.5, -depth * 0.5)
-	solids.append({&"centre": centre, &"size": Vector3(width, height, depth), &"yaw": yaw})
+	solids.append(ExteriorRecords.Solid.box(centre, Vector3(width, height, depth), yaw))
 	roofs.append(
-		{
-			&"centre": Vector2(centre.x, centre.z),
-			&"half": Vector2(width * 0.5, depth * 0.5 + 1.2),
-			&"yaw": yaw,
-			&"height": SurfacePlan.SHELTER_HEIGHT
-		}
+		ExteriorRecords.Roof.box(
+			Vector2(centre.x, centre.z),
+			Vector2(width * 0.5, depth * 0.5 + 1.2),
+			yaw,
+			SurfacePlan.SHELTER_HEIGHT
+		)
 	)
 
 
@@ -224,43 +225,21 @@ func _place_street_furniture() -> void:
 	var stop: Vector3 = Vector3(-27.0, kerb, -half - 1.7)
 	batcher.add(&"bus_stop", Transform3D(Basis.IDENTITY, stop))
 	roofs.append(
-		{
-			&"centre": Vector2(stop.x, stop.z - 0.2),
-			&"half": Vector2(1.9, 0.75),
-			&"yaw": 0.0,
-			&"height": 2.55
-		}
+		ExteriorRecords.Roof.box(Vector2(stop.x, stop.z - 0.2), Vector2(1.9, 0.75), 0.0, 2.55)
 	)
 	var booth: Vector3 = Vector3(21.0, kerb, -half - 4.6)
 	batcher.add(&"phone_booth", Transform3D(Basis.IDENTITY, booth))
-	roofs.append(
-		{
-			&"centre": Vector2(booth.x, booth.z),
-			&"half": Vector2(0.55, 0.55),
-			&"yaw": 0.0,
-			&"height": 2.4
-		}
-	)
+	roofs.append(ExteriorRecords.Roof.box(Vector2(booth.x, booth.z), Vector2(0.55, 0.55), 0.0, 2.4))
 	batcher.add(
 		&"phone_booth", Transform3D(Basis(Vector3.UP, PI), Vector3(-41.0, kerb, half + 4.4))
 	)
 	roofs.append(
-		{
-			&"centre": Vector2(-41.0, half + 4.4),
-			&"half": Vector2(0.55, 0.55),
-			&"yaw": 0.0,
-			&"height": 2.4
-		}
+		ExteriorRecords.Roof.box(Vector2(-41.0, half + 4.4), Vector2(0.55, 0.55), 0.0, 2.4)
 	)
 	var kiosk: Vector3 = Vector3(15.5, kerb, half + 3.6)
 	batcher.add(&"kiosk", Transform3D(Basis(Vector3.UP, PI), kiosk))
 	roofs.append(
-		{
-			&"centre": Vector2(kiosk.x, kiosk.z + 0.3),
-			&"half": Vector2(1.35, 1.2),
-			&"yaw": 0.0,
-			&"height": 2.4
-		}
+		ExteriorRecords.Roof.box(Vector2(kiosk.x, kiosk.z + 0.3), Vector2(1.35, 1.2), 0.0, 2.4)
 	)
 	for spot: Vector3 in [
 		Vector3(-12.0, kerb, half + 1.2),
@@ -329,11 +308,7 @@ func _place_limits() -> void:
 		var turn: Basis = Basis(Vector3.UP, PI * 0.5 + _rng.randf_range(-0.15, 0.15))
 		batcher.add(&"barricade", Transform3D(turn, Vector3(east - 5.0, 0.0, -6.0 + index * 6.0)))
 	solids.append(
-		{
-			&"centre": Vector3(east + 0.4, 4.0, 0.0),
-			&"size": Vector3(1.0, 8.0, line * 2.0),
-			&"yaw": 0.0
-		}
+		ExteriorRecords.Solid.box(Vector3(east + 0.4, 4.0, 0.0), Vector3(1.0, 8.0, line * 2.0))
 	)
 	# West: level-crossing barricades in front of the stopped tram.
 	var west: float = SurfacePlan.WALK_WEST - 0.6
@@ -346,11 +321,7 @@ func _place_limits() -> void:
 			var at: Vector3 = Vector3(west, kerb, side_sign * (half + 1.0 + index * 2.06))
 			batcher.add(&"guard_rail", Transform3D(turn, at))
 	solids.append(
-		{
-			&"centre": Vector3(west - 0.4, 4.0, 0.0),
-			&"size": Vector3(0.6, 8.0, line * 2.0),
-			&"yaw": 0.0
-		}
+		ExteriorRecords.Solid.box(Vector3(west - 0.4, 4.0, 0.0), Vector3(0.6, 8.0, line * 2.0))
 	)
 	# Side street, both ways: barricades and cones across the carriageway and the pavements.
 	var side: Vector2 = SurfacePlan.CROSS_STREET
@@ -366,13 +337,8 @@ func _place_limits() -> void:
 				batcher.add(
 					&"guard_rail", Transform3D(Basis.IDENTITY, Vector3(edge_x, kerb, limit_z))
 				)
-		solids.append(
-			{
-				&"centre": Vector3((side.x + side.y) * 0.5, 4.0, limit_z + side_sign * 0.4),
-				&"size": Vector3(22.0, 8.0, 0.6),
-				&"yaw": 0.0
-			}
-		)
+		var wall: Vector3 = Vector3((side.x + side.y) * 0.5, 4.0, limit_z + side_sign * 0.4)
+		solids.append(ExteriorRecords.Solid.box(wall, Vector3(22.0, 8.0, 0.6)))
 
 
 func _in_side_street(x: float, margin: float) -> bool:

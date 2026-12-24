@@ -43,14 +43,11 @@ const VEHICLE_ROOFS: Dictionary[StringName, Vector3] = {
 ## Figures on the main crossing. The brief asks for thirty or more.
 const CROSSING_FIGURES: int = 36
 
-## Figures as (piece, xform).
-var figures: Array[Dictionary] = []
-## Vehicles as (piece, xform).
-var vehicles: Array[Dictionary] = []
-## Birds as (piece, xform).
-var pigeons: Array[Dictionary] = []
+var figures: Array[ExteriorRecords.Placement] = []
+var vehicles: Array[ExteriorRecords.Placement] = []
+var pigeons: Array[ExteriorRecords.Placement] = []
 ## Roofs for the rain shelter map: umbrellas and vehicle roofs.
-var roofs: Array[Dictionary] = []
+var roofs: Array[ExteriorRecords.Roof] = []
 ## How many figures stand on the main crossing.
 var on_main_crossing: int = 0
 
@@ -212,16 +209,15 @@ func _place_pigeons() -> void:
 			* Basis(Vector3.RIGHT, -_rng.randf_range(0.1, 0.7))
 			* Basis(Vector3.BACK, _rng.randf_range(-0.4, 0.4))
 		)
-		pigeons.append(
-			{&"piece": pieces[index % 3], &"xform": Transform3D(basis, start + travel + spread)}
-		)
+		var where: Transform3D = Transform3D(basis, start + travel + spread)
+		pigeons.append(ExteriorRecords.Placement.new(pieces[index % 3], where))
 	# A few that never took off.
 	for index: int in 5:
 		var at: Vector3 = (
 			start + Vector3(_rng.randf_range(-2.5, 1.5), -0.32, _rng.randf_range(-1.5, 1.5))
 		)
 		var basis: Basis = Basis(Vector3.UP, _rng.randf() * TAU)
-		pigeons.append({&"piece": &"pigeon_b", &"xform": Transform3D(basis, at)})
+		pigeons.append(ExteriorRecords.Placement.new(&"pigeon_b", Transform3D(basis, at)))
 
 
 func _figure(piece: StringName, at: Vector3, yaw: float) -> bool:
@@ -231,15 +227,13 @@ func _figure(piece: StringName, at: Vector3, yaw: float) -> bool:
 			return false
 	_taken.append(at)
 	var xform: Transform3D = Transform3D(Basis(Vector3.UP, yaw), at)
-	figures.append({&"piece": piece, &"xform": xform})
+	figures.append(ExteriorRecords.Placement.new(piece, xform))
 	if UMBRELLAS.has(piece):
 		var canopy: Vector3 = xform * Vector3(0.0, 0.0, -0.05)
 		roofs.append(
-			{
-				&"centre": Vector2(canopy.x, canopy.z),
-				&"radius": UMBRELLA_RADIUS,
-				&"height": at.y + UMBRELLAS[piece]
-			}
+			ExteriorRecords.Roof.disc(
+				Vector2(canopy.x, canopy.z), UMBRELLA_RADIUS, at.y + UMBRELLAS[piece]
+			)
 		)
 	return true
 
@@ -249,15 +243,11 @@ func _car(at: Vector3, yaw: float) -> void:
 
 
 func _vehicle(piece: StringName, at: Vector3, yaw: float) -> void:
-	vehicles.append({&"piece": piece, &"xform": Transform3D(Basis(Vector3.UP, yaw), at)})
+	var where: Transform3D = Transform3D(Basis(Vector3.UP, yaw), at)
+	vehicles.append(ExteriorRecords.Placement.new(piece, where))
 	var roof: Vector3 = VEHICLE_ROOFS[piece]
 	roofs.append(
-		{
-			&"centre": Vector2(at.x, at.z),
-			&"half": Vector2(roof.x, roof.z),
-			&"yaw": yaw,
-			&"height": roof.y
-		}
+		ExteriorRecords.Roof.box(Vector2(at.x, at.z), Vector2(roof.x, roof.z), yaw, roof.y)
 	)
 
 
