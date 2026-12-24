@@ -1,17 +1,16 @@
 class_name TitleMenu
 extends Control
-## The start screen (doc 20 §4). A live 3D scene fills the background slot ([TitleScene], the
-## frozen street); until one is set, a still procedural room tone stands in. On the left the
-## bureau's name in official type and the narrow English line; below, on a clipboard, one duty
-## approval form whose lines are 출근 / 이어서 근무 / 환경설정 / 퇴근. Choosing a line strikes
-## a seal in its cell, and the choice is carried out once the seal has landed.
+## The start screen (doc 20 §4). A live 3D scene fills the picture ([TitleScene], the frozen
+## street); until one is set, a still procedural room tone stands in. On the left the
+## bureau's name ([Logotype]) and under it, on the same tube, a plain list: 출근 / 이어서 근무
+## (once there is a shift to go on with) / 환경설정 / 퇴근.
 ## [br][br]
-## 출근 does one thing more: as the seal lands, time runs in the street for
-## [constant RUN_S], and the screen cuts to black before the game is asked for.
+## 출근 does one thing more: time runs in the street for [constant RUN_S], and the screen cuts
+## to black before the game is asked for.
 ## [br][br]
-## The street answers: each line of the form moves something in it while it is looked at, and
-## the things in view ([TitleSpot]) can be pointed at, clicked, or reached with the keyboard
-## (right from the form, then left and right).
+## The street answers: each line moves something in it while it has the focus, and the things
+## in view ([TitleSpot]) can be pointed at, clicked, or reached with the keyboard (right from
+## the list, then left and right).
 ## [br][br]
 ## The App shell connects [signal start_requested] and [signal quit_requested];
 ## [signal continue_requested] falls back to [signal start_requested] while nothing listens.
@@ -23,22 +22,22 @@ signal continue_requested
 ## The player chose 퇴근.
 signal quit_requested
 
-## Lines of the form, in order.
+## Lines of the list, in order.
 enum Item { START, CONTINUE, SETTINGS, QUIT }
 
-## Seconds between the seal and the choice being carried out.
+## Seconds between choosing and the choice being carried out.
 const CHOICE_DELAY_S: float = 0.26
-## Seconds the rain falls after 출근, starting as the seal lands.
+## Seconds the rain falls after 출근.
 const RUN_S: float = 0.62
 ## How many times the protagonist has started a first day, today included.
 const FIRST_SHIFT_COUNT: int = 1848
 ## Save slot that 이어서 근무 continues.
 const CONTINUE_SLOT: int = 0
-## Width of the approval form.
-const FORM_WIDTH: float = 580.0
-## Space between the lettering and the form; the clipboard's head stands in it.
-const FORM_GAP: float = 92.0
-## Left edge of the title block and the form.
+## Width of the list.
+const LIST_WIDTH: float = 620.0
+## Space between the name and the list.
+const LIST_GAP: float = 96.0
+## Left edge of the name and the list.
 const LEFT: float = 124.0
 ## Pixels of the 3D picture for each pixel of the window, by quality tier.
 const RENDER_SCALES: Array[float] = [0.67, 1.0, 1.0]
@@ -51,9 +50,12 @@ const ITEM_KEYS: Array[String] = [
 	"menu.title.start", "menu.title.continue", "menu.title.settings", "menu.title.quit"
 ]
 
-## What each line does, in plain words; 이어서 근무 carries the count of first days instead.
+## What each line does, in plain words.
 const NOTE_KEYS: Array[String] = [
-	"menu.title.start_note", "", "menu.title.settings_note", "menu.title.quit_note"
+	"menu.title.start_note",
+	"menu.title.continue_note",
+	"menu.title.settings_note",
+	"menu.title.quit_note",
 ]
 ## Names of the things that can be touched, for screen readers, by [enum TitleScene.Spot].
 const SPOT_KEYS: Array[String] = [
@@ -74,11 +76,15 @@ var _slot_view: TextureRect
 var _scene: TitleScene
 var _backdrop: ColorRect
 var _cut: ColorRect
-var _form: DutyBoard
-var _heading: Control
-var _heading_rest: Vector2 = Vector2.ZERO
+var _tube: CanvasGroup
+var _look: ShaderMaterial
+var _name: Logotype
+var _count: ScreenHeading
+var _list: VBoxContainer
+var _hints: KeyRow
 var _lean: Vector2 = Vector2.ZERO
-var _rows: Array[FormRow] = []
+var _clock: float = 0.0
+var _rows: Array[MenuLine] = []
 var _settings: SettingsMenu
 var _busy: bool = false
 var _spots: Array[TitleSpot] = []
@@ -96,8 +102,7 @@ func _ready() -> void:
 		theme = UiStyle.theme()
 	_build_background()
 	_build_spots()
-	_build_title()
-	_build_form()
+	_build_list()
 	_link_focus()
 	_settings = SettingsMenu.new()
 	_settings.closed.connect(_on_settings_closed)
@@ -119,14 +124,19 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# The eye follows the pointer a little: paper, board and street shift by their depth.
+	# The eye follows the pointer a little: lettering and street shift by their depth.
 	var view: Vector2 = size.max(Vector2.ONE)
 	var target: Vector2 = ((get_local_mouse_position() / view - Vector2(0.5, 0.5)) * 2.0).clamp(
 		-Vector2.ONE, Vector2.ONE
 	)
 	_lean = _lean.lerp(target, 1.0 - exp(-delta * 3.0))
-	_form.lean = _lean
-	_heading.position = _heading_rest + (_lean * LETTER_SHIFT).round()
+	_tube.position = (_lean * LETTER_SHIFT).round()
+	# Now and then the tube loses hold of a few lines.
+	_clock += delta
+	var loose: float = 0.0
+	if not Settings.get_bool(&"interface", &"reduced_motion"):
+		loose = smoothstep(0.985, 1.0, sin(_clock * 0.83) * sin(_clock * 0.31 + 1.1))
+	_look.set_shader_parameter(&"tear", loose)
 	if _scene != null:
 		_scene.pointer = target
 		_place_spots()
@@ -148,7 +158,7 @@ func _input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null:
 		var here: Vector2 = get_local_mouse_position()
-		if not _form.get_rect().has_point(here):
+		if not _list.get_rect().has_point(here):
 			_scene.brush(_in_scene(here), motion.velocity / maxf(size.y, 1.0))
 	elif event.is_pressed():
 		_scene.stir()
@@ -174,14 +184,14 @@ func background_viewport() -> SubViewport:
 
 ## Gives the focus to the first line that can be chosen.
 func focus_first() -> void:
-	for line: FormRow in _rows:
+	for line: MenuLine in _rows:
 		if not line.disabled:
 			line.grab_focus()
 			return
 
 
-## The form line for [param item].
-func row(item: Item) -> FormRow:
+## The line for [param item].
+func row(item: Item) -> MenuLine:
 	return _rows[int(item)]
 
 
@@ -190,25 +200,25 @@ func spot(thing: TitleScene.Spot) -> TitleSpot:
 	return _spots[int(thing)]
 
 
-## Chooses [param item] as if the player had: the seal is struck and, after it lands, the
-## matching signal is emitted (or the settings form opens).
+## Chooses [param item] as if the player had: the line blinks, then the matching signal is
+## emitted (or the settings open).
 func choose(item: Item) -> void:
 	_rows[int(item)].choose()
 
 
-## Lifts every seal and returns the focus to the form (after a choice was not followed
+## Makes every line ready again and returns the focus to the list (after a choice was not followed
 ## through, for example the game failed to start).
 func reset() -> void:
 	_busy = false
 	_cut.visible = false
-	for line: FormRow in _rows:
+	for line: MenuLine in _rows:
 		line.reset()
 		line.set_locked(false)
 	_set_spots_active(true)
 	focus_first()
 
 
-## The settings form the title opens.
+## The settings the title opens.
 func settings_menu() -> SettingsMenu:
 	return _settings
 
@@ -237,7 +247,7 @@ func _build_background() -> void:
 	_slot_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_slot_view.texture = _slot.get_texture()
 	var frame: ShaderMaterial = ShaderMaterial.new()
-	frame.shader = load("res://ui/menus/board/title_frame.gdshader") as Shader
+	frame.shader = load("res://ui/screen/title_frame.gdshader") as Shader
 	_slot_view.material = frame
 	_slot_view.visible = false
 	add_child(_slot_view)
@@ -271,7 +281,7 @@ func _build_spots() -> void:
 		_spots[int(thing)].mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Up and down stay on the form; right leaves it for the street, where left and right go from
+## Up and down stay on the list; right leaves it for the street, where left and right go from
 ## thing to thing and lead back.
 func _link_focus() -> void:
 	var count: int = _rows.size()
@@ -352,124 +362,69 @@ func _on_row_attended(item: Item, here: bool) -> void:
 				_scene.parts().push_sign(0.8)
 
 
-func _build_title() -> void:
-	var words: VBoxContainer = UiBuild.vbox(6)
-	words.name = "TitleBlock"
-	words.position = Vector2(LEFT, 120.0)
-	add_child(words)
-	_heading = words
-	var heading: Label = UiBuild.label("menu.title.heading", &"DisplayLabel")
-	heading.add_theme_font_size_override(&"font_size", 96)
-	words.add_child(heading)
-	var english: Label = UiBuild.label("menu.title.subtitle", &"TrackedLabel")
-	english.add_theme_font_size_override(&"font_size", UiStyle.SIZE_BODY)
-	UiBuild.tint(english, Color(UiStyle.PAPER, 0.62))
-	words.add_child(english)
-
-
-func _build_form() -> void:
-	var form: DutyBoard = DutyBoard.new()
-	form.name = "Form"
-	form.grain_seed = 47.0
-	form.padding = Vector4(38.0, 62.0, 38.0, 28.0)
-	form.custom_minimum_size = Vector2(FORM_WIDTH, 0.0)
-	form.position = Vector2(LEFT, 400.0)
-	add_child(form)
-	_form = form
-	var column: VBoxContainer = UiBuild.vbox(0)
-	form.add_child(column)
-	var header: HBoxContainer = UiBuild.hbox(12)
-	var names: VBoxContainer = UiBuild.vbox(2)
-	names.add_child(UiBuild.label("menu.title.form", &"PrintHeadingLabel"))
-	header.add_child(names)
-	header.add_child(UiBuild.spacer())
-	var number: Label = DutyBoard.small_print("menu.title.form_no", &"PrintCaptionLabel")
-	number.size_flags_vertical = Control.SIZE_SHRINK_END
-	header.add_child(number)
-	column.add_child(header)
-	column.add_child(_gap(12.0))
-	column.add_child(UiBuild.rule(UiStyle.PRINT, 2.0))
-	column.add_child(_column_heads())
-	column.add_child(UiBuild.rule(UiStyle.PRINT_RULE))
+func _build_list() -> void:
+	_tube = ScreenInk.tube()
+	_tube.name = "Tube"
+	_look = _tube.material as ShaderMaterial
+	add_child(_tube)
+	_name = Logotype.new()
+	_name.name = "Name"
+	_tube.add_child(_name)
+	_count = ScreenHeading.new()
+	_count.type_size = 21
+	_count.ink = ScreenInk.DIM
+	_tube.add_child(_count)
+	_list = UiBuild.vbox(4)
+	_list.name = "List"
+	_list.custom_minimum_size = Vector2(LIST_WIDTH, 0.0)
+	_tube.add_child(_list)
 	for index: int in ITEM_KEYS.size():
-		var line: FormRow = FormRow.new()
-		line.number = "%02d" % (index + 1)
+		var line: MenuLine = MenuLine.new()
 		line.text_key = ITEM_KEYS[index]
 		line.note = NOTE_KEYS[index]
 		line.chosen.connect(_on_row_chosen.bind(index as Item))
-		column.add_child(line)
+		_list.add_child(line)
 		_rows.append(line)
-	_write_note()
-	_rows[Item.CONTINUE].disabled = not SaveGame.has_slot(CONTINUE_SLOT)
-	column.add_child(_gap(20.0))
-	column.add_child(_hints())
+	# Nothing to go on with: the line is not offered at all.
+	var kept: bool = SaveGame.has_slot(CONTINUE_SLOT)
+	_rows[Item.CONTINUE].disabled = not kept
+	_rows[Item.CONTINUE].visible = kept
+	_hints = KeyRow.new()
+	_hints.setup(
+		["↑ ↓", "Enter", "→"],
+		["menu.title.hint_select", "menu.title.hint_approve", "menu.title.hint_street"]
+	)
+	_tube.add_child(_hints)
+	_write_count()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and not _rows.is_empty():
-		_write_note()
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _count != null:
+		_write_count()
 
 
-func _write_note() -> void:
+## The count of first days, under the name.
+func _write_count() -> void:
 	var count: String = UiFormat.thousands(FIRST_SHIFT_COUNT)
-	_rows[Item.CONTINUE].note = tr("menu.title.first_shift").format({"count": count})
+	_count.text_key = tr("menu.title.first_shift").format({"count": count})
 
 
-func _column_heads() -> Control:
-	var heads: HBoxContainer = UiBuild.hbox(18)
-	heads.custom_minimum_size = Vector2(0.0, 30.0)
-	var spacer: Control = _gap(0.0, 40.0)
-	heads.add_child(spacer)
-	var item: Label = DutyBoard.small_print("menu.title.column_item", &"PrintTrackedLabel")
-	item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	heads.add_child(item)
-	var sign_head: Label = DutyBoard.small_print("menu.title.column_sign", &"PrintTrackedLabel")
-	sign_head.custom_minimum_size = Vector2(FormRow.CELL_SIZE.x, 0.0)
-	sign_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sign_head.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	heads.add_child(sign_head)
-	return heads
-
-
-func _hints() -> Control:
-	var hints: HBoxContainer = UiBuild.hbox(10)
-	var keys: KeyNote = KeyNote.new()
-	keys.setup(
-		["↑↓", "Enter", "→"],
-		["menu.title.hint_select", "menu.title.hint_approve", "menu.title.hint_street"]
-	)
-	hints.add_child(keys)
-	hints.add_child(UiBuild.spacer())
-	# The form's filing code, printed in the same bars the T-01 measures in.
-	var mark: BarcodeMark = BarcodeMark.new()
-	mark.name = "FilingMark"
-	mark.code_seed = FIRST_SHIFT_COUNT
-	mark.bars_size = Vector2(148.0, 22.0)
-	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hints.add_child(mark)
-	return hints
-
-
-func _gap(height: float, width: float = 0.0) -> Control:
-	var gap: Control = Control.new()
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gap.custom_minimum_size = Vector2(width, height)
-	return gap
+## The count of first days as it is written (for checks).
+func shift_count() -> String:
+	return _count.text_key
 
 
 func _layout() -> void:
-	# The title block and form keep to the left third, centred vertically together.
+	# The name and the list keep to the left third, centred vertically together.
 	var view: Vector2 = size if size != Vector2.ZERO else get_viewport_rect().size
-	var block: Control = get_node(^"TitleBlock") as Control
-	var form: Control = get_node(^"Form") as Control
-	var block_height: float = block.get_combined_minimum_size().y
-	var form_height: float = form.get_combined_minimum_size().y
-	var total: float = block_height + FORM_GAP + form_height
-	var top: float = maxf((view.y - total) * 0.5, 48.0)
-	_heading_rest = Vector2(LEFT, top).round()
-	block.position = _heading_rest
-	form.position = Vector2(LEFT, top + block_height + FORM_GAP).round()
+	var name_height: float = _name.custom_minimum_size.y
+	var list_height: float = _list.get_combined_minimum_size().y
+	var top: float = maxf((view.y - name_height - LIST_GAP - list_height) * 0.46, 48.0)
+	_name.position = Vector2(LEFT, top).round()
+	_count.position = Vector2(LEFT - MenuLine.PAD + 2.0, _name.position.y + name_height + 6.0)
+	_count.size = Vector2(LIST_WIDTH, 46.0)
+	_list.position = Vector2(LEFT - MenuLine.PAD, top + name_height + LIST_GAP).round()
+	_hints.position = Vector2(LEFT, view.y - 92.0)
 	_size_slot()
 
 
@@ -477,11 +432,11 @@ func _on_row_chosen(item: Item) -> void:
 	if _busy:
 		return
 	_busy = true
-	for line: FormRow in _rows:
+	for line: MenuLine in _rows:
 		line.set_locked(true)
 	_set_spots_active(false)
 	if item == Item.START and _scene != null:
-		get_tree().create_timer(UiStyle.MOTION_STAMP).timeout.connect(_scene.run_time.bind(RUN_S))
+		get_tree().create_timer(MenuLine.BLINK_S).timeout.connect(_scene.run_time.bind(RUN_S))
 		_scene.time_ran.connect(_cut_to_game, CONNECT_ONE_SHOT)
 		return
 	get_tree().create_timer(CHOICE_DELAY_S).timeout.connect(_carry_out.bind(item))
@@ -509,17 +464,16 @@ func _carry_out(item: Item) -> void:
 			quit_requested.emit()
 
 
-## Takes the title and its form off the picture while another form lies on it.
+## Takes the name and the list off the picture while the settings are up.
 func _put_away(away: bool) -> void:
-	var fade: Tween = create_tween().set_parallel()
-	for part: Control in [_form, _heading]:
-		fade.tween_property(part, ^"modulate:a", 0.0 if away else 1.0, UiStyle.MOTION_BASE)
+	var fade: Tween = create_tween()
+	fade.tween_property(_tube, ^"modulate:a", 0.0 if away else 1.0, UiStyle.MOTION_FAST)
 
 
 func _on_settings_closed() -> void:
 	_put_away(false)
 	_busy = false
-	for line: FormRow in _rows:
+	for line: MenuLine in _rows:
 		line.set_locked(false)
 	_set_spots_active(true)
 	_rows[Item.SETTINGS].reset()

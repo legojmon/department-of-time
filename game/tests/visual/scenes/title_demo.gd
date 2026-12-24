@@ -1,6 +1,6 @@
 extends Node
 ## Captures and measures the menus over their real backgrounds: the title over the frozen
-## street, the moment after 출근, the settings form, and the pause slip over a play-test room.
+## street, the moment after 출근, the settings, and the pause screen over a play-test room.
 ##
 ## [codeblock]
 ## powershell -File tools/hidden.ps1 .tools/godot/Godot_v4.8-stable_win64_console.exe \

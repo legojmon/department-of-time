@@ -1,6 +1,6 @@
 class_name ManualPage
 extends Control
-## F1: every key on one printed page. The test keys stand apart at the foot.
+## F1: every key on one screen. The test keys stand apart at the foot.
 
 const EXTENT: Vector2 = Vector2(720.0, 700.0)
 const ROW: float = 45.0
@@ -22,30 +22,37 @@ const ROWS: Array[Array] = [
 	[["F3"], "manual.quality"],
 ]
 
+var _page: Node2D
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	var tube: CanvasGroup = ScreenInk.tube()
+	add_child(tube)
+	_page = Node2D.new()
+	_page.draw.connect(_draw_page)
+	tube.add_child(_page)
 
 
-func _draw() -> void:
+func _draw_page() -> void:
 	var page: Rect2 = Rect2(-EXTENT * 0.5, EXTENT)
-	SlipPrint.sheet(self, page)
-	var left: float = page.position.x + 56.0
-	var right: float = page.end.x - 56.0
-	var y: float = page.position.y + 66.0
-	SlipPrint.line(self, SlipPrint.title, Vector2(left, y), tr("manual.title"), 32, SlipPrint.INK)
-	SlipPrint.line(
-		self,
-		SlipPrint.plain,
-		Vector2(right, y),
+	_page.draw_rect(page, ScreenInk.GROUND)
+	_page.draw_rect(Rect2(page.position, Vector2(EXTENT.x, 56.0)), ScreenInk.LIGHT)
+	var left: float = page.position.x + 40.0
+	var right: float = page.end.x - 40.0
+	var y: float = page.position.y + 38.0
+	ScreenInk.line(_page, ScreenInk.bold, Vector2(left, y), tr("manual.title"), 28, ScreenInk.CUT)
+	ScreenInk.line(
+		_page,
+		ScreenInk.plain,
+		Vector2(right, y - 1.0),
 		tr("manual.close"),
-		18,
-		SlipPrint.FAINT,
+		20,
+		ScreenInk.CUT,
 		HORIZONTAL_ALIGNMENT_RIGHT
 	)
-	draw_line(Vector2(left, y + 18.0), Vector2(right, y + 18.0), SlipPrint.INK, 2.0)
-	y += 52.0
+	y += 62.0
 	for row: Array in ROWS:
 		if row.is_empty():
 			y += ROW * 0.35
@@ -56,19 +63,18 @@ func _draw() -> void:
 		for label: String in keys:
 			if label == "<" or label == ">":
 				var out: bool = label == "<"
-				var ink: Color = SlipPrint.OUT_INK if out else SlipPrint.IN_INK
-				x += SlipPrint.mouse(self, Vector2(x, y), out, SlipPrint.INK, ink)
+				x += ScreenInk.mouse(
+					_page, Vector2(x, y), out, UiStyle.PAST if out else UiStyle.FUTURE
+				)
 			else:
-				x += SlipPrint.key(self, Vector2(x, y), label, SlipPrint.INK) + 5.0
-		SlipPrint.line(
-			self, SlipPrint.body, Vector2(left + 190.0, y + 7.0), tr(text_key), 20, SlipPrint.INK
-		)
+				x += ScreenInk.key(_page, Vector2(x, y), label) + 6.0
+		ScreenInk.line(_page, ScreenInk.plain, Vector2(left + 196.0, y + 7.0), tr(text_key), 22)
 		y += ROW * 0.93
-	SlipPrint.line(
-		self,
-		SlipPrint.plain,
-		Vector2(left, page.end.y - 26.0),
+	ScreenInk.line(
+		_page,
+		ScreenInk.plain,
+		Vector2(left, page.end.y - 24.0),
 		tr("manual.test"),
-		15,
-		SlipPrint.FAINT
+		18,
+		ScreenInk.DIM
 	)

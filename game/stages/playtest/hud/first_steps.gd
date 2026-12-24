@@ -1,7 +1,7 @@
 class_name FirstSteps
 extends Control
 ## Teaches a newcomer one thing at a time, by waiting until it has been done: walk, jump,
-## point at something that holds time. From there the label and the slip explain themselves.
+## point at something that holds time. From there the status windows explain themselves.
 ## The last line, how to put the room back, comes after the first transfer.
 
 enum Step { WALK, JUMP, POINT, QUIET, UNDO, OVER }
@@ -88,19 +88,16 @@ func _row(
 func _part(from: float, keys: PackedStringArray, text: String) -> float:
 	var x: float = from
 	for label: String in keys:
-		x += SlipPrint.key(self, Vector2(x, 0.0), label, SlipPrint.LIGHT) + 5.0
-	x += 8.0 if not keys.is_empty() else 0.0
-	return x + SlipPrint.over_picture(self, SlipPrint.body, Vector2(x, 8.0), text, 24)
+		x += ScreenInk.key(self, Vector2(x, 0.0), label) + 6.0
+	x += 10.0 if not keys.is_empty() else 0.0
+	return x + ScreenInk.over_picture(self, ScreenInk.plain, Vector2(x, 8.0), text, 25)
 
 
 static func _measure(keys: PackedStringArray, text: String) -> float:
-	var width: float = 8.0 if not keys.is_empty() else 0.0
+	var width: float = 10.0 if not keys.is_empty() else 0.0
 	for label: String in keys:
-		var letters: float = (
-			SlipPrint.body.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-		)
-		width += maxf(30.0, letters + 18.0) + 5.0
-	return width + SlipPrint.body.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		width += ScreenInk.key_width(label) + 6.0
+	return width + ScreenInk.width(ScreenInk.plain, text, 25)
 
 
 func _go(next: Step) -> void:

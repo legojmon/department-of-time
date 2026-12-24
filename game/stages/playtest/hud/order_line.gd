@@ -1,17 +1,20 @@
 class_name OrderLine
 extends Control
-## Where you are and the one thing to do, written small in the corner. A finished order gets
-## its tick, stays a moment, and gives way to the next. After a while the line steps back so
+## Where you are and the one thing to do, small in the corner. A finished order fills its
+## square, stays a moment, and gives way to the next. After a while the line steps back so
 ## that the room can be looked at; anything new brings it forward again.
 
 const STAY_S: float = 9.0
 const REST: float = 0.38
 const DONE_S: float = 1.5
+const LETTERS_PER_S: float = 46.0
 
 var _stage: StageRoot
 var _shown: ObjectiveDef
 var _done_for: float = -1.0
 var _awake: float = STAY_S
+var _written: float = 0.0
+var _writing: ObjectiveDef
 
 
 func _ready() -> void:
@@ -50,6 +53,10 @@ func _process(delta: float) -> void:
 		if first != _shown:
 			_shown = first  # the room was put back
 			wake()
+	if _writing != _shown:
+		_writing = _shown
+		_written = 0.0
+	_written += delta * LETTERS_PER_S
 	queue_redraw()
 
 
@@ -57,27 +64,36 @@ func _draw() -> void:
 	if _stage == null or _stage.definition() == null or _shown == null:
 		return
 	var definition: StageDef = _stage.definition()
-	SlipPrint.over_picture(
-		self,
-		SlipPrint.plain,
-		Vector2(0.0, 20.0),
-		"%s  %s" % [definition.floor_label, tr(definition.title_key)],
-		20,
-		HORIZONTAL_ALIGNMENT_LEFT,
-		Color(SlipPrint.LIGHT, 0.78)
+	var floor_width: float = ScreenInk.width(ScreenInk.bold, definition.floor_label, 19)
+	draw_rect(Rect2(-2.0, -2.0, floor_width + 22.0, 32.0), Color(0.0, 0.0, 0.0, 0.4))
+	draw_rect(Rect2(0.0, 0.0, floor_width + 18.0, 28.0), ScreenInk.LIGHT)
+	ScreenInk.line(
+		self, ScreenInk.bold, Vector2(9.0, 21.0), definition.floor_label, 19, ScreenInk.CUT
 	)
-	var box: Rect2 = Rect2(1.0, 41.0, 18.0, 18.0)
-	draw_rect(box.grow(1.5), Color(0.0, 0.0, 0.0, 0.5), false, 4.0)
-	draw_rect(box, SlipPrint.LIGHT, false, 1.8)
-	SlipPrint.over_picture(self, SlipPrint.title, Vector2(32.0, 59.0), tr(_shown.text_key), 26)
-	if _done_for >= 0.0:
-		var stroke: float = clampf(_done_for / 0.22, 0.0, 1.0)
-		var tick: PackedVector2Array = [Vector2(3, 49), Vector2(9, 57), Vector2(25, 33)]
-		var first: float = clampf(stroke * 2.5, 0.0, 1.0)
-		var second: float = clampf(stroke * 1.67 - 0.67, 0.0, 1.0)
-		draw_line(tick[0], tick[0].lerp(tick[1], first), SlipPrint.LIGHT, 3.5, true)
-		if second > 0.0:
-			draw_line(tick[1], tick[1].lerp(tick[2], second), SlipPrint.LIGHT, 3.5, true)
+	ScreenInk.over_picture(
+		self,
+		ScreenInk.plain,
+		Vector2(floor_width + 32.0, 21.0),
+		tr(definition.title_key),
+		20,
+		ScreenInk.DIM
+	)
+	# The order writes itself out; done, its square fills and it steps back.
+	var text: String = tr(_shown.text_key)
+	var written: String = text.left(ceili(_written))
+	var done: float = clampf(_done_for / 0.18, 0.0, 1.0)
+	draw_rect(Rect2(-1.0, 44.0, 22.0, 22.0), Color(0.0, 0.0, 0.0, 0.5))
+	draw_rect(Rect2(2.0, 47.0, 16.0, 16.0), ScreenInk.LIGHT, false, 2.0)
+	if done > 0.0:
+		draw_rect(Rect2(2.0, 47.0 + 16.0 * (1.0 - done), 16.0, 16.0 * done), ScreenInk.LIGHT)
+	ScreenInk.over_picture(
+		self,
+		ScreenInk.bold,
+		Vector2(34.0, 64.0),
+		written,
+		25,
+		Color(ScreenInk.LIGHT, lerpf(1.0, 0.55, done))
+	)
 
 
 func _next() -> ObjectiveDef:

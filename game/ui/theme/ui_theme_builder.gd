@@ -26,8 +26,8 @@ const FILES: Dictionary[StringName, String] = {
 	&"nanum_pen": "res://ui/fonts/nanum_pen_script/NanumPenScript-Regular.ttf",
 }
 
-## Base file, fallback files and extra glyph spacing of each face. Every chain ends in a
-## face with Hangul, so any role renders Korean text.
+## Base file, fallback files, extra glyph spacing and extra weight of each face. Every chain
+## ends in a face with Hangul, so any role renders Korean text.
 const FACES: Dictionary[UiStyle.Face, Dictionary] = {
 	UiStyle.Face.BODY:
 	{
@@ -74,6 +74,17 @@ const FACES: Dictionary[UiStyle.Face, Dictionary] = {
 	{
 		"base": &"nanum_pen",
 		"fallbacks": [&"pretendard_medium", &"plex_mono_medium"],
+	},
+	UiStyle.Face.SCREEN:
+	{
+		"base": &"plex_sans_kr_medium",
+		"fallbacks": [&"plex_mono_medium", &"pretendard_medium"],
+	},
+	UiStyle.Face.SCREEN_BOLD:
+	{
+		"base": &"plex_sans_kr_medium",
+		"fallbacks": [&"plex_mono_medium", &"pretendard_bold"],
+		"embolden": 0.62,
 	},
 }
 
@@ -152,6 +163,8 @@ static func make_face(face: UiStyle.Face) -> FontVariation:
 		fallbacks.append(load(FILES[key]) as Font)
 	variation.fallbacks = fallbacks
 	variation.spacing_glyph = spacing
+	var embolden: float = spec.get("embolden", 0.0)
+	variation.variation_embolden = embolden
 	return variation
 
 

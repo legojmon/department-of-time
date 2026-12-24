@@ -1,25 +1,24 @@
 class_name PauseMenu
 extends Control
-## The pause screen: the room blurs and drains behind a slip on a clipboard, "근무 중단", that
-## names the room on hold and offers 근무 재개 / 환경설정 / 조퇴 as lines of the same kind of
-## form as the title. A seal is struck on the chosen line before the choice is carried out.
+## The pause screen: the room goes out of focus behind a short list on the tube, 근무 재개 /
+## 환경설정 / 조퇴, under the name of the room on hold.
 ## [br][br]
 ## The App shell connects [signal resume_requested] and [signal quit_to_title_requested] and
-## resumes on the pause key itself; while the settings form is open, the pause key closes
-## that form instead.
+## resumes on the pause key itself; while the settings are open, the pause key closes those
+## instead.
 
 ## The player chose 근무 재개.
 signal resume_requested
 ## The player chose 조퇴.
 signal quit_to_title_requested
 
-## Lines of the slip, in order.
+## Lines of the list, in order.
 enum Item { RESUME, SETTINGS, QUIT }
 
-## Seconds between the seal and the choice being carried out.
+## Seconds between choosing and the choice being carried out.
 const CHOICE_DELAY_S: float = 0.22
-## Width of the slip.
-const SLIP_WIDTH: float = 560.0
+const LEFT: float = 124.0
+const LIST_WIDTH: float = 620.0
 const ITEM_KEYS: Array[String] = ["menu.pause.resume", "menu.pause.settings", "menu.pause.quit"]
 ## What each line does, in plain words.
 const NOTE_KEYS: Array[String] = [
@@ -27,10 +26,10 @@ const NOTE_KEYS: Array[String] = [
 ]
 
 var _dim: ColorRect
-var _slip_holder: Control
-var _slip: DutyBoard
-var _place: Label
-var _rows: Array[FormRow] = []
+var _tube: CanvasGroup
+var _list: VBoxContainer
+var _place: ScreenHeading
+var _rows: Array[MenuLine] = []
 var _settings: SettingsMenu
 var _busy: bool = false
 
@@ -44,41 +43,36 @@ func _ready() -> void:
 	UiText.ensure_translations()
 	if theme == null:
 		theme = UiStyle.theme()
-	_dim = DutyBoard.backdrop()
+	_dim = MenuBackdrop.make()
 	add_child(_dim)
-	_build_slip()
+	_build_list()
 	_settings = SettingsMenu.new()
 	_settings.closed.connect(_on_settings_closed)
 	add_child(_settings)
 	show_place(_current_place())
-	resized.connect(_layout)
-	_slip.resized.connect(_layout)
-	_layout()
+	resized.connect(_lay_out)
+	_list.minimum_size_changed.connect(_lay_out)
+	_lay_out()
 	_rows[Item.RESUME].grab_focus()
 	_dim.modulate.a = 0.0
 	UiMotion.fade(_dim, 1.0, UiStyle.MOTION_BASE)
-	UiMotion.slide_in(_slip, Vector2(0.0, 28.0), UiStyle.MOTION_SLOW)
+	_tube.scale.y = 0.02
+	_tube.position.y = _middle()
+	var open: Tween = create_tween().set_parallel()
+	open.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	open.tween_property(_tube, ^"scale:y", 1.0, UiStyle.MOTION_BASE)
+	open.tween_property(_tube, ^"position:y", 0.0, UiStyle.MOTION_BASE)
 
 
-func _process(delta: float) -> void:
-	if not visible:
-		return
-	var view: Vector2 = size.max(Vector2.ONE)
-	var target: Vector2 = ((get_local_mouse_position() / view - Vector2(0.5, 0.5)) * 2.0).clamp(
-		-Vector2.ONE, Vector2.ONE
-	)
-	_slip.lean = _slip.lean.lerp(target, 1.0 - exp(-delta * 3.0))
-
-
-## Shows [param place] (already translated, for example "B1 · 제1교육실") under the heading;
+## Shows [param place] (already translated, for example "B1 · 제1교육실") over the heading;
 ## empty hides the line.
 func show_place(place: String) -> void:
-	_place.text = place
+	_place.text_key = place
 	_place.visible = not place.is_empty()
 
 
-## The slip line for [param item].
-func row(item: Item) -> FormRow:
+## The line for [param item].
+func row(item: Item) -> MenuLine:
 	return _rows[int(item)]
 
 
@@ -87,70 +81,48 @@ func choose(item: Item) -> void:
 	_rows[int(item)].choose()
 
 
-## The settings form the slip opens.
+## The settings the pause screen opens.
 func settings_menu() -> SettingsMenu:
 	return _settings
 
 
-func _build_slip() -> void:
-	_slip_holder = Control.new()
-	_slip_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_slip_holder)
-	_slip = DutyBoard.new()
-	_slip.grain_seed = 63.0
-	_slip.padding = Vector4(40.0, 62.0, 40.0, 30.0)
-	_slip.custom_minimum_size = Vector2(SLIP_WIDTH, 0.0)
-	_slip_holder.add_child(_slip)
-	var column: VBoxContainer = UiBuild.vbox(0)
-	_slip.add_child(column)
-	var header: HBoxContainer = UiBuild.hbox(12)
-	header.add_child(UiBuild.label("menu.pause.heading", &"PrintTitleLabel"))
-	column.add_child(header)
-	_place = UiBuild.value_label("", &"PrintCaptionLabel")
-	column.add_child(_place)
-	column.add_child(_gap(14.0))
-	column.add_child(UiBuild.rule(UiStyle.PRINT, 2.0))
+func _build_list() -> void:
+	_tube = ScreenInk.tube()
+	add_child(_tube)
+	_list = UiBuild.vbox(4)
+	_list.custom_minimum_size = Vector2(LIST_WIDTH, 0.0)
+	_tube.add_child(_list)
+	_place = ScreenHeading.new()
+	_place.type_size = 22
+	_place.ink = ScreenInk.DIM
+	_list.add_child(_place)
+	var heading: ScreenHeading = ScreenHeading.new()
+	heading.text_key = "menu.pause.heading"
+	heading.type_size = 72
+	_list.add_child(heading)
+	var gap: Control = Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.custom_minimum_size = Vector2(0.0, 26.0)
+	_list.add_child(gap)
 	for index: int in ITEM_KEYS.size():
-		var line: FormRow = FormRow.new()
-		line.number = "%02d" % (index + 1)
+		var line: MenuLine = MenuLine.new()
 		line.text_key = ITEM_KEYS[index]
 		line.note = NOTE_KEYS[index]
 		line.chosen.connect(_on_row_chosen.bind(index as Item))
-		column.add_child(line)
+		_list.add_child(line)
 		_rows.append(line)
-	column.add_child(_gap(14.0))
-	var note: Label = DutyBoard.small_print("menu.pause.note", &"PrintCaptionLabel")
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(note)
-	column.add_child(_gap(16.0))
-	column.add_child(_hints())
 	var count: int = _rows.size()
-	for index: int in count:
-		var line: FormRow = _rows[index]
-		line.focus_neighbor_top = line.get_path_to(_rows[posmod(index - 1, count)])
-		line.focus_neighbor_bottom = line.get_path_to(_rows[posmod(index + 1, count)])
+	_rows[0].focus_neighbor_top = _rows[0].get_path_to(_rows[count - 1])
+	_rows[count - 1].focus_neighbor_bottom = _rows[count - 1].get_path_to(_rows[0])
 
 
-func _hints() -> Control:
-	var hints: KeyNote = KeyNote.new()
-	hints.setup(
-		["↑↓", "Enter", "Esc"],
-		["menu.title.hint_select", "menu.title.hint_approve", "menu.pause.resume"]
-	)
-	return hints
+func _middle() -> float:
+	return (size.y if size.y > 0.0 else get_viewport_rect().size.y) * 0.5
 
 
-func _gap(height: float, width: float = 0.0) -> Control:
-	var gap: Control = Control.new()
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gap.custom_minimum_size = Vector2(width, height)
-	return gap
-
-
-func _layout() -> void:
-	var view: Vector2 = size if size != Vector2.ZERO else get_viewport_rect().size
-	var slip_size: Vector2 = _slip.size
-	_slip_holder.position = ((view - slip_size) * 0.5).round()
+func _lay_out() -> void:
+	var tall: float = _list.get_combined_minimum_size().y
+	_list.position = Vector2(LEFT, roundf(_middle() - tall * 0.5))
 
 
 func _current_place() -> String:
@@ -174,7 +146,7 @@ func _on_row_chosen(item: Item) -> void:
 	if _busy:
 		return
 	_busy = true
-	for line: FormRow in _rows:
+	for line: MenuLine in _rows:
 		line.set_locked(true)
 	get_tree().create_timer(CHOICE_DELAY_S).timeout.connect(_carry_out.bind(item))
 
@@ -184,14 +156,16 @@ func _carry_out(item: Item) -> void:
 		Item.RESUME:
 			resume_requested.emit()
 		Item.SETTINGS:
+			_list.visible = false
 			_settings.open()
 		Item.QUIT:
 			quit_to_title_requested.emit()
 
 
 func _on_settings_closed() -> void:
+	_list.visible = true
 	_busy = false
-	for line: FormRow in _rows:
+	for line: MenuLine in _rows:
 		line.set_locked(false)
 	_rows[Item.SETTINGS].reset()
 	_rows[Item.SETTINGS].grab_focus()

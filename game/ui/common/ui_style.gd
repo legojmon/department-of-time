@@ -19,6 +19,8 @@ enum Face {
 	GAUGE,
 	DISPLAY,
 	HAND,
+	SCREEN,
+	SCREEN_BOLD,
 }
 
 ## Which side of a transfer something belongs to.
@@ -96,6 +98,8 @@ const FACE_PATHS: Dictionary[Face, String] = {
 	Face.GAUGE: "res://ui/fonts/gauge.tres",
 	Face.DISPLAY: "res://ui/fonts/display.tres",
 	Face.HAND: "res://ui/fonts/hand.tres",
+	Face.SCREEN: "res://ui/fonts/screen.tres",
+	Face.SCREEN_BOLD: "res://ui/fonts/screen_bold.tres",
 }
 
 ## The interface theme.

@@ -1,19 +1,20 @@
 class_name SettingsMenu
 extends Control
-## The settings request form: one form on a clipboard over the blurred screen with four sections
-## (화면, 소리, 조작, 표시). Every field writes to the [code]Settings[/code] autoload as soon
-## as it changes, so the effect shows at once (quality emits [code]quality_changed[/code]
-## through Settings, the UI scale and language apply live). Closing submits the form: the
-## settings are saved to disk and [signal closed] follows.
+## The settings: one list on the tube, over the picture out of focus, in four groups (화면,
+## 소리, 조작, 표시). Every line writes to the [code]Settings[/code] autoload as soon as it
+## changes, so the effect shows at once (quality emits [code]quality_changed[/code] through
+## Settings, the UI scale and language apply live). Closing saves the settings to disk and
+## [signal closed] follows.
 ## [br][br]
-## Esc, the pause key or the submit button close it; up and down move between fields, left
-## and right adjust the field with focus.
+## Esc, the pause key or the last line close it; up and down move between lines, left and
+## right adjust the one with the focus.
 
-## Emitted after the form has closed and the settings are saved.
+## Emitted after the list has closed and the settings are saved.
 signal closed
 
-## Width of the sheet.
-const SHEET_WIDTH: float = 1080.0
+## Left edge and width of the list.
+const LEFT: float = 124.0
+const LIST_WIDTH: float = 1080.0
 ## Locales offered, in the order of the language options.
 const LOCALES: PackedStringArray = ["ko", "en"]
 ## Quality options, in the order of [code]video/quality_tier[/code].
@@ -29,15 +30,15 @@ var _open: bool = false
 var _syncing: bool = false
 var _writing: bool = false
 var _dim: ColorRect
-var _board: Control
-var _sheet: DutyBoard
+var _tube: CanvasGroup
+var _list: VBoxContainer
 var _quality: TickChoice
 var _language: TickChoice
 var _sliders: Dictionary[StringName, GaugeSlider] = {}
 var _switches: Dictionary[StringName, TickChoice] = {}
 var _focus_chain: Array[Control] = []
-var _reset_button: Button
-var _submit_button: Button
+var _reset_line: MenuLine
+var _submit_line: MenuLine
 var _motion: Tween
 
 
@@ -57,16 +58,6 @@ func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)
 
 
-func _process(delta: float) -> void:
-	if not _open:
-		return
-	var view: Vector2 = size.max(Vector2.ONE)
-	var target: Vector2 = ((get_local_mouse_position() / view - Vector2(0.5, 0.5)) * 2.0).clamp(
-		-Vector2.ONE, Vector2.ONE
-	)
-	_sheet.lean = _sheet.lean.lerp(target, 1.0 - exp(-delta * 3.0))
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if not _open:
 		return
@@ -82,15 +73,16 @@ func open() -> void:
 	visible = true
 	if _motion != null and _motion.is_valid():
 		_motion.kill()
-	var rest: Vector2 = _board_rest()
-	_board.position = rest + Vector2(0.0, 36.0)
-	_board.modulate.a = 0.0
+	_list.position = _rest()
+	_tube.scale = Vector2(1.0, 0.02)
+	_tube.position = Vector2(0.0, size.y * 0.49)
+	_tube.modulate.a = 1.0
 	_dim.modulate.a = 0.0
 	_motion = create_tween().set_parallel()
 	_motion.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	_motion.tween_property(_dim, ^"modulate:a", 1.0, UiStyle.MOTION_BASE)
-	_motion.tween_property(_board, ^"modulate:a", 1.0, UiStyle.MOTION_FAST)
-	_motion.tween_property(_board, ^"position", rest, UiStyle.MOTION_SLOW)
+	_motion.tween_property(_tube, ^"scale:y", 1.0, UiStyle.MOTION_BASE)
+	_motion.tween_property(_tube, ^"position:y", 0.0, UiStyle.MOTION_BASE)
 	_focus_chain[0].grab_focus()
 
 
@@ -110,10 +102,7 @@ func close() -> void:
 	_motion = create_tween().set_parallel()
 	_motion.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_motion.tween_property(_dim, ^"modulate:a", 0.0, UiStyle.MOTION_BASE)
-	_motion.tween_property(_board, ^"modulate:a", 0.0, UiStyle.MOTION_BASE)
-	_motion.tween_property(
-		_board, ^"position", _board_rest() + Vector2(0.0, 24.0), UiStyle.MOTION_BASE
-	)
+	_motion.tween_property(_tube, ^"modulate:a", 0.0, UiStyle.MOTION_FAST)
 	_motion.chain().tween_callback(_after_close)
 
 
@@ -148,53 +137,23 @@ func fields() -> Array[Control]:
 
 
 func _build() -> void:
-	_dim = DutyBoard.backdrop()
+	_dim = MenuBackdrop.make()
 	add_child(_dim)
-	_board = Control.new()
-	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_board)
-	_sheet = DutyBoard.new()
-	_sheet.grain_seed = 31.0
-	_sheet.padding = Vector4(60.0, 66.0, 60.0, 40.0)
-	_sheet.custom_minimum_size = Vector2(SHEET_WIDTH, 0.0)
-	_board.add_child(_sheet)
-	var column: VBoxContainer = UiBuild.vbox(0)
-	_sheet.add_child(column)
-	column.add_child(_build_header())
-	var heavy: HairRule = UiBuild.rule(UiStyle.PRINT, 2.0)
-	column.add_child(heavy)
-	column.add_child(_gap(26.0))
-	var sections: HBoxContainer = UiBuild.hbox(64)
-	column.add_child(sections)
-	var left: VBoxContainer = UiBuild.vbox(30)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sections.add_child(left)
-	var right: VBoxContainer = UiBuild.vbox(30)
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sections.add_child(right)
-	_build_video(left)
-	_build_controls(left)
-	_build_audio(right)
-	_build_interface(right)
-	column.add_child(_gap(34.0))
-	column.add_child(UiBuild.rule(UiStyle.PRINT_RULE))
-	column.add_child(_gap(18.0))
-	column.add_child(_build_footer())
-
-
-func _build_header() -> Control:
-	var header: HBoxContainer = UiBuild.hbox(16)
-	var names: VBoxContainer = UiBuild.vbox(2)
-	names.add_child(UiBuild.label("menu.settings.heading", &"PrintTitleLabel"))
-	header.add_child(names)
-	header.add_child(UiBuild.spacer())
-	var number: Label = DutyBoard.small_print("menu.settings.form_no", &"PrintCaptionLabel")
-	number.size_flags_vertical = Control.SIZE_SHRINK_END
-	header.add_child(number)
-	var holder: VBoxContainer = UiBuild.vbox(0)
-	holder.add_child(header)
-	holder.add_child(_gap(14.0))
-	return holder
+	_tube = ScreenInk.tube()
+	add_child(_tube)
+	_list = UiBuild.vbox(0)
+	_list.custom_minimum_size = Vector2(LIST_WIDTH, 0.0)
+	_tube.add_child(_list)
+	var heading: ScreenHeading = ScreenHeading.new()
+	heading.text_key = "menu.settings.heading"
+	heading.type_size = 52
+	_list.add_child(heading)
+	_build_video(_list)
+	_build_audio(_list)
+	_build_controls(_list)
+	_build_interface(_list)
+	_list.add_child(_gap(22.0))
+	_list.add_child(_build_footer())
 
 
 func _build_video(parent: VBoxContainer) -> void:
@@ -234,30 +193,23 @@ func _build_interface(parent: VBoxContainer) -> void:
 
 
 func _build_footer() -> Control:
-	var footer: HBoxContainer = UiBuild.hbox(10)
-	var hints: KeyNote = KeyNote.new()
-	hints.setup(
-		["↑↓", "←→", "Esc"],
-		["menu.title.hint_select", "menu.settings.hint_adjust", "menu.settings.hint_close"]
-	)
-	footer.add_child(hints)
-	footer.add_child(UiBuild.spacer())
-	_reset_button = _button("menu.settings.reset")
-	_reset_button.pressed.connect(_on_reset_pressed)
-	footer.add_child(_reset_button)
-	_submit_button = _button("menu.settings.submit")
-	_submit_button.pressed.connect(close)
-	footer.add_child(_submit_button)
+	var footer: HBoxContainer = UiBuild.hbox(16)
+	_submit_line = _action("menu.settings.submit", 300.0)
+	_submit_line.chosen.connect(close)
+	footer.add_child(_submit_line)
+	_reset_line = _action("menu.settings.reset", 220.0)
+	_reset_line.chosen.connect(_on_reset_chosen)
+	footer.add_child(_reset_line)
 	return footer
 
 
 func _section(parent: VBoxContainer, title_key: String) -> VBoxContainer:
-	var section: VBoxContainer = UiBuild.vbox(10)
-	parent.add_child(section)
-	var title: Label = DutyBoard.small_print(title_key, &"PrintTrackedLabel")
-	section.add_child(title)
-	section.add_child(UiBuild.rule(UiStyle.PRINT_RULE))
-	return section
+	var title: ScreenHeading = ScreenHeading.new()
+	title.text_key = title_key
+	title.type_size = 19
+	title.ink = ScreenInk.DIM
+	parent.add_child(title)
+	return parent
 
 
 func _field(section: VBoxContainer, name_key: String, control: Control) -> void:
@@ -291,13 +243,12 @@ func _add_slider(
 	return gauge
 
 
-func _button(text_key: String) -> Button:
-	var button: Button = Button.new()
-	button.text = text_key
-	button.theme_type_variation = &"PrintButton"
-	button.focus_mode = Control.FOCUS_ALL
-	button.mouse_entered.connect(button.grab_focus)
-	return button
+func _action(text_key: String, long: float) -> MenuLine:
+	var line: MenuLine = MenuLine.new()
+	line.text_key = text_key
+	line.type_size = 26
+	line.custom_minimum_size = Vector2(long, 0.0)
+	return line
 
 
 func _gap(height: float, width: float = 0.0) -> Control:
@@ -308,8 +259,8 @@ func _gap(height: float, width: float = 0.0) -> Control:
 
 
 func _link_focus() -> void:
-	_focus_chain.append(_reset_button)
-	_focus_chain.append(_submit_button)
+	_focus_chain.append(_submit_line)
+	_focus_chain.append(_reset_line)
 	var count: int = _focus_chain.size()
 	for index: int in count:
 		var field: Control = _focus_chain[index]
@@ -319,8 +270,8 @@ func _link_focus() -> void:
 		field.focus_neighbor_bottom = field.get_path_to(next)
 		field.focus_previous = field.get_path_to(previous)
 		field.focus_next = field.get_path_to(next)
-	_reset_button.focus_neighbor_right = _reset_button.get_path_to(_submit_button)
-	_submit_button.focus_neighbor_left = _submit_button.get_path_to(_reset_button)
+	_submit_line.focus_neighbor_right = _submit_line.get_path_to(_reset_line)
+	_reset_line.focus_neighbor_left = _reset_line.get_path_to(_submit_line)
 
 
 func _sync_from_settings() -> void:
@@ -350,14 +301,15 @@ func _language_index() -> int:
 	return 0
 
 
-func _board_rest() -> Vector2:
+func _rest() -> Vector2:
 	var view: Vector2 = size if size != Vector2.ZERO else get_viewport_rect().size
-	var sheet_size: Vector2 = _sheet.get_combined_minimum_size()
-	return ((view - sheet_size) * 0.5).round()
+	var tall: float = _list.get_combined_minimum_size().y
+	return Vector2(LEFT, maxf((view.y - tall) * 0.5, 24.0)).round()
 
 
 func _after_close() -> void:
 	visible = false
+	_submit_line.reset()
 	closed.emit()
 
 
@@ -385,7 +337,7 @@ func _on_language_selected(index: int) -> void:
 	_write(&"interface", &"locale", LOCALES[index])
 
 
-func _on_reset_pressed() -> void:
+func _on_reset_chosen() -> void:
 	Settings.reset_to_defaults()
 	_sync_from_settings()
 

@@ -102,8 +102,6 @@ objective.playtest_ledge.exit,셔터 너머로 나가기,Leave past the shutter
 stage.playtest_ice.title,"제3교육실 ""빙판""","Training Room 3 ""Thin Ice"""
 objective.playtest_ice.open_shutter,건너편 셔터 올리기,Raise the shutter on the far side
 objective.playtest_ice.exit,건너가서 나가기,Cross over and leave
-tag.heading,관리 물품,Bureau property
-tag.age,사용 기간,In use for
 tag.void,대장에서 지워짐. 더는 쓸 수 없음,Struck off. No longer usable
 tag.take_out,시간 빼기,Take time out
 tag.put_in,시간 넣기,Put time in
@@ -111,29 +109,22 @@ tag.before,{amount} 빼면 '{event}' 전,{amount} out: before '{event}'
 tag.after,{amount} 넣으면 '{event}',{amount} in: '{event}'
 tag.cannot_give,더 뺄 시간이 없음,No time left to take
 tag.cannot_take,더 넣을 수 없음,Cannot take any more
-slip.out,시간을 빼는 쪽,Time comes out of
-slip.in,시간을 넣는 쪽,Time goes into
-slip.choose,물건을 겨누고 클릭,Aim at a thing and click
-slip.need_two,"양쪽을 모두
-고르십시오","Choose
-both sides"
+status.gives,빼는 쪽,Gives
+status.takes,넣는 쪽,Takes
+status.choose_in,넣을 물건 고르기,Choose what takes it
+status.choose_out,뺄 물건 고르기,Choose what gives it
 slip.mine_out,비워 두면 내 시간이 빠짐,Left empty: it comes out of me
 slip.mine_in,비워 두면 내가 늙음,Left empty: I grow older
 slip.hold,누르고 있으면 옮김,Hold to move time
-slip.moving,옮기는 중,Moving
 slip.stop.released,멈춤,Stopped
-slip.stop.past_empty,"왼쪽에 더 뺄
-시간이 없음","Nothing left
-on the left"
-slip.stop.future_full,"오른쪽에 더
-넣을 수 없음","The right
-is full"
+slip.stop.past_empty,더 뺄 시간이 없음,No time left to take
+slip.stop.future_full,더 넣을 수 없음,It cannot take any more
 slip.stop.invalid,중단됨,Interrupted
 slip.stop.running,옮기는 중,Moving
 lesson.walk,걷기,Walk
 lesson.jump,뛰어오르기,Jump
 lesson.run,달리기,Run
-lesson.point,시간이 든 물건을 겨누면 이름표가 나옵니다,Aim at a thing that holds time to see its label
+lesson.point,시간이 든 물건을 겨누면 상태가 뜹니다,Aim at a thing that holds time to see its status
 lesson.undo,길게 누르면 방이 처음으로 돌아갑니다,Hold to put the room back as it was
 manual.title,조작 안내,How to work it
 manual.close,F1 닫기,F1 to close

@@ -1,23 +1,20 @@
 class_name PlaytestHud
 extends CanvasLayer
-## What the play-test rooms print over the picture. The picture stays empty until there is
-## something to say: an order in the corner, a dot in the middle, the property label of what
-## is aimed at ([AssetTag]), the form of a transfer ([TransferSlip]), one lesson at a time
-## ([FirstSteps]), spoken lines and notices, sheets held up to read, and the page of controls
-## on F1 ([ManualPage]). Built in code; [method bind] connects it to the player.
+## What the play-test rooms show over the picture. The picture stays empty until there is
+## something to say: an order in the corner, the sight in the middle ([Sight]), the status of
+## whatever is aimed at or chosen beside the thing itself ([StatusWindows]), one lesson at a
+## time ([FirstSteps]), spoken lines and notices, sheets held up to read, and the page of
+## controls on F1 ([ManualPage]). Built in code; [method bind] connects it to the player.
 
 const MARGIN: float = 44.0
-## The label stands above and to the right of the dot, over the T-01's shoulder.
-const TAG_AT: Vector2 = Vector2(96.0, -262.0)
 
 ## Shows "click to start" while the mouse is free (off for scripted runs).
 var show_capture_hint: bool = true
 
 var _player: PlayerController
 var _root: Control
-var _sight: _Sight
-var _tag: AssetTag
-var _slip: TransferSlip
+var _sight: Sight
+var _windows: StatusWindows
 var _order: OrderLine
 var _lesson: FirstSteps
 var _manual: ManualPage
@@ -36,19 +33,19 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	_order = OrderLine.new()
-	_tag = AssetTag.new()
-	_slip = TransferSlip.new()
-	_sight = _Sight.new()
+	_windows = StatusWindows.new()
+	_sight = Sight.new()
 	_lesson = FirstSteps.new()
 	_spoken = _Spoken.new()
 	_sheet = _Sheet.new()
 	_manual = ManualPage.new()
 	_start = _Start.new()
-	for part: Control in [_order, _tag, _slip, _sight, _lesson, _spoken, _sheet, _manual, _start]:
+	for part: Control in [_order, _windows, _sight, _lesson, _spoken, _sheet, _manual, _start]:
 		_root.add_child(part)
-	_start.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_windows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_start.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_readout = Label.new()
-	_readout.add_theme_font_override(&"font", SlipPrint.gauge)
+	_readout.add_theme_font_override(&"font", ScreenInk.figures)
 	_readout.add_theme_font_size_override(&"font_size", 18)
 	_readout.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_readout.add_theme_constant_override(&"outline_size", 5)
@@ -62,7 +59,8 @@ func _ready() -> void:
 ## Connects the display to [param player] in [param stage].
 func bind(player: PlayerController, stage: StageRoot) -> void:
 	_player = player
-	_slip.bind(player.t01())
+	_windows.bind(player.t01(), player.camera())
+	_sight.bind(player.t01())
 	_order.bind(stage)
 	_lesson.bind(player)
 	_player.reset_hold_changed.connect(_on_reset_hold)
@@ -94,8 +92,6 @@ func _process(_delta: float) -> void:
 	if _readout.visible:
 		_readout.text = "%d fps\n%s" % [Engine.get_frames_per_second(), _extra]
 	_start.visible = show_capture_hint and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	_spoken.position = Vector2(_foot_x(), _root.size.y - 70.0 - _slip.risen())
-	_lesson.position = Vector2(_foot_x(), _root.size.y - 118.0 - _slip.risen())
 	if _player == null:
 		return
 	_update_focus()
@@ -103,25 +99,14 @@ func _process(_delta: float) -> void:
 
 
 func _update_focus() -> void:
-	var tool: T01Tool = _player.t01()
 	var vessel: TimeVessel = _player.probe().focused_vessel
 	if vessel != null and vessel.state == null:
 		vessel = null
-	_sight.focus = 0.0 if vessel == null else 1.0
-	_sight.chosen_out = vessel != null and vessel == tool.past_target
-	_sight.chosen_in = vessel != null and vessel == tool.future_target
-	if vessel == null or _sheet.visible or _manual.visible:
-		_tag.tie(null, Vector2.ZERO, false, false)
-		return
-	var port: Vector3 = vessel.port_global_position()
-	var view: Camera3D = _player.camera()
-	var knot: Vector2 = _root.size * 0.5
-	if not view.is_position_behind(port):
-		knot = view.unproject_position(port)
-	var free: bool = not tool.is_transferring()
-	_tag.tie(
-		vessel, knot, free and vessel != tool.past_target, free and vessel != tool.future_target
-	)
+	var covered: bool = _sheet.visible or _manual.visible
+	_sight.visible = not covered
+	_sight.focus = vessel != null and not _player.t01().stowed
+	_windows.visible = not covered
+	_windows.look_at_vessel(vessel, _player.t01().stowed)
 
 
 ## What E or G would do now, under the dot.
@@ -176,95 +161,15 @@ func _on_reset_hold(progress: float) -> void:
 	_sight.resetting = progress
 
 
-## Middle of everything printed at the foot of the picture: left of the T-01 and the hand.
-func _foot_x() -> float:
-	return MARGIN + TransferSlip.EXTENT.x * 0.5
-
-
 func _lay_out() -> void:
 	var middle: Vector2 = (_root.size * 0.5).round()
 	_order.position = Vector2(MARGIN, MARGIN)
 	_sight.position = middle
-	_tag.position = middle + TAG_AT
-	_slip.position = Vector2(MARGIN, _root.size.y - TransferSlip.EXTENT.y - 34.0)
+	_spoken.position = Vector2(middle.x, _root.size.y - 84.0)
+	_lesson.position = Vector2(middle.x, _root.size.y - 160.0)
 	_sheet.position = middle
 	_manual.position = middle
 	_readout.position = Vector2(MARGIN, 150.0)
-
-
-## The dot in the middle, the word under it, and the ring that closes while R is held.
-class _Sight:
-	extends Control
-
-	var focus: float = 0.0:
-		set(value):
-			if focus != value:
-				focus = value
-				queue_redraw()
-	var chosen_out: bool = false:
-		set(value):
-			if chosen_out != value:
-				chosen_out = value
-				queue_redraw()
-	var chosen_in: bool = false:
-		set(value):
-			if chosen_in != value:
-				chosen_in = value
-				queue_redraw()
-	var resetting: float = 0.0:
-		set(value):
-			if resetting != value:
-				resetting = value
-				queue_redraw()
-	var key: String = ""
-	var verb: String = ""
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func offer(new_key: String, new_verb: String) -> void:
-		if new_key != key or new_verb != verb:
-			key = new_key
-			verb = new_verb
-			queue_redraw()
-
-	func _draw() -> void:
-		draw_circle(Vector2.ZERO, 4.0, Color(0.0, 0.0, 0.0, 0.45))
-		draw_circle(Vector2.ZERO, 2.4, SlipPrint.LIGHT)
-		if focus > 0.0:
-			for out: bool in [true, false]:
-				var middle: float = PI if out else 0.0
-				var chosen: bool = chosen_out if out else chosen_in
-				var ink: Color = SlipPrint.LIGHT
-				if chosen:
-					ink = UiStyle.PAST if out else UiStyle.FUTURE
-				draw_arc(
-					Vector2.ZERO, 15.0, middle - 0.75, middle + 0.75, 16, Color(0, 0, 0, 0.4), 5.0
-				)
-				draw_arc(
-					Vector2.ZERO,
-					15.0,
-					middle - 0.7,
-					middle + 0.7,
-					16,
-					ink,
-					3.4 if chosen else 1.8,
-					true
-				)
-		if resetting > 0.0:
-			var end: float = -PI * 0.5 + TAU * resetting
-			draw_arc(Vector2.ZERO, 30.0, -PI * 0.5, end, 48, SlipPrint.LIGHT, 4.0, true)
-			SlipPrint.over_picture(
-				self,
-				SlipPrint.body,
-				Vector2(0.0, 72.0),
-				tr("hud.resetting"),
-				22,
-				HORIZONTAL_ALIGNMENT_CENTER
-			)
-		elif key != "":
-			var width: float = SlipPrint.key(self, Vector2(-15.0, 48.0), key, SlipPrint.LIGHT)
-			SlipPrint.over_picture(self, SlipPrint.body, Vector2(width - 5.0, 55.5), verb, 22)
 
 
 ## A spoken or official line at the foot of the picture.
@@ -287,17 +192,15 @@ class _Spoken:
 		modulate.a = clampf(_left / 0.35, 0.0, 1.0)
 
 	func _draw() -> void:
-		var width: float = (
-			SlipPrint.body.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-		)
-		draw_rect(Rect2(-width * 0.5 - 20.0, -31.0, width + 40.0, 46.0), Color(0, 0, 0, 0.72))
-		SlipPrint.line(
+		var half: float = ScreenInk.width(ScreenInk.plain, _text, 27) * 0.5 + 22.0
+		draw_rect(Rect2(-half, -33.0, half * 2.0, 50.0), ScreenInk.GROUND)
+		ScreenInk.line(
 			self,
-			SlipPrint.body,
-			Vector2(0.0, 1.0),
+			ScreenInk.plain,
+			Vector2(0.0, 2.0),
 			_text,
-			26,
-			SlipPrint.LIGHT,
+			27,
+			ScreenInk.LIGHT,
 			HORIZONTAL_ALIGNMENT_CENTER
 		)
 
@@ -358,15 +261,21 @@ class _Start:
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, 0.5))
 		var middle: Vector2 = size * 0.5
-		SlipPrint.over_picture(
-			self, SlipPrint.title, middle, tr("hud.start"), 36, HORIZONTAL_ALIGNMENT_CENTER
-		)
-		SlipPrint.over_picture(
+		ScreenInk.over_picture(
 			self,
-			SlipPrint.body,
-			middle + Vector2(0.0, 48.0),
+			ScreenInk.bold,
+			middle,
+			tr("hud.start"),
+			38,
+			ScreenInk.LIGHT,
+			HORIZONTAL_ALIGNMENT_CENTER
+		)
+		ScreenInk.over_picture(
+			self,
+			ScreenInk.plain,
+			middle + Vector2(0.0, 50.0),
 			tr("hud.start.keys"),
-			20,
-			HORIZONTAL_ALIGNMENT_CENTER,
-			Color(SlipPrint.LIGHT, 0.8)
+			22,
+			ScreenInk.DIM,
+			HORIZONTAL_ALIGNMENT_CENTER
 		)

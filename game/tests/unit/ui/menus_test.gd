@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Unit tests for the menus: the title's duty approval form (focus, seals, signals and the
-## 1,848th first shift), the pause slip, and the settings form, whose fields write to the
+## Unit tests for the menus: the title's list (focus, choosing, signals and the
+## 1,848th first shift), the pause list, and the settings, whose lines write to the
 ## Settings autoload (quality through Events.quality_changed) and which saves on close.
 ## Settings are pointed at a scratch file and restored after each test.
 
@@ -42,14 +42,14 @@ func test_title_focuses_clock_in() -> void:
 
 func test_title_states_the_first_shift_count() -> void:
 	var title: TitleMenu = _title()
-	assert_str(title.row(TitleMenu.Item.CONTINUE).note).contains("1,848")
+	assert_str(title.shift_count()).contains("1,848")
 
 
-func test_title_clock_in_stamps_then_asks_to_start() -> void:
+func test_title_clock_in_blinks_then_asks_to_start() -> void:
 	var title: TitleMenu = _title()
 	var monitor: GdUnitSignalAssert = assert_signal(monitor_signals(title, false))
 	title.choose(TitleMenu.Item.START)
-	assert_bool(title.row(TitleMenu.Item.START).is_stamped()).is_true()
+	assert_bool(title.row(TitleMenu.Item.START).is_chosen()).is_true()
 	@warning_ignore("redundant_await")  # gdUnit asserts are coroutines at run time.
 	await monitor.wait_until(2000).is_emitted("start_requested")
 
@@ -66,10 +66,10 @@ func test_title_continue_falls_back_to_start_when_nothing_listens() -> void:
 
 func test_title_disabled_line_cannot_be_chosen() -> void:
 	var title: TitleMenu = _title()
-	var line: FormRow = title.row(TitleMenu.Item.CONTINUE)
+	var line: MenuLine = title.row(TitleMenu.Item.CONTINUE)
 	line.disabled = true
 	line.choose()
-	assert_bool(line.is_stamped()).is_false()
+	assert_bool(line.is_chosen()).is_false()
 	assert_int(line.focus_mode).is_equal(Control.FOCUS_NONE)
 
 

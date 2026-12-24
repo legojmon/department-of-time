@@ -229,7 +229,7 @@ func test_the_street_answers_to_the_mouse() -> void:
 	_click(view, road)
 	assert_int(scene.weather().next_ring()).is_equal(rings + 1)
 	# Lines of the form take the mouse as well.
-	var quit: FormRow = menu.row(TitleMenu.Item.QUIT)
+	var quit: MenuLine = menu.row(TitleMenu.Item.QUIT)
 	_point(view, quit.get_global_rect().get_center())
 	assert_bool(quit.has_focus()).is_true()
 
