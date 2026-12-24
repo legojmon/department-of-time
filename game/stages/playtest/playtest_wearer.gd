@@ -12,7 +12,6 @@ extends StageRoot
 ## [code]--out=<dir>[/code], and quits.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
-const ROOM_LABEL: String = "B1-09"
 const HINTS: PackedStringArray = [
 	"안내드립니다. 이 방에는 비치 물품이 없습니다.",
 	"안내드립니다. 비치 물품이 없는 방의 값은 직원 부담입니다. 셔터만 지정하고 F를 누르십시오.",
@@ -74,13 +73,14 @@ func _ready() -> void:
 	face_cut = PlaytestFaceCut.new()
 	face_cut.name = "FaceCut"
 	add_child(face_cut)
-	face_cut.bind(player, wearer, player.t01(), ROOM_LABEL)
+	face_cut.bind(wearer, player.t01())
 	hud = PlaytestHud.new()
 	hud.name = "Hud"
 	hud.show_capture_hint = not _autopilot
 	add_child(hud)
 	hud.bind(player, self)
 	hud.hide_basics()
+	face_cut.shown_changed.connect(hud.set_covered)
 	things = PlaytestThings.new()
 	things.name = "Reactions"
 	add_child(things)

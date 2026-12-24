@@ -111,6 +111,7 @@ tag.cannot_give,더 뺄 시간이 없음,No time left to take
 tag.cannot_take,더 넣을 수 없음,Cannot take any more
 status.gives,빼는 쪽,Gives
 status.takes,넣는 쪽,Takes
+status.age,{years}세 {months}개월,{years} y {months} mo
 status.choose_in,넣을 물건 고르기,Choose what takes it
 status.choose_out,뺄 물건 고르기,Choose what gives it
 slip.mine_out,비워 두면 내 시간이 빠짐,Left empty: it comes out of me

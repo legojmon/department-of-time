@@ -1,3 +1,4 @@
+# gdlint:disable=max-public-methods
 class_name AgingShapeCurve
 extends RefCounted
 ## Maps the protagonist's age in years to what [PlayerAgingRig] shows: the weights of the
@@ -23,9 +24,13 @@ const MORPH_NAMES: Array[StringName] = [
 const SKIN_MID_AGE: float = 55.0
 ## Age from which the old skin photograph is shown alone.
 const SKIN_OLD_AGE: float = 85.0
-## Share of the hair that is gone at [constant OLDEST_AGE]; the rest is the horseshoe that
-## stays above the ears.
-const MAX_HAIR_LOSS: float = 0.8
+## Recession rank the hairline has reached at [constant OLDEST_AGE]; hair with a higher rank
+## is the horseshoe that stays above the ears and around the back of the head.
+const MAX_HAIR_RECESSION: float = 0.74
+## Blend shapes of the face used for the reaction during a rapid age-up.
+const EXPRESSION_EYES_WIDE: StringName = &"expr_eyes_wide"
+const EXPRESSION_EYES_CLOSED: StringName = &"expr_eyes_closed"
+const EXPRESSION_JAW_SLACK: StringName = &"expr_jaw_slack"
 
 
 ## [param years] limited to the range the rig can show.
@@ -91,26 +96,56 @@ static func skin_weights(years: float) -> Vector3:
 	return Vector3(0.0, 1.0 - to_old, to_old)
 
 
-## Share of grey hair, 0..1: the first grey shows in the late thirties, white by the
-## mid-seventies.
+## Share of grey hair, 0..1. Greying is the first thing to show: the first grey in the
+## mid-thirties, near white by the early seventies.
 static func hair_grey(years: float) -> float:
-	return smoothstep(36.0, 76.0, clamp_years(years))
+	var t: float = clampf(inverse_lerp(33.0, 73.0, clamp_years(years)), 0.0, 1.0)
+	return lerpf(t, t * t * (3.0 - 2.0 * t), 0.5)
 
 
-## Share of the hair that is gone, 0..[constant MAX_HAIR_LOSS]: the hairline starts to climb
-## in the forties.
-static func hair_loss(years: float) -> float:
-	return MAX_HAIR_LOSS * smoothstep(42.0, 88.0, clamp_years(years))
+## Share of the strands lost all over the head before the hairline moves, 0..1: the crown is
+## sparse and see-through by the early sixties.
+static func hair_thin(years: float) -> float:
+	return smoothstep(40.0, 66.0, clamp_years(years))
+
+
+## Recession rank the hairline has reached, 0..[constant MAX_HAIR_RECESSION]: it starts to
+## climb at fifty, after the hair has thinned.
+static func hair_recede(years: float) -> float:
+	return MAX_HAIR_RECESSION * smoothstep(50.0, 86.0, clamp_years(years))
 
 
 ## Share of grey in brows and lashes, 0..1; they turn later than the hair.
 static func brow_grey(years: float) -> float:
-	return smoothstep(48.0, 86.0, clamp_years(years))
+	return smoothstep(46.0, 82.0, clamp_years(years))
 
 
-## Stoop of old age, 0..1: rounded back, head carried forward.
+## Density of the brows, 1 (full) down to 0.5: they get sparse hair by hair.
+static func brow_density(years: float) -> float:
+	return lerpf(1.0, 0.5, smoothstep(50.0, 90.0, clamp_years(years)))
+
+
+## Density of the lashes, 1 (full) down to 0.45. Lashes stay dark; they only get sparse.
+static func lash_density(years: float) -> float:
+	return lerpf(1.0, 0.45, smoothstep(50.0, 90.0, clamp_years(years)))
+
+
+## Weight of [constant EXPRESSION_EYES_CLOSED] at rest, 0..0.05: old lids hang a little,
+## never so far that the iris is hidden.
+static func lid_droop(years: float) -> float:
+	return 0.05 * smoothstep(55.0, 90.0, clamp_years(years))
+
+
+## Stoop of old age, 0..1: rounded back, head carried forward. The last thing to show.
 static func stoop(years: float) -> float:
-	return smoothstep(45.0, 90.0, clamp_years(years))
+	return smoothstep(56.0, 90.0, clamp_years(years))
+
+
+## Colour of the lived years, 0..1 (docs/DECISIONS.md P36): a clone is printed grey, and the
+## years it absorbs itself put colour into skin, lips and eyes. 0 at the print age, 1 at
+## [constant OLDEST_AGE].
+static func lived_chroma(years: float) -> float:
+	return age_fraction(years)
 
 
 ## Share of the age span covered after the fraction [param progress] (0..1) of a rapid
@@ -126,6 +161,36 @@ static func rapid_progress(progress: float) -> float:
 static func tremble_envelope(progress: float) -> float:
 	var u: float = clampf(progress, 0.0, 1.0)
 	return smoothstep(0.0, 0.12, u) * (1.0 - smoothstep(0.7, 1.0, u))
+
+
+## Weight of [constant EXPRESSION_EYES_WIDE] after the fraction [param progress] of a rapid
+## age-up: he notices at once, stares, and the stare is gone by the middle.
+static func rapid_eyes_wide(progress: float) -> float:
+	var u: float = clampf(progress, 0.0, 1.0)
+	return smoothstep(0.02, 0.12, u) * (1.0 - smoothstep(0.3, 0.52, u))
+
+
+## Weight of [constant EXPRESSION_EYES_CLOSED] added during a rapid age-up, 0..1: the lids
+## sink through the second half, then one slow dry blink, open again at the end.
+static func rapid_lids(progress: float) -> float:
+	var u: float = clampf(progress, 0.0, 1.0)
+	var droop: float = 0.38 * smoothstep(0.45, 0.75, u) * (1.0 - smoothstep(0.94, 1.0, u))
+	var blink: float = smoothstep(0.82, 0.88, u) * (1.0 - smoothstep(0.9, 0.96, u))
+	return maxf(droop, blink)
+
+
+## Weight of [constant EXPRESSION_JAW_SLACK] during a rapid age-up, 0..0.55: the jaw slackens
+## after the stare and has closed again when the lids sink.
+static func rapid_jaw(progress: float) -> float:
+	var u: float = clampf(progress, 0.0, 1.0)
+	return 0.55 * smoothstep(0.1, 0.34, u) * (1.0 - smoothstep(0.5, 0.8, u))
+
+
+## How far the head has sunk during a rapid age-up, 0..1: it dips under the weight of the
+## years in the middle and comes back up.
+static func rapid_head_dip(progress: float) -> float:
+	var u: float = clampf(progress, 0.0, 1.0)
+	return smoothstep(0.22, 0.55, u) * (1.0 - smoothstep(0.6, 0.94, u))
 
 
 ## Adds the Catmull-Rom tangent at stored age [param knot], scaled by [param amount], to

@@ -31,7 +31,7 @@ static func offenders(root: Node) -> PackedStringArray:
 static func _search(root: Node, node: Node, found: PackedStringArray) -> void:
 	if node is TemporalProp or node is PlayerController or node is T01ArcPresenter:
 		return
-	if node is PlaytestFaceCut or node.name == &"WearerCloseUp":
+	if node is PlaytestFaceCut:
 		return  # the wearer holds time too, and is lit in a view of their own
 	var light: Light3D = node as Light3D
 	if light != null and light.light_color.s > MAX_SATURATION:

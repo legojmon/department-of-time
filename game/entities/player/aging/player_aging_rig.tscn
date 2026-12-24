@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dnqxqlegro8ff"]
+
+[ext_resource type="Script" path="res://entities/player/aging/player_aging_rig.gd" id="1_rig"]
+[ext_resource type="PackedScene" path="res://assets/characters/player_aging/player_aging.gltf" id="2_model"]
+
+[node name="PlayerAgingRig" type="Node3D"]
+script = ExtResource("1_rig")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

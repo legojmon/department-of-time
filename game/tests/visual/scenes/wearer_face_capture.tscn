@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://4ykreegkpq7x"]
-
-[ext_resource type="Script" path="res://tests/visual/scenes/wearer_face_capture.gd" id="1_face"]
-
-[node name="WearerFaceCapture" type="Node3D"]
-script = ExtResource("1_face")

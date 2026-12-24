@@ -1,29 +1,31 @@
+// Department of Time - the protagonist's scalp hair, which greys, thins and recedes.
+//
+// Alpha-blended with a depth pre-pass: full hair is solid and writes depth, the hairline and
+// thinning hair are soft and see-through, so neither the edge of the hair nor the gaps
+// between sparse strands are cut out hard. See aging_hair.gdshaderinc for the uniforms.
 shader_type spatial;
-render_mode cull_disabled;
-// Hair, brows and lashes of the wearer (C24, P33): grey comes in with age and, on the scalp,
-// the hair recedes in the order vertex COLOR.r gives (0 goes first: temples and crown).
-// Meshes without vertex colours read COLOR as white and never lose a strand. The importer
-// turns vertex colours from sRGB into linear, so the rank is converted back first.
+render_mode blend_mix, depth_prepass_alpha, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
-uniform sampler2D albedo : source_color, filter_linear_mipmap_anisotropic;
-// 0 = the hair's own colour, 1 = white.
-uniform float grey : hint_range(0.0, 1.0) = 0.0;
-// Share of the hair that is gone (compared with COLOR.r).
-uniform float loss : hint_range(0.0, 1.0) = 0.0;
-uniform float chroma : hint_range(0.0, 1.0) = 0.0;
-uniform float cutoff : hint_range(0.0, 1.0) = 0.5;
-uniform float roughness_value : hint_range(0.0, 1.0) = 0.72;
+#include "res://entities/player/aging/shaders/aging_hair.gdshaderinc"
+
+varying float v_removed;
+
+void vertex() {
+	v_rank = use_rank ? COLOR.r : 1.0;
+	v_removed = aging_hair_removed(v_rank, thin, recede);
+}
 
 void fragment() {
-	vec4 texel = texture(albedo, UV);
-	float luma = dot(texel.rgb, vec3(0.2126, 0.7152, 0.0722));
-	vec3 white = vec3(0.8, 0.79, 0.77) * clamp(0.55 + luma * 4.0, 0.0, 1.05);
-	vec3 colour = mix(texel.rgb, white, grey);
-	float shade = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-	ALBEDO = mix(vec3(shade), colour, clamp(chroma, 0.0, 1.0));
-	float rank = pow(clamp(COLOR.r, 0.0, 1.0), 1.0 / 2.2);
-	float keep = smoothstep(loss - 0.04, loss + 0.04, rank + 0.001);
-	ALPHA = texel.a * (loss <= 0.0 ? 1.0 : keep);
-	ALPHA_SCISSOR_THRESHOLD = cutoff;
-	ROUGHNESS = roughness_value;
+	float turned;
+	vec4 hair = aging_hair(UV, turned);
+	ALBEDO = hair.rgb;
+	// Thinned hair seen edge-on would stand on the outline of the skull as a row of teeth or
+	// a flat card: the more of it is gone, the more it fades towards the silhouette.
+	float facing = smoothstep(0.05, 0.45, abs(dot(NORMAL, VIEW)));
+	ALPHA = hair.a * mix(1.0, facing, max(smoothstep(0.1, 0.5, v_removed), thin));
+	ROUGHNESS = mix(roughness, roughness_grey, turned);
+	SPECULAR = specular_level * (1.0 - 0.4 * turned);
+	if (!FRONT_FACING) {
+		NORMAL = -NORMAL;
+	}
 }

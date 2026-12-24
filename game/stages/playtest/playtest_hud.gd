@@ -23,6 +23,7 @@ var _sheet: _Sheet
 var _start: _Start
 var _readout: Label
 var _extra: String = ""
+var _covered: bool = false
 
 
 func _ready() -> void:
@@ -102,7 +103,7 @@ func _update_focus() -> void:
 	var vessel: TimeVessel = _player.probe().focused_vessel
 	if vessel != null and vessel.state == null:
 		vessel = null
-	var covered: bool = _sheet.visible or _manual.visible
+	var covered: bool = _covered or _sheet.visible or _manual.visible
 	_sight.visible = not covered
 	_sight.focus = vessel != null and not _player.t01().stowed
 	_windows.visible = not covered
@@ -146,6 +147,12 @@ func is_sheet_up() -> bool:
 ## Shows [param text] near the foot of the picture for [param seconds].
 func show_notice(text: String, seconds: float) -> void:
 	_spoken.say(text, seconds)
+
+
+## Hides the sight, the order and the status windows while something else has the screen.
+func set_covered(covered: bool) -> void:
+	_covered = covered
+	_order.visible = not covered
 
 
 ## Says which graphics preset F3 has just chosen.
