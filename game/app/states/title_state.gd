@@ -24,6 +24,11 @@ func enter(_previous: App.State) -> void:
 		App.connect_optional(_view, &"start_requested", app.start_game)
 		App.connect_optional(_view, &"quit_requested", app.quit_game)
 	app.interface.add_child(_view)
+	if not _is_placeholder:
+		var sounds: SfxUi = SfxUi.new()
+		sounds.name = "Sounds"
+		_view.add_child(sounds)
+		sounds.bind_menu(_view)
 
 
 ## Removes the title view.

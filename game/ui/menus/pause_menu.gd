@@ -105,10 +105,6 @@ func _build_slip() -> void:
 	_slip.add_child(column)
 	var header: HBoxContainer = UiBuild.hbox(12)
 	header.add_child(UiBuild.label("menu.pause.heading", &"PrintTitleLabel"))
-	header.add_child(UiBuild.spacer())
-	var sub: Label = DutyBoard.small_print("menu.pause.sub", &"PrintTrackedLabel")
-	sub.size_flags_vertical = Control.SIZE_SHRINK_END
-	header.add_child(sub)
 	column.add_child(header)
 	_place = UiBuild.value_label("", &"PrintCaptionLabel")
 	column.add_child(_place)

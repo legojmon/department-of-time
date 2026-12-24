@@ -381,7 +381,6 @@ func _build_form() -> void:
 	var header: HBoxContainer = UiBuild.hbox(12)
 	var names: VBoxContainer = UiBuild.vbox(2)
 	names.add_child(UiBuild.label("menu.title.form", &"PrintHeadingLabel"))
-	names.add_child(DutyBoard.small_print("menu.title.form_sub", &"PrintTrackedLabel"))
 	header.add_child(names)
 	header.add_child(UiBuild.spacer())
 	var number: Label = DutyBoard.small_print("menu.title.form_no", &"PrintCaptionLabel")

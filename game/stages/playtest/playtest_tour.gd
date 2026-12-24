@@ -161,6 +161,16 @@ func _show_display() -> void:
 	await _seconds(0.2)
 	await _shot("ui_6_controls")
 	_hud.toggle_controls()
+	var shell: PlaytestShell = _room.get_node(^"PlayShell") as PlaytestShell
+	shell.open()
+	await _seconds(0.8)
+	await _shot("ui_7_pause")
+	_check("the pause slip stops the room", get_tree().paused)
+	shell.menu().choose(PauseMenu.Item.SETTINGS)
+	await _seconds(0.9)
+	await _shot("ui_8_settings")
+	shell.close()
+	_check("the room goes on", not get_tree().paused)
 
 
 ## Shows the water without moving any time: only the picture and the footing change.

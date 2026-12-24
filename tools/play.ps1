@@ -61,7 +61,11 @@ $scenePath = @{
     shaft   = 'res://stages/playtest/playtest_shaft.tscn'
 }[$Scene]
 $arguments = @('--path', $GameDir, '--rendering-driver', 'vulkan')
-$userArguments = @("--quality=$Quality")
+# Without -Quality the game uses the quality chosen in its settings; checks always fix it.
+$userArguments = @()
+if ($Autopilot -or $Tour -or $PSBoundParameters.ContainsKey('Quality')) {
+    $userArguments += "--quality=$Quality"
+}
 if ($Autopilot -or $Tour) {
     if ($Out -eq '') {
         $Out = Join-Path $Root 'build\playtest\autopilot'

@@ -45,7 +45,8 @@ func _ready() -> void:
 	hud.bind(player, null)
 	hud.hide_basics()
 	PlaytestAir.film(self)
-	PlaytestSound.attach(self, player, aging, &"bed_street")
+	var sfx: SfxDirector = PlaytestSound.attach(self, player, aging, &"bed_street")
+	PlaytestShell.attach(self, hud, sfx.ui)
 	if _autopilot:
 		_out_dir = _argument("--out=", ProjectSettings.globalize_path("res://../build/surface"))
 		DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -66,26 +67,6 @@ func _process(_delta: float) -> void:
 			]
 		)
 	)
-
-
-func _input(event: InputEvent) -> void:
-	if _autopilot:
-		return
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button != null and button.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F1:
-		hud.toggle_controls()
-		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed(&"pause") and not _autopilot:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_viewport().set_input_as_handled()
 
 
 func _run() -> void:

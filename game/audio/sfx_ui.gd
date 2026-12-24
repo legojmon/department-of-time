@@ -30,13 +30,18 @@ func _ready() -> void:
 		_players.append(player)
 
 
-## Gives every button under [param root] its focus and press sounds. Call it after the rows
+## Gives everything under [param root] that can be focused its sounds: buttons are pressed
+## lightly, and a line of a form (a signal [code]chosen[/code]) is stamped. Call it after the rows
 ## are built and before one grabs the focus, or that first focus is heard.
 func bind_menu(root: Node) -> void:
-	var button: BaseButton = root as BaseButton
-	if button != null and not button.focus_entered.is_connected(focus):
-		button.focus_entered.connect(focus)
-		button.pressed.connect(choose)
+	var field: Control = root as Control
+	if field != null and field.focus_mode == Control.FOCUS_ALL:
+		if not field.focus_entered.is_connected(focus):
+			field.focus_entered.connect(focus)
+			if field is BaseButton:
+				(field as BaseButton).pressed.connect(choose)
+			elif field.has_signal(&"chosen"):
+				field.connect(&"chosen", approve)
 	for child: Node in root.get_children():
 		bind_menu(child)
 

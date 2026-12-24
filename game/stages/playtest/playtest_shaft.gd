@@ -65,7 +65,8 @@ func _ready() -> void:
 	hud.bind(player, null)
 	hud.hide_basics()
 	PlaytestAir.film(self)
-	PlaytestSound.attach(self, player, aging, &"bed_shaft")
+	var sfx: SfxDirector = PlaytestSound.attach(self, player, aging, &"bed_shaft")
+	PlaytestShell.attach(self, hud, sfx.ui, _apply_tier)
 	if _autopilot:
 		_auto_start = INF
 		_out_dir = PlaytestAutopilot._argument(
@@ -121,36 +122,12 @@ func _process(_delta: float) -> void:
 	)
 
 
-func _input(event: InputEvent) -> void:
-	if _autopilot:
-		return
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button != null and button.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		get_viewport().set_input_as_handled()
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
-	if key == null or not key.pressed or key.echo:
-		if event.is_action_pressed(&"pause") and not _autopilot:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		return
-	match key.keycode:
-		KEY_F1:
-			hud.toggle_controls()
-		KEY_E:
-			_auto_start = INF
-			call_cage()
-		KEY_F3:
-			_quality = (
-				((_quality + 1) % PlaytestDressing.QUALITY_COUNT) as PlaytestDressing.Quality
-			)
-			_apply_quality()
-			hud.show_quality(_quality)
-		_:
-			return
-	get_viewport().set_input_as_handled()
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_E:
+		_auto_start = INF
+		call_cage()
+		get_viewport().set_input_as_handled()
 
 
 ## The room presets, then the shaft's own fog: thicker and longer than a room's, off on LOW.
@@ -392,3 +369,8 @@ func _finish() -> void:
 		&"playtest", "shaft autopilot: %d passed, %d failed" % [_checks.size() - failed, failed]
 	)
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+func _apply_tier(tier: int) -> void:
+	_quality = tier as PlaytestDressing.Quality
+	_apply_quality()

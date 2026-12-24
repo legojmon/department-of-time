@@ -2,7 +2,6 @@ keys,ko,en
 menu.title.heading,시간 관리국,시간 관리국
 menu.title.subtitle,DEPARTMENT OF TIME,DEPARTMENT OF TIME
 menu.title.form,근무 결재서,Duty Approval Form
-menu.title.form_sub,DUTY APPROVAL FORM,근무 결재서
 menu.title.form_no,문서번호 관리-0001,Doc. No. ADM-0001
 menu.title.column_item,항목,Item
 menu.title.column_sign,결재,Sign
@@ -30,13 +29,11 @@ menu.title.hint_approve,결재,Approve
 menu.seal.upper,시간관리국,시간관리국
 menu.seal.lower,DEPARTMENT · OF · TIME,DEPARTMENT · OF · TIME
 menu.pause.heading,근무 중단,Shift on Hold
-menu.pause.sub,PAUSED,근무 중단
 menu.pause.resume,근무 재개,Resume shift
 menu.pause.settings,환경설정,Settings
 menu.pause.quit,조퇴,Leave early
 menu.pause.note,조퇴하면 이 방에서 진행한 내용은 사라집니다,Leaving early loses your progress in this room
 menu.settings.heading,환경설정 신청서,Settings Request
-menu.settings.sub,SETTINGS,환경설정 신청서
 menu.settings.form_no,문서번호 관리-0002,Doc. No. ADM-0002
 menu.settings.video,화면,Display
 menu.settings.audio,소리,Sound

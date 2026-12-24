@@ -97,6 +97,7 @@ func _ready() -> void:
 	var sfx: SfxDirector = PlaytestSound.attach(self, player, aging)
 	var door_at: Vector3 = door.global_position + Vector3.UP * DOOR_HEIGHT * 0.5
 	sfx.watch_objective(&"clear_door", &"door_open", &"door_close", door_at)
+	PlaytestShell.attach(self, hud, sfx.ui, _apply_tier)
 	if _autopilot:
 		var pilot: PlaytestAutopilot = PlaytestAutopilot.new()
 		pilot.name = "Autopilot"
@@ -135,49 +136,18 @@ func _process(_delta: float) -> void:
 	)
 
 
-func _input(event: InputEvent) -> void:
-	if _autopilot:
-		return
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if button != null and button.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		# The click that takes the mouse only takes the mouse; it fires nothing.
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F1:
-		hud.toggle_controls()
-		get_viewport().set_input_as_handled()
-		return
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F3:
-		_quality = (((_quality + 1) % PlaytestDressing.QUALITY_COUNT) as PlaytestDressing.Quality)
-		PlaytestDressing.apply_quality(self, _environment, _quality)
-		hud.show_quality(_quality)
-		get_viewport().set_input_as_handled()
-		return
-	# Esc reaches here only when the T-01 had no targets to clear.
-	if event.is_action_pressed(&"pause") and not _autopilot:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_viewport().set_input_as_handled()
-
-
-func _notification(what: int) -> void:
-	super._notification(what)
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not _autopilot:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-
-
-## The preset named by the user argument [code]--quality=low|balanced|high[/code].
+## The preset named by the user argument [code]--quality=low|balanced|high[/code], or the one
+## in the settings.
 static func _quality_from_arguments() -> PlaytestDressing.Quality:
 	for argument: String in OS.get_cmdline_user_args():
 		match argument:
 			"--quality=low":
 				return PlaytestDressing.Quality.LOW
+			"--quality=balanced":
+				return PlaytestDressing.Quality.BALANCED
 			"--quality=high":
 				return PlaytestDressing.Quality.HIGH
-	return PlaytestDressing.Quality.BALANCED
+	return Settings.get_int(&"video", &"quality_tier") as PlaytestDressing.Quality
 
 
 ## The stature named by the user argument [code]--stature=<metres>[/code], or the default.
@@ -527,3 +497,8 @@ func _group(group_name: String) -> Node3D:
 	node.name = group_name
 	add_child(node)
 	return node
+
+
+func _apply_tier(tier: int) -> void:
+	_quality = tier as PlaytestDressing.Quality
+	PlaytestDressing.apply_quality(self, _environment, _quality)

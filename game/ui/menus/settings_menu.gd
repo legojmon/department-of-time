@@ -186,7 +186,6 @@ func _build_header() -> Control:
 	var header: HBoxContainer = UiBuild.hbox(16)
 	var names: VBoxContainer = UiBuild.vbox(2)
 	names.add_child(UiBuild.label("menu.settings.heading", &"PrintTitleLabel"))
-	names.add_child(DutyBoard.small_print("menu.settings.sub", &"PrintTrackedLabel"))
 	header.add_child(names)
 	header.add_child(UiBuild.spacer())
 	var number: Label = DutyBoard.small_print("menu.settings.form_no", &"PrintCaptionLabel")

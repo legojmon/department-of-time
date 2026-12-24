@@ -64,7 +64,8 @@ func _ready() -> void:
 	things.name = "Reactions"
 	add_child(things)
 	things.bind(self, player, hud)
-	PlaytestSound.attach(self, player, aging)
+	var sfx: SfxDirector = PlaytestSound.attach(self, player, aging)
+	PlaytestShell.attach(self, hud, sfx.ui, _apply_tier)
 	if _scripted:
 		var pilot: PlaytestHallAutopilot = PlaytestHallAutopilot.new()
 		pilot.name = "Autopilot"
@@ -86,39 +87,6 @@ func _physics_process(_delta: float) -> void:
 		return
 	if player.global_position.z < exit_line_z:
 		set_objective(&"exit", true)
-
-
-func _input(event: InputEvent) -> void:
-	var button: InputEventMouseButton = event as InputEventMouseButton
-	if _scripted or button == null or not button.pressed:
-		return
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		# The click that takes the mouse only takes the mouse; it fires nothing.
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if key != null and key.pressed and not key.echo:
-		if key.keycode == KEY_F1:
-			hud.toggle_controls()
-			get_viewport().set_input_as_handled()
-		elif key.keycode == KEY_F3:
-			var count: int = PlaytestDressing.QUALITY_COUNT
-			_quality = ((_quality + 1) % count) as PlaytestDressing.Quality
-			PlaytestDressing.apply_quality(self, _environment, _quality)
-			hud.show_quality(_quality)
-			get_viewport().set_input_as_handled()
-	if event.is_action_pressed(&"pause") and not _scripted:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		get_viewport().set_input_as_handled()
-
-
-func _notification(what: int) -> void:
-	super._notification(what)
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not _scripted:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## Override: set the sizes, then build the shell, the lights and the props.
@@ -299,3 +267,8 @@ static func spot_light(
 	spot.shadow_enabled = true
 	parent.add_child(spot)
 	return spot
+
+
+func _apply_tier(tier: int) -> void:
+	_quality = tier as PlaytestDressing.Quality
+	PlaytestDressing.apply_quality(self, _environment, _quality)

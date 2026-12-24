@@ -147,11 +147,11 @@ manual.swap,양쪽 맞바꾸기,Swap the two sides
 manual.reset,길게 누르면 방을 처음으로,Hold to put the room back
 manual.use,"들기, 열기, 읽기, 돌리기","Pick up, open, read, turn"
 manual.toss,든 물건 던지기,Throw what you hold
-manual.mouse,마우스 풀기,Release the mouse
+manual.mouse,"고른 물건 놓기, 다시 누르면 메뉴","Let go of what is chosen, then the menu"
 manual.quality,그래픽 품질 바꾸기,Change graphics quality
 manual.test,시험용   PgUp PgDn 나이 10년   Home End 키 5 cm,Testing   PgUp PgDn age 10 y   Home End height 5 cm
 hud.start,화면을 클릭하면 시작합니다,Click to start
-hud.start.keys,F1 조작 안내      Esc 마우스 풀기,F1 controls      Esc releases the mouse
+hud.start.keys,F1 조작 안내      Esc 메뉴,F1 controls      Esc menu
 hud.resetting,방을 처음으로 되돌리는 중,Putting the room back
 hud.quality,그래픽 품질: {name},Graphics: {name}
 hud.quality.0,낮음,Low
