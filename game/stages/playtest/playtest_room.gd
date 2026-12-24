@@ -80,6 +80,7 @@ func _ready() -> void:
 	arcs = T01ArcPresenter.new()
 	arcs.name = "Arcs"
 	add_child(arcs)
+	arcs.floor_reflection = 0.16
 	arcs.bind(player.t01())
 	aging = PlaytestAging.new()
 	aging.name = "Aging"

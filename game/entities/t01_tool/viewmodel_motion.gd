@@ -38,7 +38,7 @@ const REFUSED_KICK: float = 0.25
 @export var enforce_view_layer: bool = true
 ## Strength of the fill light that keeps the tool readable in dark rooms (it lights the
 ## view model layer only).
-@export_range(0.0, 2.0, 0.01) var fill_energy: float = 0.32
+@export_range(0.0, 2.0, 0.01) var fill_energy: float = 0.24
 
 ## Tunables. Taken from the player when there is one.
 var feel: PlayerFeel
@@ -419,13 +419,14 @@ func _add_fill_light() -> void:
 	_fill.name = "ViewFill"
 	_fill.light_cull_mask = LAYER
 	_fill.light_energy = fill_energy
-	_fill.light_color = Color(1.0, 0.985, 0.96)
-	_fill.omni_range = 1.4
+	_fill.light_color = Color(1.0, 0.99, 0.98)
+	_fill.omni_range = 2.5
 	_fill.omni_attenuation = 1.4
 	_fill.shadow_enabled = false
 	_fill.light_bake_mode = Light3D.BAKE_DISABLED
 	_fill.light_specular = 0.6
-	_fill.position = Vector3(-0.157, 0.148, -0.374)
+	# High on the left and well clear of the tool: a soft key that shades its faces apart.
+	_fill.position = Vector3(-0.5, 0.55, -0.15)
 	add_child(_fill)
 
 

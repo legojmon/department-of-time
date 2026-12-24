@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dwu3hrkdda2c8"]
+
+[resource]
+resource_name = "t01_glass"
+transparency = 1
+albedo_color = Color(0.75, 0.78, 0.8, 0.07)
+metallic_specular = 0.8
+roughness = 0.06
+use_z_clip_scale = true
+z_clip_scale = 0.3
+use_fov_override = true
+fov_override = 52.0

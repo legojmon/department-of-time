@@ -102,7 +102,8 @@ const DESK_TOP: float = 0.79
 const CABINET_TOP: float = 1.083
 ## Tops of the rack's shelves, in metres.
 const SHELVES: Array[float] = [0.43, 0.92, 1.41, 1.9]
-const STEAM_SECONDS: float = 1.4
+const STEAM_SECONDS: float = 1.8
+const STEAM_PUFFS: int = 30
 
 static var _greys: Dictionary[String, Material] = {}
 
@@ -534,45 +535,27 @@ static func _bulb_material() -> StandardMaterial3D:
 	return glass
 
 
-static func _steam(parent: Node3D, at: Vector3) -> CPUParticles3D:
-	var steam: CPUParticles3D = CPUParticles3D.new()
+static func _steam(parent: Node3D, at: Vector3) -> GPUParticles3D:
+	var steam: GPUParticles3D = GPUParticles3D.new()
 	steam.name = "Steam"
 	steam.position = at
+	# Out of the relief valve: towards the room, upwards and a little to one side.
+	steam.basis = Basis.looking_at(Vector3(0.35, 0.6, 1.0))
 	steam.emitting = false
 	steam.one_shot = true
-	steam.amount = 26
+	steam.amount = STEAM_PUFFS
 	steam.lifetime = STEAM_SECONDS
-	steam.explosiveness = 0.35
-	steam.direction = Vector3(0.3, 0.5, 1.0)
-	steam.spread = 14.0
-	steam.initial_velocity_min = 1.0
-	steam.initial_velocity_max = 2.2
-	steam.damping_min = 1.2
-	steam.damping_max = 2.0
-	steam.gravity = Vector3(0.0, 0.7, 0.0)
-	steam.scale_amount_min = 0.12
-	steam.scale_amount_max = 0.34
-	var fade: Gradient = Gradient.new()
-	fade.set_color(0, Color(1.0, 1.0, 1.0, 0.3))
-	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-	steam.color_ramp = fade
-	var soft: GradientTexture2D = GradientTexture2D.new()
-	soft.fill = GradientTexture2D.FILL_RADIAL
-	soft.fill_from = Vector2(0.5, 0.5)
-	soft.fill_to = Vector2(0.5, 0.0)
-	var edge: Gradient = Gradient.new()
-	edge.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
-	edge.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
-	soft.gradient = edge
-	var puff: StandardMaterial3D = StandardMaterial3D.new()
-	puff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	puff.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	puff.vertex_color_use_as_albedo = true
-	puff.albedo_color = Color(0.8, 0.8, 0.8)
-	puff.albedo_texture = soft
-	var quad: QuadMesh = QuadMesh.new()
-	quad.material = puff
-	steam.mesh = quad
+	steam.explosiveness = 0.25
+	var jet: ParticleProcessMaterial = (
+		TimeArcAssets.steam_process().duplicate() as ParticleProcessMaterial
+	)
+	jet.initial_velocity_min = 1.1
+	jet.initial_velocity_max = 2.4
+	jet.scale_min *= 3.0
+	jet.scale_max *= 4.0
+	steam.process_material = jet
+	steam.draw_pass_1 = TimeArcAssets.steam_mesh()
+	steam.visibility_aabb = AABB(Vector3(-2.0, -2.0, -3.0), Vector3(4.0, 4.0, 4.0))
+	steam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(steam)
 	return steam

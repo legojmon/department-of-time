@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b0mjabnks4h67"]
+
+[ext_resource type="PackedScene" path="res://entities/t01_tool/art/t01_art_rig.tscn" id="1_rig"]
+
+[node name="T01View" instance=ExtResource("1_rig")]
+transform = Transform3D(0.9468, -0.1071, 0.3033, 0.1705, 0.9667, -0.1908, -0.2728, 0.2324, 0.9336, 0.143, -0.16, -0.355)

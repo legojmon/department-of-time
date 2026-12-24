@@ -10,7 +10,7 @@ const NEEDLE_HIGH: float = -118.0
 
 var wheel: Node3D
 var needle: Node3D
-var steam: CPUParticles3D
+var steam: GPUParticles3D
 
 var _turns: int = 0
 
@@ -46,6 +46,7 @@ func _blow_off() -> void:
 	_turns = 0
 	if steam != null:
 		steam.restart()
+		steam.emitting = true
 	_announce(&"steam")
 	var motion: Tween = _motion()
 	motion.tween_property(needle, ^"rotation:z", deg_to_rad(_needle_angle()), 1.6)

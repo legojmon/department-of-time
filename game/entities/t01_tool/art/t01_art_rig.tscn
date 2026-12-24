@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://ea0520doc2sn"]
+
+[ext_resource type="Script" path="res://entities/t01_tool/art/t01_art_rig.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://entities/t01_tool/art/t01.glb" id="2_model"]
+[ext_resource type="Material" path="res://entities/t01_tool/art/materials/t01_body.tres" id="3_body"]
+[ext_resource type="Material" path="res://entities/t01_tool/art/materials/t01_arm.tres" id="4_arm"]
+[ext_resource type="Material" path="res://entities/t01_tool/art/materials/t01_glass.tres" id="5_glass"]
+[ext_resource type="Material" path="res://entities/t01_tool/art/materials/t01_barcode.tres" id="6_barcode"]
+[ext_resource type="Material" path="res://entities/t01_tool/art/materials/t01_crystal.tres" id="7_crystal"]
+[ext_resource type="Material" path="res://entities/t01_tool/art/materials/t01_dial.tres" id="8_dial"]
+
+[node name="T01ArtRig" type="Node3D"]
+script = ExtResource("1_script")
+body_material = ExtResource("3_body")
+arm_material = ExtResource("4_arm")
+dial_material = ExtResource("8_dial")
+glass_material = ExtResource("5_glass")
+barcode_material = ExtResource("6_barcode")
+crystal_material = ExtResource("7_crystal")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

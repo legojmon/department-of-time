@@ -10,6 +10,9 @@ extends RefCounted
 ## the port without being rebuilt. Every point also has a width (a share of the arc's width);
 ## the first and last point of each strand have width 0, so consecutive strands packed into
 ## one ribbon never join.
+##
+## A bolt is generated for one reference length. The ribbon shader fits it to the arc it is
+## shown on: sideways offsets shrink on long arcs and grips keep their length in metres.
 
 ## What a strand is. Order inside a bolt: main strands, branches with their twigs, grips.
 enum Kind {
@@ -20,7 +23,7 @@ enum Kind {
 }
 
 ## Point capacity of one bolt.
-const MAX_POINTS: int = 384
+const MAX_POINTS: int = 320
 ## Strand capacity of one bolt.
 const MAX_STRANDS: int = 40
 ## Below this length the frame falls back to [constant Vector3.FORWARD] as its axis.

@@ -113,6 +113,7 @@ func _touch_everything() -> void:
 	for _turn: int in FixtureValve.TURNS_TO_TOP:
 		await _use(valve.global_position + Vector3(0.0, 0.05, 0.1), "verb.turn")
 		await _seconds(0.75)
+	await _seconds(0.45)
 	await _shot("touch_5_steam")
 	_check("a full valve blows off", valve.pressure() < 0.1)
 	await _walk_into_chair()

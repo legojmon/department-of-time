@@ -6,10 +6,11 @@ extends RefCounted
 ## Each bolt point becomes two vertices at the same place; the shader
 ## [code]time_arc_ribbon.gdshader[/code] pushes them apart, facing the camera, by the point's
 ## width. The surface always holds [constant VERTICES] vertices and a fixed index buffer.
-## [method write] encodes a bolt into two byte buffers that live as long as the ribbon and
-## uploads them with [method RenderingServer.mesh_surface_update_vertex_region], so showing a
-## new bolt allocates nothing on the script side. Points the bolt does not use keep width 0
-## and draw nothing.
+## A bolt is shown by uploading two byte buffers with
+## [method RenderingServer.mesh_surface_update_vertex_region] and its attribute twin, so
+## showing a new bolt allocates nothing on the script side: [method show_encoded] takes
+## buffers encoded earlier (see [TimeArcBoltPool]), [method write] encodes into the ribbon's
+## own buffers first. Points a bolt does not use have width 0 and draw nothing.
 ##
 ## Vertex layout. Position: the point (s, a, b) in the bolt frame. [code]CUSTOM0[/code]: the
 ## unit tangent of the strand at the point (xyz) and the point's width (w). [code]COLOR[/code]:
@@ -21,24 +22,26 @@ const VERTICES: int = TimeArcBolt.MAX_POINTS * 2
 const INDICES: int = (TimeArcBolt.MAX_POINTS - 1) * 6
 ## Bytes of one vertex position.
 const POSITION_BYTES: int = 12
-## Bolt-frame box that holds every bolt, the whip overshoot and the bow.
-const BOUNDS: AABB = AABB(Vector3(-0.25, -0.9, -0.9), Vector3(1.6, 1.8, 1.8))
+## Bytes of the colour and [code]CUSTOM0[/code] of one vertex.
+const ATTRIBUTE_BYTES: int = 20
+## Offset of the colour inside the attributes of a vertex.
+const COLOR_OFFSET: int = 0
+## Offset of [code]CUSTOM0[/code] inside the attributes of a vertex.
+const CUSTOM_OFFSET: int = 4
+## Size of a buffer of vertex positions.
+const VERTEX_BUFFER_BYTES: int = VERTICES * POSITION_BYTES
+## Size of a buffer of vertex attributes.
+const ATTRIBUTE_BUFFER_BYTES: int = VERTICES * ATTRIBUTE_BYTES
+## Bolt-frame box that holds every bolt, the whip overshoot, the grips of a short arc and
+## the bow.
+const BOUNDS: AABB = AABB(Vector3(-0.6, -1.2, -1.2), Vector3(2.2, 2.4, 2.4))
 
 ## The mesh. Its only surface has no material: [TimeArc] overrides it with the shared one.
 var mesh: ArrayMesh = ArrayMesh.new()
-## Bytes between two vertices in [member attribute_bytes].
-var attribute_stride: int = 0
-## Offset of the colour inside a vertex of [member attribute_bytes].
-var color_offset: int = 0
-## Offset of [code]CUSTOM0[/code] inside a vertex of [member attribute_bytes].
-var custom_offset: int = 0
-## Positions of all vertices as uploaded last.
+## Positions of all vertices as encoded by the last [method write].
 var vertex_bytes: PackedByteArray = PackedByteArray()
-## Colour and [code]CUSTOM0[/code] of all vertices as uploaded last.
+## Colour and [code]CUSTOM0[/code] of all vertices as encoded by the last [method write].
 var attribute_bytes: PackedByteArray = PackedByteArray()
-
-## Points written by the last [method write]; points past the new count are zeroed.
-var _written_points: int = 0
 
 
 func _init() -> void:
@@ -71,27 +74,53 @@ func _init() -> void:
 	)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	mesh.custom_aabb = BOUNDS
-	var format: int = mesh.surface_get_format(0)
-	attribute_stride = RenderingServer.mesh_surface_get_format_attribute_stride(format, VERTICES)
-	color_offset = RenderingServer.mesh_surface_get_format_offset(
-		format, VERTICES, Mesh.ARRAY_COLOR
-	)
-	custom_offset = RenderingServer.mesh_surface_get_format_offset(
-		format, VERTICES, Mesh.ARRAY_CUSTOM0
-	)
-	vertex_bytes.resize(VERTICES * POSITION_BYTES)
-	attribute_bytes.resize(VERTICES * attribute_stride)
 
 
-## Shows [param bolt]: encodes its strands and uploads both buffers.
+## Shows a bolt encoded earlier with [method encode]. Both buffers must have the sizes
+## [constant VERTEX_BUFFER_BYTES] and [constant ATTRIBUTE_BUFFER_BYTES].
+func show_encoded(positions: PackedByteArray, attributes: PackedByteArray) -> void:
+	var rid: RID = mesh.get_rid()
+	RenderingServer.mesh_surface_update_vertex_region(rid, 0, 0, positions)
+	RenderingServer.mesh_surface_update_attribute_region(rid, 0, 0, attributes)
+
+
+## Shows [param bolt]: encodes it into the ribbon's own buffers and uploads them.
 func write(bolt: TimeArcBolt) -> void:
-	var positions: PackedByteArray = vertex_bytes
-	var attributes: PackedByteArray = attribute_bytes
+	if vertex_bytes.is_empty():
+		vertex_bytes.resize(VERTEX_BUFFER_BYTES)
+		attribute_bytes.resize(ATTRIBUTE_BUFFER_BYTES)
+	encode(bolt, vertex_bytes, attribute_bytes)
+	show_encoded(vertex_bytes, attribute_bytes)
+
+
+## True when the surface of [member mesh] has the vertex layout this class encodes for.
+func layout_matches_mesh() -> bool:
+	var format: int = mesh.surface_get_format(0)
+	return (
+		RenderingServer.mesh_surface_get_format_vertex_stride(format, VERTICES) == POSITION_BYTES
+		and (
+			RenderingServer.mesh_surface_get_format_attribute_stride(format, VERTICES)
+			== ATTRIBUTE_BYTES
+		)
+		and (
+			RenderingServer.mesh_surface_get_format_offset(format, VERTICES, Mesh.ARRAY_COLOR)
+			== COLOR_OFFSET
+		)
+		and (
+			RenderingServer.mesh_surface_get_format_offset(format, VERTICES, Mesh.ARRAY_CUSTOM0)
+			== CUSTOM_OFFSET
+		)
+	)
+
+
+## Encodes [param bolt] into [param positions] and [param attributes], which must have the
+## sizes [constant VERTEX_BUFFER_BYTES] and [constant ATTRIBUTE_BUFFER_BYTES]. Every vertex
+## past the bolt's last point gets width 0.
+static func encode(
+	bolt: TimeArcBolt, positions: PackedByteArray, attributes: PackedByteArray
+) -> void:
 	var points: PackedVector3Array = bolt.points
 	var widths: PackedFloat32Array = bolt.widths
-	var stride: int = attribute_stride
-	var to_color: int = color_offset
-	var to_custom: int = custom_offset
 	for strand: int in bolt.strand_count:
 		var first: int = bolt.strand_first[strand]
 		var last: int = first + bolt.strand_size[strand] - 1
@@ -102,69 +131,43 @@ func write(bolt: TimeArcBolt) -> void:
 			var p: Vector3 = points[i]
 			var t: Vector3 = (points[mini(i + 1, last)] - points[maxi(i - 1, first)]).normalized()
 			var w: float = widths[i]
-			var at: int = i * POSITION_BYTES * 2
-			positions.encode_float(at, p.x)
-			positions.encode_float(at + 4, p.y)
-			positions.encode_float(at + 8, p.z)
-			positions.encode_float(at + 12, p.x)
-			positions.encode_float(at + 16, p.y)
-			positions.encode_float(at + 20, p.z)
-			at = i * stride * 2
-			attributes.encode_u32(at + to_color, packed)
-			attributes.encode_float(at + to_custom, t.x)
-			attributes.encode_float(at + to_custom + 4, t.y)
-			attributes.encode_float(at + to_custom + 8, t.z)
-			attributes.encode_float(at + to_custom + 12, w)
-			at += stride
-			attributes.encode_u32(at + to_color, packed)
-			attributes.encode_float(at + to_custom, t.x)
-			attributes.encode_float(at + to_custom + 4, t.y)
-			attributes.encode_float(at + to_custom + 8, t.z)
-			attributes.encode_float(at + to_custom + 12, w)
-	for i: int in range(bolt.point_count, _written_points):
-		var at: int = i * stride * 2 + to_custom + 12
-		attributes.encode_float(at, 0.0)
-		attributes.encode_float(at + stride, 0.0)
-	_written_points = bolt.point_count
-	var rid: RID = mesh.get_rid()
-	RenderingServer.mesh_surface_update_vertex_region(rid, 0, 0, positions)
-	RenderingServer.mesh_surface_update_attribute_region(rid, 0, 0, attributes)
+			for twin: int in 2:
+				var at: int = (i * 2 + twin) * POSITION_BYTES
+				positions.encode_float(at, p.x)
+				positions.encode_float(at + 4, p.y)
+				positions.encode_float(at + 8, p.z)
+				at = (i * 2 + twin) * ATTRIBUTE_BYTES
+				attributes.encode_u32(at + COLOR_OFFSET, packed)
+				attributes.encode_float(at + CUSTOM_OFFSET, t.x)
+				attributes.encode_float(at + CUSTOM_OFFSET + 4, t.y)
+				attributes.encode_float(at + CUSTOM_OFFSET + 8, t.z)
+				attributes.encode_float(at + CUSTOM_OFFSET + 12, w)
+	for vertex: int in range(bolt.point_count * 2, VERTICES):
+		attributes.encode_float(vertex * ATTRIBUTE_BYTES + CUSTOM_OFFSET + 12, 0.0)
 
 
-## Hides the ribbon: every point gets width 0.
-func clear() -> void:
-	for i: int in _written_points:
-		var at: int = i * attribute_stride * 2 + custom_offset + 12
-		attribute_bytes.encode_float(at, 0.0)
-		attribute_bytes.encode_float(at + attribute_stride, 0.0)
-	_written_points = 0
-	RenderingServer.mesh_surface_update_attribute_region(mesh.get_rid(), 0, 0, attribute_bytes)
-
-
-## Position of vertex [param vertex] as written last (for tests).
-func vertex_position(vertex: int) -> Vector3:
+## Position of vertex [param vertex] in [param positions].
+static func decode_position(positions: PackedByteArray, vertex: int) -> Vector3:
 	var at: int = vertex * POSITION_BYTES
 	return Vector3(
-		vertex_bytes.decode_float(at),
-		vertex_bytes.decode_float(at + 4),
-		vertex_bytes.decode_float(at + 8)
+		positions.decode_float(at), positions.decode_float(at + 4), positions.decode_float(at + 8)
 	)
 
 
-## Tangent (xyz) and width (w) of vertex [param vertex] as written last (for tests).
-func vertex_custom(vertex: int) -> Vector4:
-	var at: int = vertex * attribute_stride + custom_offset
+## Tangent (xyz) and width (w) of vertex [param vertex] in [param attributes].
+static func decode_custom(attributes: PackedByteArray, vertex: int) -> Vector4:
+	var at: int = vertex * ATTRIBUTE_BYTES + CUSTOM_OFFSET
 	return Vector4(
-		attribute_bytes.decode_float(at),
-		attribute_bytes.decode_float(at + 4),
-		attribute_bytes.decode_float(at + 8),
-		attribute_bytes.decode_float(at + 12)
+		attributes.decode_float(at),
+		attributes.decode_float(at + 4),
+		attributes.decode_float(at + 8),
+		attributes.decode_float(at + 12)
 	)
 
 
-## Packed strand values of vertex [param vertex] as written last (for tests).
-func vertex_strand(vertex: int) -> int:
-	return attribute_bytes.decode_u32(vertex * attribute_stride + color_offset)
+## Packed strand values of vertex [param vertex] in [param attributes].
+static func decode_strand(attributes: PackedByteArray, vertex: int) -> int:
+	return attributes.decode_u32(vertex * ATTRIBUTE_BYTES + COLOR_OFFSET)
 
 
 ## The 8-bit colour of a strand as one little-endian integer: intensity in the red byte, the

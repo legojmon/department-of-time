@@ -33,7 +33,7 @@ const RELEASE_SECONDS: float = 0.12
 ## How far past the port the tip whips, as a share of the arc's length.
 const OVERSHOOT: float = 0.08
 ## Share of [constant LATCH_SECONDS] at which the tip is furthest out.
-const OVERSHOOT_AT: float = 0.68
+const OVERSHOOT_AT: float = 0.72
 ## Bolts per second, slowest and fastest. Each interval is drawn between the two.
 const RESEED_HZ_MIN: float = 20.0
 const RESEED_HZ_MAX: float = 30.0
@@ -43,13 +43,15 @@ const CHARGE_DOWN_SECONDS: float = 0.3
 ## Transfer pulses that reach the end of the bolt per second at full charge.
 const PULSE_HZ: float = 5.0
 ## Brightness while latching, on the frame the tip settles, and while held.
-const LATCH_ENERGY: float = 1.35
-const FLASH_ENERGY: float = 2.4
+const LATCH_ENERGY: float = 1.15
+const FLASH_ENERGY: float = 1.9
 const HELD_ENERGY: float = 1.0
 ## Brightness the charge adds at full transfer.
-const TRANSFER_ENERGY: float = 0.55
+const TRANSFER_ENERGY: float = 0.3
 ## Seconds for the contact flash to fall to 1/e.
 const FLASH_DECAY_SECONDS: float = 0.07
+## Brightness steps per second of the flicker between two bolts.
+const FLICKER_HZ: float = 48.0
 
 ## Current state.
 var state: State = State.IDLE
@@ -64,6 +66,10 @@ var charge: float = 0.0
 var flash: float = 0.0
 ## Counts transfer pulses that reached the end of the bolt, with the fraction of the next one.
 var pulse_phase: float = 0.0
+## Counts flicker steps; branches change brightness whenever it passes a whole number.
+var flicker_tick: float = 0.0
+## 1 when the whip starts, falling to 0 on contact: how much further the bolt bows.
+var whip: float = 0.0
 ## Seed of the bolt to show now.
 var bolt_seed: int = 0
 ## How hard the current bolt crackles, 0..1, drawn anew for every bolt.
@@ -74,7 +80,6 @@ var bolt_index: int = 0
 var pulses_landed: int = 0
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _base_seed: int = 0
 var _state_seconds: float = 0.0
 var _reseed_in: float = 0.0
 var _transfer_wanted: bool = false
@@ -85,7 +90,6 @@ var _release_energy: float = 1.0
 ## Starts the whip towards the port from any state. [param arc_seed] fixes every random choice
 ## of the run.
 func begin(arc_seed: int) -> void:
-	_base_seed = arc_seed
 	_rng.seed = arc_seed
 	state = State.LATCHING
 	_state_seconds = 0.0
@@ -93,10 +97,12 @@ func begin(arc_seed: int) -> void:
 	charge = 0.0
 	flash = 0.0
 	pulse_phase = 0.0
+	flicker_tick = 0.0
 	pulses_landed = 0
 	bolt_index = 0
 	_reseed_in = 0.0
 	reach = 0.0
+	whip = 1.0
 	energy = LATCH_ENERGY
 
 
@@ -130,6 +136,7 @@ func cut() -> void:
 	state = State.IDLE
 	_transfer_wanted = false
 	reach = 0.0
+	whip = 0.0
 	energy = 0.0
 	charge = 0.0
 	flash = 0.0
@@ -159,6 +166,7 @@ func advance(delta: float) -> int:
 		return EVENT_ENDED
 	else:
 		flash *= exp(-step / FLASH_DECAY_SECONDS)
+	flicker_tick += step * FLICKER_HZ
 	_advance_charge(step)
 	events |= _advance_pulses(step)
 	_reseed_in -= step
@@ -174,7 +182,7 @@ static func latch_reach(seconds: float) -> float:
 	var t: float = clampf(seconds / LATCH_SECONDS, 0.0, 1.0)
 	if t < OVERSHOOT_AT:
 		var out: float = 1.0 - t / OVERSHOOT_AT
-		return (1.0 + OVERSHOOT) * (1.0 - out * out * out)
+		return (1.0 + OVERSHOOT) * (1.0 - out * out)
 	return 1.0 + OVERSHOOT * (1.0 - smoothstep(OVERSHOOT_AT, 1.0, t))
 
 
@@ -196,7 +204,7 @@ func _advance_pulses(step: float) -> int:
 
 func _reseed() -> void:
 	bolt_index += 1
-	bolt_seed = hash(Vector2i(_base_seed, bolt_index))
+	bolt_seed = _rng.randi()
 	strength = _rng.randf()
 	# After a long frame the next bolt is still a whole interval away: never two in one step.
 	_reseed_in = 1.0 / _rng.randf_range(RESEED_HZ_MIN, RESEED_HZ_MAX)
@@ -206,14 +214,17 @@ func _update_shape() -> void:
 	match state:
 		State.LATCHING:
 			reach = latch_reach(_state_seconds)
+			whip = 1.0 - clampf(_state_seconds / LATCH_SECONDS, 0.0, 1.0)
 			energy = LATCH_ENERGY
 		State.RELEASE:
 			var t: float = clampf(_state_seconds / RELEASE_SECONDS, 0.0, 1.0)
 			var left: float = 1.0 - t
 			reach = _release_reach * left * left
+			whip = t
 			energy = _release_energy * left
 		_:
 			reach = 1.0
+			whip = 0.0
 			var flicker: float = lerpf(0.82, 1.0, strength)
 			energy = (HELD_ENERGY + TRANSFER_ENERGY * charge) * flicker
 			energy += (FLASH_ENERGY - HELD_ENERGY) * flash

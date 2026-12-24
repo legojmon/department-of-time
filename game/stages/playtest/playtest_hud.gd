@@ -94,9 +94,8 @@ func _process(_delta: float) -> void:
 	if _readout.visible:
 		_readout.text = "%d fps\n%s" % [Engine.get_frames_per_second(), _extra]
 	_start.visible = show_capture_hint and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	var middle: Vector2 = _root.size * 0.5
-	_spoken.position = Vector2(middle.x, _root.size.y - 70.0 - _slip.risen())
-	_lesson.position = Vector2(middle.x, _root.size.y - 118.0 - _slip.risen())
+	_spoken.position = Vector2(_foot_x(), _root.size.y - 70.0 - _slip.risen())
+	_lesson.position = Vector2(_foot_x(), _root.size.y - 118.0 - _slip.risen())
 	if _player == null:
 		return
 	_update_focus()
@@ -177,14 +176,17 @@ func _on_reset_hold(progress: float) -> void:
 	_sight.resetting = progress
 
 
+## Middle of everything printed at the foot of the picture: left of the T-01 and the hand.
+func _foot_x() -> float:
+	return MARGIN + TransferSlip.EXTENT.x * 0.5
+
+
 func _lay_out() -> void:
 	var middle: Vector2 = (_root.size * 0.5).round()
 	_order.position = Vector2(MARGIN, MARGIN)
 	_sight.position = middle
 	_tag.position = middle + TAG_AT
-	_slip.position = Vector2(
-		middle.x - TransferSlip.EXTENT.x * 0.5, _root.size.y - TransferSlip.EXTENT.y - 34.0
-	)
+	_slip.position = Vector2(MARGIN, _root.size.y - TransferSlip.EXTENT.y - 34.0)
 	_sheet.position = middle
 	_manual.position = middle
 	_readout.position = Vector2(MARGIN, 150.0)

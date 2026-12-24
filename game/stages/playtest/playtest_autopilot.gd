@@ -89,10 +89,7 @@ func _play() -> void:
 	_check("holding F starts a transfer", tool.is_transferring())
 	_check(
 		"both arcs hold their ports while time moves",
-		(
-			_room.arcs.arc(T01Tool.SIDE_PAST).is_holding()
-			and _room.arcs.arc(T01Tool.SIDE_FUTURE).is_holding()
-		)
+		_room.arcs.is_holding(T01Tool.SIDE_PAST) and _room.arcs.is_holding(T01Tool.SIDE_FUTURE)
 	)
 	await _shot("05_transferring")
 	var waited: float = 0.0

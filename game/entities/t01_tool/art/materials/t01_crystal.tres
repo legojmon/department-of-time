@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://tcdmhblnhxh"]
+
+[ext_resource type="Shader" path="res://entities/t01_tool/art/crystal.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "t01_crystal"
+shader = ExtResource("1_shader")

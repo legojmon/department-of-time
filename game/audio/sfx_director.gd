@@ -288,12 +288,11 @@ func _process(_delta: float) -> void:
 	if _arcs == null or not is_instance_valid(_arcs):
 		return
 	for side: int in 2:
-		var arc: TimeArc = _arcs.arc(side)
-		var holding: bool = arc.is_holding()
+		var holding: bool = _arcs.is_holding(side)
 		_held[side].wanted = (0.6 + 0.4 * rate) if holding and not _missed[side] else 0.0
-		_held[side].global_position = _muzzle(side).lerp(arc.target_point, 0.4)
+		_held[side].global_position = _muzzle(side).lerp(_arcs.end_point(side), 0.4)
 		if _was_holding[side] and not holding and not _missed[side]:
-			play_at(&"arc_release", arc.target_point)
+			play_at(&"arc_release", _arcs.end_point(side))
 		_was_holding[side] = holding
 
 

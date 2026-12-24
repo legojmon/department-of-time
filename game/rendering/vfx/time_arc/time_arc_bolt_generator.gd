@@ -10,8 +10,20 @@ extends RefCounted
 
 ## Brightness of the second main strand.
 const SECOND_MAIN_INTENSITY: float = 0.7
-## Share of the main strand, from each end, that no branch forks from.
-const BRANCH_FREE_ENDS: float = 0.1
+## Share of the main strand next to the muzzle that no branch forks from, so the bolt leaves
+## the crystal tip as one line. Short: branches leave the bolt everywhere, the stretch next
+## to the muzzle included (the ribbon shader lays a bolt out evenly on the screen, so a fork
+## near a first-person camera is no larger than one at the port).
+const BRANCH_FREE_START: float = 0.07
+## The first branch always forks within this share of the main strand from the muzzle.
+const FIRST_BRANCH_WITHIN: float = 0.33
+## Every midpoint moves by at least this share of its level's offset, so a strand never has
+## a straight stretch where a kink was due.
+const MIN_KINK: float = 0.5
+## Share of the main strand next to the port that no branch forks from.
+const BRANCH_FREE_END: float = 0.06
+## No branch reaches further along the arc than this, or further back than 1 minus this.
+const BRANCH_LIMIT: float = 0.97
 ## Width of a strand's tip as a share of the width at its root.
 const TIP_WIDTH: float = 0.3
 ## Width of a twig as a share of the width of its branch.
@@ -38,34 +50,44 @@ func generate(
 	_rng.seed = bolt_seed
 	var length: float = maxf(length_m, 0.05)
 	var k: float = clampf(charge, 0.0, 1.0)
-	var levels: int = style.main_levels_for(length)
-	var amplitude: float = minf(style.displacement, style.max_displacement_metres / length)
-	_add_main(bolt, levels, Vector2(amplitude, style.roughness), Vector2(1.0, 1.0))
-	if k >= style.second_main_charge:
-		_add_main(
-			bolt,
-			levels,
-			Vector2(amplitude * 0.8, style.roughness),
-			Vector2(style.second_main_width, SECOND_MAIN_INTENSITY)
-		)
-	_add_branches(bolt, style, length, k)
-	_add_grips(bolt, style, length, k)
-
-
-## Adds a strand from (0, 0, 0) to (1, 0, 0) with 2^[param levels] segments. [param rough] is
-## (first offset, roughness); [param look] is (width, intensity).
-func _add_main(bolt: TimeArcBolt, levels: int, rough: Vector2, look: Vector2) -> void:
-	var segments: int = 1 << levels
-	var first: int = bolt.begin_strand(TimeArcBolt.Kind.MAIN, look.y, _rng.randf(), segments + 1)
-	if first < 0:
-		return
+	var amplitude: float = style.displacement * style.lateral_fit(length)
+	var ends: Vector2 = Vector2(style.muzzle_taper, style.port_taper)
+	var segments: int = 1 << style.main_levels
+	var first: int = bolt.begin_strand(TimeArcBolt.Kind.MAIN, 1.0, _rng.randf(), segments + 1)
 	var points: PackedVector3Array = bolt.points
 	points[first] = Vector3.ZERO
 	points[first + segments] = Vector3(1.0, 0.0, 0.0)
 	_side_u = _AXIS_A
 	_side_v = _AXIS_B
-	_displace(points, first, segments, rough)
-	bolt.taper(bolt.strand_count - 1, look.x, look.x)
+	_displace(points, first, segments, Vector2(amplitude, style.roughness), ends)
+	bolt.taper(0, 1.0, 1.0)
+	if k >= style.second_main_charge:
+		_add_second_main(bolt, style, amplitude * style.second_main_stray, ends)
+	_add_branches(bolt, style, length, k)
+	_add_grips(bolt, style, length, k)
+
+
+## Adds a thinner main strand that braids along the first: the first strand's points plus a
+## wander of its own of at most [param stray] at the first level.
+func _add_second_main(
+	bolt: TimeArcBolt, style: TimeArcBoltStyle, stray: float, ends: Vector2
+) -> void:
+	var segments: int = bolt.strand_size[0] - 1
+	var first: int = bolt.begin_strand(
+		TimeArcBolt.Kind.MAIN, SECOND_MAIN_INTENSITY, _rng.randf(), segments + 1
+	)
+	if first < 0:
+		return
+	var points: PackedVector3Array = bolt.points
+	points[first] = Vector3.ZERO
+	points[first + segments] = Vector3.ZERO
+	_side_u = _AXIS_A
+	_side_v = _AXIS_B
+	_displace(points, first, segments, Vector2(stray, 0.62), ends)
+	var main_first: int = bolt.strand_first[0]
+	for i: int in segments + 1:
+		points[first + i] += points[main_first + i]
+	bolt.taper(bolt.strand_count - 1, style.second_main_width, style.second_main_width)
 
 
 func _add_branches(bolt: TimeArcBolt, style: TimeArcBoltStyle, length: float, k: float) -> void:
@@ -74,11 +96,21 @@ func _add_branches(bolt: TimeArcBolt, style: TimeArcBoltStyle, length: float, k:
 	var count: int = _rng.randi_range(count_range.x, count_range.y)
 	var main_first: int = bolt.strand_first[0]
 	var main_segments: int = bolt.strand_size[0] - 1
-	var margin: int = maxi(int(float(main_segments) * BRANCH_FREE_ENDS), 1)
+	var first_root: int = maxi(int(float(main_segments) * BRANCH_FREE_START), 1)
+	var last_root: int = main_segments - maxi(int(float(main_segments) * BRANCH_FREE_END), 1)
 	var max_share: float = style.max_branch_metres / length
 	var points: PackedVector3Array = bolt.points
-	for _branch: int in count:
-		var root_index: int = main_first + _rng.randi_range(margin, main_segments - margin)
+	var first_within: int = maxi(int(float(main_segments) * FIRST_BRANCH_WITHIN), first_root)
+	for branch_number: int in count:
+		# One branch per stretch of the strand, so they spread along its whole length; the
+		# first stretch ends within FIRST_BRANCH_WITHIN of the muzzle.
+		var from_root: int = first_root
+		var to_root: int = first_within
+		if branch_number > 0:
+			var rest: float = float(last_root - first_within) / float(count - 1)
+			from_root = first_within + 1 + int(rest * float(branch_number - 1))
+			to_root = maxi(first_within + int(rest * float(branch_number)), from_root)
+		var root_index: int = main_first + _rng.randi_range(from_root, mini(to_root, last_root))
 		var tangent: Vector3 = (points[root_index + 1] - points[root_index - 1]).normalized()
 		if _rng.randf() < style.backward_branches:
 			tangent = -tangent
@@ -87,6 +119,11 @@ func _add_branches(bolt: TimeArcBolt, style: TimeArcBoltStyle, length: float, k:
 			_rng.randf_range(style.branch_length.x, style.branch_length.y), max_share
 		)
 		var reach: Vector3 = _cone(tangent, angle) * share
+		var tip_along: float = points[root_index].x + reach.x
+		if tip_along > BRANCH_LIMIT or tip_along < 1.0 - BRANCH_LIMIT:
+			# It would run on past the port and into the target, or back past the muzzle and
+			# into the tool: fork the other way instead.
+			reach.x = -reach.x
 		var intensity: float = _rng.randf_range(0.55, 0.9)
 		var branch: int = _add_fork(
 			bolt,
@@ -129,7 +166,7 @@ func _add_grips(bolt: TimeArcBolt, style: TimeArcBoltStyle, length: float, k: fl
 		# around the port instead of diving into it.
 		var dir: Vector3 = _around_axis(_rng.randf_range(-0.45, 0.1))
 		var metres: float = _rng.randf_range(style.grip_metres.x, style.grip_metres.y)
-		var look: Vector3 = Vector3(GRIP_WIDTH, _rng.randf_range(0.6, 0.95), 0.3)
+		var look: Vector3 = Vector3(GRIP_WIDTH, _rng.randf_range(0.6, 0.95), 0.16)
 		if _add_fork(bolt, TimeArcBolt.Kind.GRIP, port, dir * (metres / length), levels, look) < 0:
 			return
 	for _grip: int in _rng.randi_range(style.muzzle_grips.x, style.muzzle_grips.y):
@@ -163,16 +200,20 @@ func _add_fork(
 	if span > TimeArcBolt.MIN_LENGTH:
 		_side_u = _perpendicular(reach / span)
 		_side_v = (reach / span).cross(_side_u)
-	_displace(points, first, segments, Vector2(look.z * span, 0.55))
+	_displace(points, first, segments, Vector2(look.z * span, 0.55), Vector2.ZERO)
 	var strand: int = bolt.strand_count - 1
 	bolt.taper(strand, look.x, look.x * TIP_WIDTH)
 	return strand
 
 
 ## Midpoint displacement of the [param segments] + 1 points from [param first] on: the end
-## points stay, every midpoint moves sideways by up to the current offset, and the offset
-## shrinks each level. [param rough] is (first offset, factor per level).
-func _displace(points: PackedVector3Array, first: int, segments: int, rough: Vector2) -> void:
+## points stay, every midpoint moves sideways by [constant MIN_KINK] to 1 times the current
+## offset, and the offset shrinks each level. [param rough] is (first offset, factor per
+## level). [param ends] is the share of the strand, from its start (x) and before its end
+## (y), over which the offsets fade in and out; 0 means no fade.
+func _displace(
+	points: PackedVector3Array, first: int, segments: int, rough: Vector2, ends: Vector2
+) -> void:
 	var rng: RandomNumberGenerator = _rng
 	var side_u: Vector3 = _side_u
 	var side_v: Vector3 = _side_v
@@ -183,10 +224,20 @@ func _displace(points: PackedVector3Array, first: int, segments: int, rough: Vec
 		var half: int = step >> 1
 		var i: int = first + half
 		while i < last:
+			var along: float = float(i - first) / float(segments)
+			var reach: float = offset
+			if ends.x > 0.0:
+				reach *= smoothstep(0.0, ends.x, along)
+			if ends.y > 0.0:
+				reach *= smoothstep(0.0, ends.y, 1.0 - along)
+			# A direction and a size, not two independent offsets: those are near zero too
+			# often, and a midpoint that does not move leaves a straight stretch.
+			var turn: float = rng.randf() * TAU
+			var size: float = reach * rng.randf_range(MIN_KINK, 1.0)
 			points[i] = (
 				(points[i - half] + points[i + half]) * 0.5
-				+ side_u * rng.randf_range(-offset, offset)
-				+ side_v * rng.randf_range(-offset, offset)
+				+ side_u * (cos(turn) * size)
+				+ side_v * (sin(turn) * size)
 			)
 			i += step
 		offset *= rough.y

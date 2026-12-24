@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://mo4p66wma082"]
+
+[ext_resource type="Shader" path="res://entities/t01_tool/art/barcode.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "t01_barcode"
+shader = ExtResource("1_shader")

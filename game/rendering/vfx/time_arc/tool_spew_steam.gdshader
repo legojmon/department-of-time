@@ -8,7 +8,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled, specul
 /** Colour of the steam. */
 uniform vec3 tint : source_color = vec3(0.86, 0.86, 0.86);
 /** Opacity of the thickest part of a fresh puff. */
-uniform float opacity : hint_range(0.0, 1.0) = 0.5;
+uniform float opacity : hint_range(0.0, 1.0) = 0.32;
 /** How much the puff is broken up by noise. */
 uniform float breakup : hint_range(0.0, 1.0) = 0.65;
 /** Share of the light from behind that passes through a puff. */
