@@ -40,6 +40,8 @@ const BUILDING_HEIGHTS: Dictionary[StringName, float] = {
 	&"bld_n": 11.3,
 }
 const BUILDING_DEPTH: float = 12.0
+## Metres at which a house changes to its plain copy ([code]<piece>_lod1[/code]).
+const BUILDING_LOD_DISTANCE: float = 46.0
 const NORTH_ROW: Array[StringName] = [&"bld_h", &"bld_e", &"bld_a", &"bld_m", &"bld_f"]
 const NORTH_EAST_ROW: Array[StringName] = [
 	&"bld_d", &"bld_b", &"bld_l", &"bld_h", &"bld_k", &"bld_j", &"bld_a", &"bld_e", &"bld_n"
@@ -130,7 +132,15 @@ func _side_row(
 
 func _building(piece: StringName, origin: Vector3, yaw: float, shadows: bool) -> void:
 	var xform: Transform3D = Transform3D(Basis(Vector3.UP, yaw), origin)
-	var placed: ExteriorRecords.Placement = batcher.add_single(piece, xform)
+	# Near by, the house with everything on it; across the street and in the wet road, the
+	# plain one. The visibility range is measured from the middle of the house.
+	var near: ExteriorRecords.Placement = batcher.add_single(
+		piece, xform, 0.0, BUILDING_LOD_DISTANCE, false
+	)
+	near.casts_shadow = shadows
+	var placed: ExteriorRecords.Placement = batcher.add_single(
+		StringName(piece + "_lod1"), xform, BUILDING_LOD_DISTANCE, 0.0, true
+	)
 	placed.casts_shadow = shadows
 	buildings.append(placed)
 	var width: float = BUILDINGS.get(piece, 30.0)
@@ -221,6 +231,8 @@ func _place_street_furniture() -> void:
 			)
 			var at: Vector3 = Vector3(tree_x, kerb, side_sign * (half + 1.6))
 			batcher.add(&"street_tree", Transform3D(turn, at))
+			var litter: StringName = &"leaf_litter_a" if index % 2 == 0 else &"leaf_litter_b"
+			batcher.add(litter, Transform3D(Basis(Vector3.UP, turn.get_euler().y), at))
 	# The bus stop west of the Bureau, with its shelter roof.
 	var stop: Vector3 = Vector3(-27.0, kerb, -half - 1.7)
 	batcher.add(&"bus_stop", Transform3D(Basis.IDENTITY, stop))

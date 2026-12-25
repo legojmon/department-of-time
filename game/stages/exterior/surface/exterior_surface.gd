@@ -65,6 +65,11 @@ func _ready() -> void:
 	var paving: ShaderMaterial = ExteriorKit.mono_material()
 	paving.set_shader_parameter(&"paver_size", 0.5)
 	paving.set_shader_parameter(&"wetness", 0.8)
+	paving.set_shader_parameter(&"plain_layer", 0)
+	paving.set_shader_parameter(&"shop_glow", Vector2(SurfacePlan.BUILDING_LINE, 1.0))
+	mono.set_shader_parameter(&"sky_gloss", 1.0)
+	for material: ShaderMaterial in [mono, mirrored, paving]:
+		material.set_shader_parameter(&"street_light", Vector3(0.72, 0.16, 0.3))
 	for material: ShaderMaterial in [mono, mirrored, paving]:
 		for key: StringName in shared:
 			material.set_shader_parameter(key, shared[key])
@@ -95,7 +100,12 @@ func _ready() -> void:
 	add_child(SurfaceAtmosphere.light_shafts(pool, 5, 1647))
 	_stats[&"draw_nodes"] = _layout.batcher.draw_count() + 8
 	_stats[&"instances"] = _layout.batcher.instance_count()
-	_stats[&"triangles"] = _layout.batcher.triangle_count(_kit)
+	# The most that is shown from anywhere along the avenue.
+	var most: int = 0
+	for step: int in range(-9, 10):
+		var eye: Vector3 = Vector3(step * 10.0, 1.6, 0.0)
+		most = maxi(most, _layout.batcher.triangle_count_from(_kit, eye))
+	_stats[&"triangles"] = most
 	_stats[&"figures"] = _crowd.figures.size()
 	_stats[&"figures_on_crossing"] = _crowd.on_main_crossing
 	_stats[&"vehicles"] = _crowd.vehicles.size()

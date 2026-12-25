@@ -52,7 +52,7 @@ func _ready() -> void:
 	add_child(shaft)
 	_build_cage()
 	_quality = PlaytestRoom._quality_from_arguments()
-	_apply_quality()
+	PlaytestDressing.sharpen(get_viewport(), _quality, Viewport.MSAA_2X)
 	player = PLAYER_SCENE.instantiate() as PlayerController
 	player.name = "Player"
 	add_child(player)
@@ -136,19 +136,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_auto_start = INF
 		call_cage()
 		get_viewport().set_input_as_handled()
-
-
-## The shaft has no shadows, fog volumes or screen effects to turn off: the presets only
-## choose how sharply it is drawn. Its thin gratings need the edge smoothing.
-func _apply_quality() -> void:
-	var viewport: Viewport = get_viewport()
-	var scales: Array[float] = [0.67, 0.85, 1.0]
-	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-	viewport.scaling_3d_scale = scales[_quality]
-	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
-	viewport.msaa_3d = (
-		Viewport.MSAA_2X if _quality == PlaytestDressing.Quality.HIGH else Viewport.MSAA_DISABLED
-	)
 
 
 ## An open-topped cage of glass on a steel frame, hanging from four cables: a moving floor
@@ -250,6 +237,9 @@ func _run() -> void:
 	await _seconds(0.6)
 	await _shot("02_looking_down_from_b1")
 	var top_saturation: float = _view_saturation()
+	# Twice the speed in steps of the same length: the ride is the same, the wait is halved.
+	Engine.physics_ticks_per_second *= 2
+	Engine.time_scale = 2.0
 	call_cage()
 	var grounded_ticks: int = 0
 	var ticks: int = 0
@@ -365,4 +355,4 @@ func _finish() -> void:
 
 func _apply_tier(tier: int) -> void:
 	_quality = tier as PlaytestDressing.Quality
-	_apply_quality()
+	PlaytestDressing.sharpen(get_viewport(), _quality, Viewport.MSAA_2X)

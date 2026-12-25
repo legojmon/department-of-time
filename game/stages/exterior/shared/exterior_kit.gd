@@ -9,6 +9,10 @@ extends RefCounted
 
 const DETAIL_TEXTURE: String = "res://assets/materials/concrete_cast/concrete_cast_albedo.jpg"
 const NOISE_TEXTURE: String = "res://stages/exterior/kit/textures/ext_noise.png"
+## Eight tiling surfaces as an array, and the sheet of signs, posters and lit rooms. Both are baked
+## by tools/blender/exterior/bake_street_textures.py.
+const SURFACE_TEXTURE: String = "res://stages/exterior/kit/textures/street_surfaces.webp"
+const SIGN_TEXTURE: String = "res://stages/exterior/kit/textures/street_signs.webp"
 const MONO_SHADER: String = "res://stages/exterior/shaders/exterior_mono.gdshader"
 const MIRROR_SHADER: String = "res://stages/exterior/shaders/exterior_mono_mirror.gdshader"
 ## Mean of the detail texture's green channel in linear light, measured once.
@@ -78,6 +82,8 @@ static func mono_material(mirrored: bool = false) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = load(MIRROR_SHADER if mirrored else MONO_SHADER) as Shader
 	material.set_shader_parameter(&"detail_tex", load(DETAIL_TEXTURE))
+	material.set_shader_parameter(&"surface_tex", load(SURFACE_TEXTURE))
+	material.set_shader_parameter(&"sign_tex", load(SIGN_TEXTURE))
 	material.set_shader_parameter(&"detail_mean", DETAIL_MEAN)
 	material.set_shader_parameter(&"sun_noise", load(NOISE_TEXTURE))
 	return material

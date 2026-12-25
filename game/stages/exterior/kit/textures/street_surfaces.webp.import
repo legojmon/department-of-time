@@ -1,0 +1,30 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://b0caygn6w2xo1"
+path.s3tc="res://.godot/imported/street_surfaces.webp-1f9fd16399154ec4f4f0e9f3f3158d9a.s3tc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://stages/exterior/kit/textures/street_surfaces.webp"
+dest_files=["res://.godot/imported/street_surfaces.webp-1f9fd16399154ec4f4f0e9f3f3158d9a.s3tc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/high_quality_mode=0
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=4
+slices/vertical=2

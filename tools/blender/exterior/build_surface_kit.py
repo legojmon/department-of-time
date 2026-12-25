@@ -17,175 +17,25 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from common import MeshBuilder, decimated_copy, export_glb, move, reset_scene, rot_x, rot_y, rot_z, scale  # noqa: E402
+from common import (MeshBuilder, decimated_copy, export_glb, move, picture_aspect, reset_scene, rot_x, rot_y,  # noqa: E402
+                    rot_z, scale, soften)
+from street_fronts import building, frame  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 OUT = os.path.join(REPO, "game", "stages", "exterior", "kit", "surface")
 
-SHOPS = ["새봄약국", "은하수다방", "솔밭이발관", "달빛사진관", "샛별전파사", "우리복덕방", "동백양복점", "글벗서점",
-         "맛나분식", "청운당구장", "꽃샘미용실", "오복식당", "별밭문구", "늘봄제과", "한마음의원", "고운세탁소",
-         "참맛정육점", "새한철물", "반달안경", "온누리여행사", "초원다방", "금잔디꽃집"]
-VERTICAL = ["약", "다방", "당구장", "이발", "사진", "분식", "의원", "여관", "서점", "세탁", "전파사", "안경"]
-
-
-# ------------------------------------------------------------------------------------------ buildings
-
-def vertical_sign(b: MeshBuilder, x: float, z0: float, word: str, rng: random.Random) -> None:
-    char_h = 0.62
-    height = len(word) * (char_h + 0.22) + 0.3
-    dark = rng.random() < 0.5
-    b.box((x, -0.62, z0 + height / 2), (0.24, 0.86, height), "sign_dark" if dark else "sign_light")
-    for bracket_z in (z0 + 0.25, z0 + height - 0.25):
-        b.box((x, -0.1, bracket_z), (0.05, 0.2, 0.05), "metal_dark")
-    for side in (-1, 1):
-        for i, ch in enumerate(word):
-            b.push(move(x + side * 0.125, -0.62, z0 + height - 0.45 - i * (char_h + 0.22)) @ rot_z(90 * side))
-            b.text(ch, char_h, "sign_light" if dark else "sign_dark", depth=0.012)
-            b.pop()
-
-
-def shop_sign(b: MeshBuilder, x0: float, x1: float, z: float, name: str, rng: random.Random) -> None:
-    width = x1 - x0 - 0.3
-    dark = rng.random() < 0.4
-    b.box(((x0 + x1) / 2, -0.12, z), (width, 0.2, 0.78), "sign_dark" if dark else "sign_light")
-    b.push(move((x0 + x1) / 2, -0.225, z))
-    text_h = min(0.5, width / (len(name) * 1.15))
-    b.text(name, text_h, "sign_light" if dark else "sign_dark", depth=0.02, spacing=1.15)
-    b.pop()
-
-
-def building(width: float, floors: int, depth: float, style: str, seed: int, rooftop: str = "tank",
-             clock: bool = False) -> MeshBuilder:
-    rng = random.Random(seed)
-    b = MeshBuilder()
-    wall = {"tile": "tile", "plaster": "plaster", "brick": "brick", "concrete": "concrete"}[style]
-    gf, fl = 3.9, 3.25
-    top = gf + floors * fl
-    hw = width / 2
-    # Shell: sides, back, roof; the front is a set-back plane behind piers and spandrels.
-    b.box((0, depth / 2 + 0.15, top / 2), (width, depth - 0.3, top), wall, 0.92, skip="yz",
-          mats={"Z": "roofing"})
-    b.poly([(-hw, 0.3, 0), (hw, 0.3, 0), (hw, 0.3, top), (-hw, 0.3, top)], "window_wall", 0.5)
-    # Parapet.
-    for cx, cy, sx, sy in ((0, 0.12, width, 0.24), (0, depth - 0.12, width, 0.24), (-hw + 0.12, depth / 2, 0.24, depth),
-                           (hw - 0.12, depth / 2, 0.24, depth)):
-        b.box((cx, cy, top + 0.45), (sx, sy, 0.9), wall, 0.95)
-    b.box((0, 0.1, top + 0.93), (width + 0.1, 0.34, 0.08), "concrete", 0.9)
-    # End piers run the full height.
-    pier = 0.55
-    for side in (-1, 1):
-        b.box((side * (hw - pier / 2), 0.15, top / 2), (pier, 0.3, top), wall)
-    # Upper floors.
-    bays = max(2, round((width - 2 * pier) / (3.4 if style != "plaster" else 2.6)))
-    bay_w = (width - 2 * pier) / bays
-    inner = 0.16 if style in ("tile", "concrete") else 0.5
-    for i in range(floors):
-        z0 = gf + i * fl
-        b.box((0, 0.15, z0 + 0.5), (width - 2 * pier, 0.3, 1.0), wall, 0.97)          # spandrel
-        b.box((0, 0.15, z0 + fl - 0.25), (width - 2 * pier, 0.3, 0.5), wall, 0.97)      # lintel band
-        b.box((0, -0.03, z0 + 1.0), (width - 2 * pier, 0.1, 0.07), "concrete", 0.85)    # sill
-        for k in range(bays):
-            xa = -hw + pier + k * bay_w
-            if k > 0:
-                b.box((xa, 0.15, z0 + 1.75), (inner, 0.3, 1.5), wall)
-            lit = rng.random() < 0.16
-            pane = "glass_lit" if lit else "glass"
-            b.poly([(xa + inner / 2, 0.24, z0 + 1.0), (xa + bay_w - inner / 2, 0.24, z0 + 1.0),
-                    (xa + bay_w - inner / 2, 0.24, z0 + 2.5), (xa + inner / 2, 0.24, z0 + 2.5)], pane,
-                   1.0 if lit else rng.uniform(0.6, 1.0))
-            b.box((xa + bay_w / 2, 0.21, z0 + 1.75), (0.05, 0.05, 1.5), "metal_dark")   # mullion
-            b.box((xa + bay_w / 2, 0.21, z0 + 2.05), (bay_w - inner, 0.05, 0.04), "metal_dark")
-            if rng.random() < 0.3:                                                          # drawn blind
-                drop = rng.uniform(0.4, 1.1)
-                b.poly([(xa + inner / 2, 0.2, z0 + 2.5 - drop), (xa + bay_w / 2 - 0.03, 0.2, z0 + 2.5 - drop),
-                        (xa + bay_w / 2 - 0.03, 0.2, z0 + 2.5), (xa + inner / 2, 0.2, z0 + 2.5)], "plaster", 0.8)
-        if style == "concrete":
-            for k in range(bays + 1):                                                       # vertical fins
-                b.box((-hw + pier + k * bay_w, -0.12, z0 + fl / 2), (0.14, 0.34, fl), "concrete", 0.9)
-    # Ground floor: shopfronts between piers.
-    shops = max(1, round(width / 6.0))
-    shop_w = (width - 2 * pier) / shops
-    b.box((0, 0.15, gf - 0.12), (width - 2 * pier, 0.3, 0.24), wall, 0.9)
-    names = rng.sample(SHOPS, shops)
-    for s in range(shops):
-        xa = -hw + pier + s * shop_w
-        xb = xa + shop_w
-        if s > 0:
-            b.box((xa, 0.15, gf / 2), (0.3, 0.3, gf), wall)
-        shop_sign(b, xa, xb, 3.25, names[s], rng)
-        door_x = xa + shop_w * rng.choice((0.25, 0.72))
-        b.box(((xa + xb) / 2, 0.2, 0.22), (shop_w - 0.3, 0.2, 0.44), "tile", 0.7)        # stall riser
-        b.poly([(xa + 0.2, 0.22, 0.44), (xb - 0.2, 0.22, 0.44), (xb - 0.2, 0.22, 2.8), (xa + 0.2, 0.22, 2.8)],
-               "glass", rng.uniform(0.7, 1.0))
-        b.box((door_x, 0.16, 1.1), (1.0, 0.1, 2.2), "metal_dark", 0.9)
-        b.poly([(door_x - 0.38, 0.1, 0.25), (door_x + 0.38, 0.1, 0.25), (door_x + 0.38, 0.1, 2.05),
-                (door_x - 0.38, 0.1, 2.05)], "glass", 0.8)
-        b.box((door_x + 0.3, 0.07, 1.1), (0.04, 0.05, 0.3), "chrome")
-        for x in (xa + 0.2, xb - 0.2):
-            b.box((x, 0.19, 1.6), (0.06, 0.08, 2.4), "metal_paint")
-        if rng.random() < 0.55:                                                            # awning
-            reach = rng.uniform(0.9, 1.4)
-            b.poly([(xa + 0.15, 0.0, 2.85), (xa + 0.15, -reach, 2.45), (xb - 0.15, -reach, 2.45),
-                    (xb - 0.15, 0.0, 2.85)], "awning", rng.uniform(0.7, 1.0))
-            b.poly([(xa + 0.15, -reach, 2.45), (xa + 0.15, -reach, 2.2), (xb - 0.15, -reach, 2.2),
-                    (xb - 0.15, -reach, 2.45)], "awning", 0.8)
-            b.poly([(xb - 0.15, 0.0, 2.85), (xb - 0.15, -reach, 2.45), (xa + 0.15, -reach, 2.45),
-                    (xa + 0.15, 0.0, 2.85)], "awning", 0.45)
-    # Vertical signs on piers.
-    for k in range(rng.randint(1, 2 + floors // 3)):
-        side_x = rng.choice((-hw + 0.3, hw - 0.3, -hw + pier + bay_w * rng.randint(1, max(1, bays - 1))))
-        vertical_sign(b, side_x, gf + 0.4 + rng.uniform(0, max(0.1, (floors - 2) * fl)), rng.choice(VERTICAL), rng)
-    # Rooftop.
-    if rooftop == "tank":
-        tx, ty = rng.uniform(-hw + 2, hw - 2), depth * 0.6
-        for dx in (-0.7, 0.7):
-            for dy in (-0.7, 0.7):
-                b.box((tx + dx, ty + dy, top + 0.6), (0.1, 0.1, 1.2), "metal_dark")
-        b.lathe([(1.1, top + 1.2), (1.15, top + 2.6), (0.9, top + 2.95), (0.0, top + 3.1)], "plaster", n=12, shade=0.85)
-        b.cyl((tx, ty, top + 1.19), (tx, ty, top + 1.2), 1.1, "plaster", n=12, shade=0.6)
-        # The lathe is built at the origin: shift its vertices to the tank position.
-        _shift_last_lathe(b, 12 * 3, tx, ty)
-        b.box((-hw + 2.2, depth - 2.4, top + 1.3), (3.2, 3.6, 2.6), wall, 0.9)          # stair bulkhead
-        b.box((-hw + 2.2, depth - 4.25, top + 1.0), (0.9, 0.06, 2.0), "metal_dark")
-    elif rooftop == "billboard":
-        bw = min(width - 2, 9.0)
-        for x in (-bw / 2 + 0.3, 0, bw / 2 - 0.3):
-            b.box((x, 0.9, top + 1.6), (0.12, 0.12, 3.2), "metal_dark")
-            b.poly([(x, 0.9, top + 2.8), (x, 2.6, top), (x + 0.08, 2.6, top), (x + 0.08, 0.9, top + 2.8)], "metal_dark")
-        b.box((0, 0.78, top + 3.0), (bw, 0.14, 2.6), "sign_light", 0.9)
-        b.push(move(0, 0.7, top + 3.0))
-        b.text(rng.choice(SHOPS), 1.3, "sign_dark", depth=0.03, spacing=1.1)
-        b.pop()
-    for _ in range(rng.randint(1, 2)):                                                     # antennas
-        ax, ay = rng.uniform(-hw + 1, hw - 1), rng.uniform(2, depth - 1)
-        b.cyl((ax, ay, top), (ax, ay, top + 3.4), 0.025, "metal_dark", n=4)
-        for i in range(4):
-            b.box((ax, ay, top + 2.2 + i * 0.3), (0.9 - i * 0.15, 0.02, 0.02), "metal_dark")
-    if clock:
-        tower_h = 9.0
-        b.box((0, 3.2, top + tower_h / 2), (6.4, 6.4, tower_h), wall, 0.95)
-        b.box((0, 3.2, top + tower_h + 0.2), (7.0, 7.0, 0.4), "concrete", 0.85)
-        b.push(move(0, -0.02, top + tower_h - 3.5))
-        clock_face(b, 2.5)
-        b.pop()
-    return b
-
-
-def _shift_last_lathe(b: MeshBuilder, quads: int, dx: float, dy: float) -> None:
-    """Moves the vertices of the lathe added before the last cylinder (helper for roof tanks)."""
-    cyl_verts = 12 * 4 + 12 * 2
-    start = len(b.verts) - cyl_verts - quads * 4
-    for i in range(start, len(b.verts) - cyl_verts):
-        x, y, z = b.verts[i]
-        b.verts[i] = (x + dx, y + dy, z)
-
-
 def clock_face(b: MeshBuilder, radius: float) -> None:
     """A clock in the XZ plane facing -Y, stopped at 16:47."""
     b.push(rot_x(90))
-    b.cyl((0, 0, -0.05), (0, 0, 0.18), radius + 0.25, "metal_dark", n=32)
-    b.cyl((0, 0, 0.18), (0, 0, 0.2), radius, "sign_light", n=32)
+    b.cyl((0, 0, -0.05), (0, 0, 0.18), radius + 0.25, "metal_dark", n=48)
+    b.cyl((0, 0, 0.18), (0, 0, 0.2), radius, "dial", n=48)
     b.pop()
+    for i in range(60):
+        if i % 5:
+            angle = math.radians(i * 6)
+            b.push(move(math.sin(angle) * (radius - 0.14), -0.205, math.cos(angle) * (radius - 0.14)) @ rot_y(math.degrees(angle)))
+            b.box((0, 0, 0), (0.025, 0.012, 0.12), "sign_dark")
+            b.pop()
     for i in range(12):
         angle = math.radians(i * 30)
         length = 0.5 if i % 3 == 0 else 0.28
@@ -237,10 +87,9 @@ def station() -> MeshBuilder:
     b.box((0, -4.15, 5.05), (bay_w * 4, 0.1, 0.25), "metal_dark")
     for x in (-bay_w * 2 + 0.3, bay_w * 2 - 0.3):
         b.cyl((x, -3.8, 0), (x, -3.8, 5.15), 0.16, "metal_dark", n=8)
-    b.push(move(0, -4.22, 5.9))
-    b.text("중 앙 역", 1.15, "sign_dark", depth=0.06, spacing=1.2)
-    b.pop()
-    b.box((0, -4.1, 5.95), (9.5, 0.12, 1.7), "sign_light", 0.9)
+    b.box((0, -4.1, 5.95), (9.5, 0.2, 1.7), "metal_dark", 1.0, skip="y")
+    b.picture("small:중앙역", -4.7, 4.7, 5.13, 6.77, -4.205, "print_lit")
+    frame(b, -4.75, 4.75, 5.1, 6.8, -4.21, 0.05, 0.05, "aluminium", 0.8)
     # Clock tower.
     tw, th = 10.0, 42.0
     b.box((0, tw / 2 - 0.8, th / 2), (tw, tw, th), "concrete", 0.97, skip="z")
@@ -290,7 +139,7 @@ def bureau_portal() -> MeshBuilder:
     b.box((0, -0.5, 0.45), (width + 1.0, 1.0, 0.9), "concrete_dark", 0.8)
     # Carved name above the recess.
     b.push(move(0, -0.02, rh + 3.9))
-    b.text("시간 관리국", 1.45, "concrete_dark", depth=0.0, shade=0.3, spacing=1.12)
+    b.text("시간 관리국", 1.45, "metal_dark", depth=0.14, shade=0.8, spacing=1.12)
     b.pop()
     b.box((0, -0.06, rh + 1.6), (rw + 6.0, 0.12, 0.12), "concrete_dark", 0.5)
     # Inside the recess: back wall glazing grid, canopy, revolving door.
@@ -411,6 +260,10 @@ def utility_pole() -> MeshBuilder:
     b.box((0, 0, 6.4), (0.5, 0.3, 0.3), "metal_dark")
     for i in range(6):
         b.box((0.17, 0, 1.2 + i * 0.4), (0.16, 0.03, 0.03), "metal_dark")
+    for turn, z, key in ((0, 1.25, "poster:2"), (180, 1.4, "poster:5"), (-90, 1.05, "poster:1")):
+        b.push(rot_z(turn))
+        b.picture(key, -0.13, 0.13, z, z + 0.38, -0.168, "print", 0.85)
+        b.pop()
     return b
 
 
@@ -424,7 +277,7 @@ def wire_span(length: float = 32.0) -> MeshBuilder:
         for i in range(11):
             t = i / 10
             pts.append((t * length, y, z - sag * 4 * t * (1 - t)))
-        b.tube(pts, radius, "rubber", n=3)
+        b.tube(pts, radius, "cable", n=3)
     return b
 
 
@@ -438,15 +291,19 @@ def bus_stop() -> MeshBuilder:
     b.box((0, 0.25, 0.45), (2.6, 0.4, 0.06), "wood", 0.9)
     for x in (-1.1, 1.1):
         b.box((x, 0.25, 0.22), (0.06, 0.3, 0.44), "metal_dark")
-    b.cyl((2.6, -0.2, 0), (2.6, -0.2, 2.6), 0.04, "metal_paint", n=6)
-    b.push(move(2.6, -0.2, 2.75) @ rot_x(90))
-    b.cyl((0, 0, -0.02), (0, 0, 0.02), 0.34, "sign_light", n=16)
-    b.pop()
+    b.box((0, 0.2, 2.44), (3.7, 1.4, 0.03), "lamp_dim", 0.6)
+    for x, key in ((-0.95, "poster:0"), (0.0, "poster:4"), (0.95, "poster:3")):  # bills behind the bench
+        b.box((x, 0.5, 1.45), (0.84, 0.04, 1.2), "aluminium", 0.8)
+        b.picture(key, x - 0.4, x + 0.4, 0.88, 2.02, 0.478, "print", 0.95, (0.0, 0.0, 1.0, 0.975))
+    b.cyl((2.6, -0.2, 0), (2.6, -0.2, 3.1), 0.04, "metal_paint", n=8)
+    b.box((2.6, -0.2, 2.75), (0.5, 0.05, 0.5), "metal_dark")
+    b.box((2.6, -0.2, 2.1), (0.5, 0.04, 0.68), "metal_dark")
     for sign in (-1, 1):
-        b.push(move(2.6, -0.2 - sign * 0.025, 2.75) @ rot_z(0 if sign > 0 else 180))
-        b.text("버스", 0.2, "sign_dark", depth=0.004)
+        b.push(move(2.6, -0.2, 0.0) @ rot_z(0 if sign > 0 else 180))
+        b.picture("small:버스", -0.23, 0.23, 2.52, 2.98, -0.027, "print")
+        b.picture("small:행선", -0.23, 0.23, 2.2, 2.4, -0.022, "print", 1.0, (0.0, 0.0, 0.36, 1.0))
+        b.picture("small:전차", -0.23, 0.23, 1.98, 2.18, -0.022, "print", 1.0, (0.0, 0.0, 0.43, 1.0))
         b.pop()
-    b.box((2.6, -0.2, 2.1), (0.5, 0.03, 0.7), "sign_light", 0.9)
     return b
 
 
@@ -464,9 +321,13 @@ def phone_booth() -> MeshBuilder:
         b.pop()
     b.box((0, 0.36, 1.35), (0.3, 0.14, 0.42), "metal_dark")
     b.box((0, 0.3, 1.0), (0.5, 0.3, 0.04), "metal_paint")
-    b.push(move(0, -0.56, 2.38))
-    b.text("공중전화", 0.13, "sign_dark", depth=0.004)
-    b.pop()
+    for turn in (0, 90, 180, 270):
+        b.push(rot_z(turn))
+        b.picture("small:공중전화", -0.5, 0.5, 2.29, 2.475, -0.556, "print_lit")
+        b.pop()
+    b.box((0, 0, 2.26), (0.7, 0.7, 0.03), "lamp", 0.8)
+    b.tube([(0.1, 0.27, 1.42), (0.12, 0.2, 1.2), (0.06, 0.2, 1.05), (0.02, 0.27, 1.2)], 0.008, "rubber", n=5)
+    b.box((-0.06, 0.28, 1.45), (0.05, 0.05, 0.2), "rubber")
     return b
 
 
@@ -483,6 +344,33 @@ def trash_bin() -> MeshBuilder:
     b = MeshBuilder()
     b.lathe([(0.2, 0.0), (0.24, 0.75), (0.25, 0.78)], "metal_paint", n=10, shade=0.7)
     b.lathe([(0.23, 0.76), (0.19, 0.02)], "metal_dark", n=10)
+    return b
+
+
+def plane_leaf(b: MeshBuilder, at: Vector, out: Vector, side: Vector, size: float, shade: float) -> None:
+    """A dry plane leaf: three lobes, folded a little along the midrib, with both faces."""
+    lift = out.cross(side) * size * 0.2
+    stem, tip = at, at + out * size
+    for way in (1, -1):
+        lobe = at + out * size * 0.42 + side * way * size * 0.52 + lift
+        notch = at + out * size * 0.56 + side * way * size * 0.2 + lift * 0.4
+        for points in ((stem, lobe, notch), (stem, notch, tip)):
+            points = points if way > 0 else points[::-1]
+            b.poly(points, "foliage", shade * (1.0 if way > 0 else 0.82))
+            b.poly(points[::-1], "foliage", shade * 0.62)
+
+
+def leaf_litter(seed: int) -> MeshBuilder:
+    """What the tree has let go, lying wet on the paving within a couple of metres."""
+    rng = random.Random(seed)
+    b = MeshBuilder()
+    for _ in range(46):
+        reach, way = 0.4 + abs(rng.gauss(0, 1.0)), rng.uniform(0, math.tau)
+        spin = rng.uniform(0, math.tau)
+        out = Vector((math.cos(spin), math.sin(spin), rng.uniform(-0.02, 0.05)))
+        side = Vector((-math.sin(spin), math.cos(spin), rng.uniform(-0.06, 0.06))).normalized()
+        plane_leaf(b, Vector((reach * math.cos(way), reach * math.sin(way), rng.uniform(0.012, 0.025))), out, side,
+                   rng.uniform(0.1, 0.18), rng.uniform(0.5, 1.6))
     return b
 
 
@@ -505,18 +393,11 @@ def street_tree() -> MeshBuilder:
         return points
 
     def leaf(at: Vector) -> None:
-        # A leaf is one bent kite: two faces with their own tilt, so each catches the light apart.
         spin = rng.uniform(0, 2 * math.pi)
         droop = rng.uniform(0.2, 1.1)
         out = Vector((math.cos(spin) * math.cos(droop), math.sin(spin) * math.cos(droop), -math.sin(droop)))
         side = Vector((-math.sin(spin), math.cos(spin), rng.uniform(-0.5, 0.5))).normalized()
-        size = rng.uniform(0.15, 0.27)
-        stem, tip = at, at + out * size
-        middle = at + out * size * 0.45
-        lift = out.cross(side) * size * 0.16
-        shade = rng.uniform(0.55, 1.25)
-        b.poly([stem, middle + side * size * 0.5 + lift, tip], "foliage", shade)
-        b.poly([stem, tip, middle - side * size * 0.5 + lift], "foliage", shade * 0.8)
+        plane_leaf(b, at, out, side, rng.uniform(0.1, 0.19), rng.uniform(0.6, 1.5))
 
     trunk = limb(Vector((0, 0, 0)), Vector((0.02, 0.01, 1)), 2.9, 0.17, 0.12, 8, 0.05, 3)
     for k in range(6):
@@ -531,7 +412,7 @@ def street_tree() -> MeshBuilder:
                 at = shoot[1 + m % 2]
                 twig_way = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.2, 1.0))) + spread * 0.6
                 twig = limb(at, twig_way, rng.uniform(0.5, 0.95), 0.012, 0.004, 3, 0.2, 1)
-                for _leaf in range(6):
+                for _leaf in range(4):
                     leaf(twig[0].lerp(twig[1], rng.uniform(0.25, 1.0))
                          + Vector((rng.gauss(0, 0.07), rng.gauss(0, 0.07), rng.gauss(0, 0.07))))
     b.box((0, 0, 0.02), (1.3, 1.3, 0.04), "grating", 0.7)
@@ -557,6 +438,8 @@ def hoarding() -> MeshBuilder:
         b.poly([(x, 0, 0), (x + 0.125, -0.04, 0), (x + 0.125, -0.04, 2.6), (x, 0, 2.6)], "metal_paint", 0.9)
         b.poly([(x + 0.125, -0.04, 0), (x + 0.25, 0, 0), (x + 0.25, 0, 2.6), (x + 0.125, -0.04, 2.6)], "metal_paint", 0.7)
         b.poly([(x + 0.25, 0.02, 0), (x, 0.02, 0), (x, 0.02, 2.6), (x + 0.25, 0.02, 2.6)], "metal_paint", 0.5)
+    for x, z, key in ((-1.08, 1.0, "poster:0"), (-0.4, 1.04, "poster:4"), (0.27, 0.98, "poster:0"), (0.95, 1.02, "poster:1")):
+        b.picture(key, x - 0.31, x + 0.31, z, z + 0.62 / 0.684, -0.046, "print", 0.8)
     for x in (-1.45, 1.45):
         b.box((x, 0.1, 1.4), (0.08, 0.08, 2.8), "metal_dark")
     b.box((0, 0.1, 2.2), (3.0, 0.06, 0.06), "metal_dark")
@@ -594,13 +477,21 @@ def kiosk() -> MeshBuilder:
     b.box((0, -0.1, 0.93), (2.5, 0.5, 0.05), "wood")
     b.poly([(-1.3, 0.05, 2.45), (-1.3, -1.1, 2.1), (1.3, -1.1, 2.1), (1.3, 0.05, 2.45)], "awning", 0.9)
     b.poly([(1.3, 0.05, 2.45), (1.3, -1.1, 2.1), (-1.3, -1.1, 2.1), (-1.3, 0.05, 2.45)], "awning", 0.45)
-    for i in range(9):                                                                     # magazines
-        b.box((-1.0 + i * 0.25, -0.2, 1.0), (0.2, 0.28, 0.04 + rng.random() * 0.05), "sign_light", rng.uniform(0.5, 1.0))
-    for i in range(6):
-        b.box((-0.9 + i * 0.36, 0.42, 1.45), (0.3, 0.04, 0.4), "sign_light", rng.uniform(0.4, 0.95))
-    b.push(move(0, -1.11, 2.22))
-    b.text("신문  잡지", 0.15, "sign_dark", depth=0.004)
-    b.pop()
+    for row in range(3):                                                                   # magazines in their racks
+        for i in range(8):
+            k = rng.randrange(6)
+            y, z = -0.3 + row * 0.13, 0.97 + row * 0.09
+            b.push(move(-1.02 + i * 0.29, y, z) @ rot_x(-32))
+            b.picture(f"poster:{k}", -0.125, 0.125, 0.0, 0.3, 0.0, "print", rng.uniform(0.7, 1.0), (0.0, 0.0, 1.0, 0.82))
+            b.pop()
+    for row in range(2):
+        for i in range(7):
+            b.box((-0.96 + i * 0.32, 0.42, 1.42 + row * 0.33), (0.26, 0.05, rng.uniform(0.16, 0.26)), "sign_light", rng.uniform(0.3, 0.95))
+        b.box((0, 0.42, 1.29 + row * 0.33), (2.3, 0.12, 0.02), "wood")
+    b.box((0, -0.45, 2.27), (1.6, 0.05, 0.04), "lamp", 0.9)
+    b.box((0, -1.12, 2.3), (2.5, 0.05, 0.34), "metal_dark", skip="y")
+    b.picture("small:신문", -1.23, 1.23, 2.145, 2.455, -1.146, "print_lit")
+    frame(b, -1.25, 1.25, 2.13, 2.47, -1.15, 0.02, 0.03, "aluminium", 0.8)
     return b
 
 
@@ -694,13 +585,51 @@ def port_fitting() -> MeshBuilder:
 # ------------------------------------------------------------------------------------------ vehicles
 
 def wheel(b: MeshBuilder, x: float, y: float, radius: float, width: float, steer: float = 0.0) -> None:
-    b.push(move(x, y, radius) @ rot_z(steer) @ rot_y(90))
-    half = width / 2
-    b.lathe([(radius * 0.62, -half), (radius * 0.93, -half), (radius, -half * 0.6), (radius, half * 0.6),
-             (radius * 0.93, half), (radius * 0.62, half)], "rubber", n=12)
-    b.lathe([(0.0, half * 0.75), (radius * 0.62, half * 0.9)], "chrome", n=12, shade=0.8)
-    b.lathe([(radius * 0.62, -half * 0.9), (0.0, -half * 0.75)], "chrome", n=12, shade=0.8)
+    """A tyre with a shoulder and, on the side that shows, a pressed steel rim with slots and a cap."""
+    b.push(move(x, y, radius) @ rot_z(steer) @ rot_y(90 if x > 0 else -90))
+    half, rim = width / 2, radius * 0.64
+    b.lathe([(rim, -half), (radius * 0.96, -half), (radius, -half * 0.6), (radius, half * 0.6), (radius * 0.94, half), (rim, half * 0.9)],
+            "rubber", n=16)
+    b.lathe([(rim, half * 0.9), (rim * 0.92, half * 0.98), (rim * 0.84, half * 0.7), (rim * 0.46, half * 0.62), (rim * 0.36, half * 0.95),
+             (0.0, half * 1.02)], "chrome", n=16, shade=0.82)
+    for k in range(8):
+        angle = k * math.tau / 8
+        b.push(move(math.cos(angle) * rim * 0.65, math.sin(angle) * rim * 0.65, half * 0.69) @ rot_z(math.degrees(angle)))
+        w, h = rim * 0.09, rim * 0.13
+        b.poly([(-w, -h, 0), (w, -h, 0), (w, h, 0), (-w, h, 0)], "rubber")
+        b.pop()
     b.pop()
+
+
+def plates(b: MeshBuilder, number: int, front: float, back: float, z_front: float, z_back: float) -> None:
+    b.picture(f"plate:{number % 4}", -0.17, 0.17, z_front - 0.08, z_front + 0.08, -front, "print")
+    b.push(rot_z(180))
+    b.picture(f"plate:{number % 4}", -0.17, 0.17, z_back - 0.08, z_back + 0.08, -back, "print")
+    b.pop()
+
+
+def seam(b: MeshBuilder, points: list[tuple[float, float]], half_width: float, wide: float = 0.012) -> None:
+    """The dark gap round a door or a lid, along (y, z) points, on both flanks."""
+    for side in (-1, 1):
+        for (ya, za), (yb, zb) in zip(points, points[1:]):
+            length = math.hypot(yb - ya, zb - za)
+            b.push(move(side * half_width, (ya + yb) / 2, (za + zb) / 2) @ rot_x(math.degrees(math.atan2(zb - za, yb - ya))))
+            b.box((0, 0, 0), (0.008, length, wide), "rubber")
+            b.pop()
+
+
+def pressed_steel(half_length: float, belt: float, roof: float, lean: float, plan: float = 0.07, sill: float = 0.05):
+    """The curve of a body: flanks lean in over the belt line and under the sill, the ends draw in."""
+
+    def shape(x: float, y: float, z: float) -> tuple[float, float, float]:
+        over = min(max((z - belt) / (roof - belt), 0.0), 1.0)
+        under = min(max((0.55 - z) / 0.35, 0.0), 1.0)
+        end = min(abs(y) / half_length, 1.0)
+        narrow = 1.0 - lean * over ** 1.3 - sill * under - plan * end ** 5
+        bow = 1.0 - 0.035 * min(abs(x) / 0.8, 1.0) ** 3 * end ** 6
+        return x * narrow, y * bow, z
+
+    return shape
 
 
 def wipers(b: MeshBuilder, y: float, z: float, half_width: float, tilt: float, length: float) -> None:
@@ -749,21 +678,44 @@ def sedan(taxi: bool = False, hatch: bool = False) -> MeshBuilder:
     b.box((0, -hl - 0.05, 0.36), (1.66, 0.14, 0.13), "chrome", 0.9)
     b.box((0, hl + 0.05, 0.38), (1.66, 0.14, 0.13), "chrome", 0.9)
     b.box((0, -hl - 0.005, 0.6), (0.86, 0.03, 0.17), "metal_dark")
+    for k in range(5):                                  # grille
+        b.box((0, -hl - 0.024, 0.535 + k * 0.032), (0.84, 0.014, 0.01), "chrome")
+    b.box((0, -hl - 0.026, 0.6), (0.03, 0.016, 0.17), "chrome")
+    frame(b, -0.77, 0.77, 0.5, 0.7, -hl - 0.02, 0.014, 0.05, "chrome", 0.9)
+    door = -hl + 1.18
+    middle, last = 0.16, hl - (1.12 if not hatch else 0.72)
+    seam(b, [(door, 0.36), (door, 0.86)], hw + 0.001)
+    seam(b, [(middle, 0.36), (middle, 0.86)], hw + 0.001)
+    seam(b, [(last, 0.72), (last, 0.86)], hw + 0.001)
+    seam(b, [(door, 0.36), (last - 0.36, 0.36)], hw + 0.001)
+    seam(b, [(-hl + 1.02, 0.845), (-hl + 0.06, 0.735)], hw + 0.001, 0.008)
     for side in (-1, 1):
-        b.box((side * 0.6, -hl - 0.012, 0.6), (0.3, 0.04, 0.17), "lamp_dim")
+        for y in (middle - 0.16, last - 0.2):           # door handles
+            b.box((side * (hw + 0.012), y, 0.74), (0.03, 0.13, 0.024), "chrome")
+        b.box((side * (hw - 0.05), (cabin[0][0] + cabin[1][0]) / 2, 0.868), (0.05, cabin[1][0] - cabin[0][0], 0.014), "chrome")
+    b.cyl((-hw + 0.12, -hl + 1.0, 0.84), (-hw + 0.12, -hl + 1.18, 1.62), 0.004, "chrome", n=4)
+    b.cyl((0.45, hl + 0.02, 0.25), (0.45, hl - 0.4, 0.25), 0.025, "metal_dark", n=8)
+    for side in (-1, 1):
+        for k in (0, 1):                                # twin round lamps in their bezels
+            b.push(move(side * (0.67 - k * 0.17), -hl - 0.012, 0.6) @ rot_x(90))
+            b.cyl((0, 0, 0), (0, 0, 0.03), 0.078, "chrome", n=14)
+            b.lathe([(0.064, 0.031), (0.05, 0.042), (0.0, 0.05)], "lamp_dim", n=14)
+            b.pop()
+        b.box((side * 0.6, -hl - 0.06, 0.45), (0.2, 0.05, 0.04), "lamp_dim", 0.7)
         b.box((side * 0.58, hl + 0.005, 0.6), (0.36, 0.03, 0.15), "lamp_dim", 0.5)
         b.box((side * (hw + 0.07), -hl + 1.25, 0.95), (0.12, 0.07, 0.09), "car_paint", 0.8)
-    b.box((0, -hl - 0.125, 0.36), (0.44, 0.01, 0.12), "sign_light")
-    b.box((0, hl + 0.125, 0.38), (0.44, 0.01, 0.12), "sign_light")
+    plates(b, 1 if taxi else (2 if hatch else 0), hl + 0.128, hl + 0.128, 0.37, 0.39)
     wipers(b, -hl + 1.13, 0.88, hw, 52.0, 0.42)
     for sx in (-1, 1):
         for sy in (-1, 1):
             wheel(b, sx * (hw - 0.09), sy * wb, r, 0.18)
     if taxi:
-        b.box((0, -0.3, 1.47), (0.5, 0.16, 0.14), "lamp_dim")
-        b.push(move(0, -0.385, 1.47))
-        b.text("택시", 0.09, "sign_dark", depth=0.002)
-        b.pop()
+        b.box((0, -0.3, 1.475), (0.5, 0.16, 0.15), "metal_dark")
+        for turn in (0, 180):
+            b.push(move(0, -0.3, 1.475) @ rot_z(turn))
+            b.picture("small:택시", -0.24, 0.24, -0.07, 0.07, -0.083, "print_lit")
+            b.pop()
+    b.warp(pressed_steel(hl, 0.86, 1.4, 0.17))
     return b
 
 
@@ -783,6 +735,13 @@ def city_bus() -> MeshBuilder:
     for side in (-1, 1):
         b.box((side * hw, 0, 1.36), (0.03, hl * 2, 0.06), "chrome", 0.8)
         b.box((side * hw, 0, 1.95), (0.04, hl * 2 - 2.0, 0.04), "metal_dark")
+    for side in (-1, 1):                                                                           # panel ribs and sliding lights
+        for z in (0.62, 0.8, 1.12):
+            b.box((side * (hw + 0.004), 0, z), (0.02, hl * 2 - 0.3, 0.02), "car_paint", 0.7)
+        for i in range(8):
+            y = -hl + 1.46 + i * 1.12
+            b.box((side * (hw - 0.012), y, 2.36), (0.02, 1.0, 0.03), "aluminium")
+            b.box((side * (hw - 0.012), y, 2.52), (0.02, 0.03, 0.3), "aluminium")
     for corner_x in (-1, 1):
         for corner_y in (-1, 1):
             b.box((corner_x * (hw - 0.03), corner_y * (hl - 0.03), 2.05), (0.1, 0.1, 1.4), "car_paint", 0.9)
@@ -790,9 +749,11 @@ def city_bus() -> MeshBuilder:
         b.box((hw + 0.005, y, 1.55), (0.03, 0.9, 2.2), "metal_dark", 0.8)
         b.box((hw + 0.02, y, 1.9), (0.02, 0.7, 1.2), "glass", 0.9)
     b.box((0, -hl - 0.01, 2.72), (1.7, 0.04, 0.3), "sign_dark")                                    # destination
-    b.push(move(0, -hl - 0.035, 2.72))
-    b.text("32  시청 · 역전", 0.17, "sign_light", depth=0.003)
-    b.pop()
+    b.picture("small:행선", -0.82, 0.82, 2.59, 2.85, -hl - 0.033, "print_lit")
+    for turn in (90, -90):                                                                         # route boards on the sides
+        b.push(rot_z(turn))
+        b.picture("small:행선", 1.6, 3.2, 1.06, 1.31, -hw - 0.004, "print")
+        b.pop()
     b.box((0, -hl - 0.03, 0.55), (2.5, 0.16, 0.2), "chrome", 0.8)
     b.box((0, hl + 0.03, 0.55), (2.5, 0.16, 0.2), "chrome", 0.8)
     b.box((0, -hl - 0.01, 0.95), (1.2, 0.04, 0.36), "metal_dark")
@@ -811,6 +772,8 @@ def city_bus() -> MeshBuilder:
         wheel(b, sx * (hw - 0.16), -hl + 1.9, 0.48, 0.28, steer=-28.0)
         wheel(b, sx * (hw - 0.16), hl - 2.6, 0.48, 0.28)
         wheel(b, sx * (hw - 0.46), hl - 2.6, 0.48, 0.28)
+    plates(b, 3, hl + 0.115, hl + 0.115, 0.55, 0.55)
+    b.warp(pressed_steel(hl, 1.4, 3.1, 0.07, 0.05, 0.02))
     for i in range(7):                                                                             # seated passengers
         y = -hl + 2.2 + i * 1.1 + rng.uniform(-0.2, 0.2)
         side = rng.choice((-1, 1))
@@ -819,6 +782,25 @@ def city_bus() -> MeshBuilder:
                 shade=rng.uniform(0.12, 0.3))
         b.pop()
     return b
+
+
+def tarpaulin(b: MeshBuilder, y: float, z: float, half_width: float, half_length: float, high: float) -> None:
+    """A tilt over three hoops: it sags between them and its skirt is pulled in by the rope."""
+    across = [(-1.0, 0.0), (-1.02, 0.3), (-0.98, 0.62), (-0.8, 0.86), (-0.42, 0.97), (0.0, 1.0),
+              (0.42, 0.97), (0.8, 0.86), (0.98, 0.62), (1.02, 0.3), (1.0, 0.0)]
+    steps = 12
+    rows = []
+    for i in range(steps + 1):
+        slack = abs(math.sin(math.pi * i / steps * 2.0))
+        end = 1.0 if 0 < i < steps else 0.97
+        rows.append([Vector((px * half_width * end * (1.0 - 0.05 * slack * pz), y - half_length + 2 * half_length * i / steps,
+                             z + pz * high * end * (1.0 - 0.085 * slack) - (0.05 * abs(math.sin(i * 2.6)) if pz == 0.0 else 0.0)))
+                     for px, pz in across])
+    for near, far in zip(rows, rows[1:]):
+        for k in range(len(across) - 1):
+            b.poly([near[k], near[k + 1], far[k + 1], far[k]], "canvas", 0.95 if k % 2 else 1.0, True)
+    b.poly(rows[0][::-1], "canvas", 0.72)
+    b.poly(rows[-1], "canvas", 0.8)
 
 
 def light_truck() -> MeshBuilder:
@@ -835,14 +817,22 @@ def light_truck() -> MeshBuilder:
     for side in (-1, 1):
         b.box((side * (hw + 0.02), 0.75, 0.96), (0.04, 3.2, 0.38), "metal_paint", 0.8)
     b.box((0, 2.33, 0.96), (hw * 2 + 0.06, 0.04, 0.38), "metal_paint", 0.8)
-    b.push(move(0, 0.8, 1.15))
-    b.prism([(-0.8, 0.0), (0.8, 0.0), (0.72, 0.62), (0.3, 0.85), (-0.4, 0.8), (-0.76, 0.5)], -1.45, 1.45, "awning", 0.75)
-    b.pop()
+    tarpaulin(b, 0.8, 1.13, 0.84, 1.5, 0.86)
     b.box((0, -hl - 0.04, 0.48), (1.66, 0.1, 0.14), "metal_dark")
     for side in (-1, 1):
         b.box((side * 0.58, -hl - 0.01, 0.8), (0.26, 0.04, 0.16), "lamp_dim")
         b.box((side * (hw + 0.1), -hl + 0.5, 1.5), (0.05, 0.1, 0.24), "metal_dark")
     wipers(b, -hl + 0.2, 1.22, hw, 62.0, 0.4)
+    seam(b, [(-hl + 0.42, 0.56), (-hl + 0.42, 1.12)], hw + 0.002)
+    seam(b, [(-hl + 1.3, 0.56), (-hl + 1.3, 1.16)], hw + 0.002)
+    seam(b, [(-hl + 0.42, 0.56), (-hl + 1.3, 0.56)], hw + 0.002)
+    for side in (-1, 1):
+        b.box((side * (hw + 0.012), -hl + 1.18, 1.05), (0.03, 0.12, 0.024), "chrome")
+        for k in range(5):                                                                         # lashing hooks and rope
+            y = -0.55 + k * 0.62
+            b.tube([(side * (hw + 0.045), y, 1.12), (side * 0.8, y + 0.12, 1.5), (side * 0.5, y + 0.2, 1.94)], 0.008, "rope", n=4)
+    b.box((0, -hl - 0.012, 1.02), (1.2, 0.02, 0.1), "metal_dark")
+    plates(b, 2, hl + 0.095, hl - 0.06, 0.48, 0.96)
     for sx in (-1, 1):
         wheel(b, sx * (hw - 0.1), -hl + 0.95, 0.31, 0.2)
         wheel(b, sx * (hw - 0.1), hl - 1.0, 0.31, 0.2)
@@ -869,6 +859,16 @@ def van() -> MeshBuilder:
         b.box((side * 0.6, -hl - 0.01, 0.78), (0.28, 0.04, 0.17), "lamp_dim")
         b.box((side * 0.66, hl + 0.01, 0.9), (0.2, 0.03, 0.3), "lamp_dim", 0.5)
     wipers(b, -hl + 0.24, 1.2, hw, 47.0, 0.42)
+    seam(b, [(-hl + 0.62, 0.5), (-hl + 0.62, 1.12)], hw + 0.002)
+    seam(b, [(-hl + 1.52, 0.5), (-hl + 1.52, 1.12)], hw + 0.002)
+    seam(b, [(0.26, 0.5), (0.26, 1.12)], hw + 0.002)
+    seam(b, [(0.0, 0.98), (hl - 0.2, 0.98)], hw + 0.002, 0.02)
+    for side in (-1, 1):
+        b.box((side * (hw + 0.012), -hl + 1.38, 0.98), (0.03, 0.12, 0.024), "chrome")
+        b.box((side * (hw + 0.07), -hl + 0.6, 1.3), (0.12, 0.05, 0.2), "metal_dark")
+    b.box((0, -hl - 0.012, 0.78), (0.86, 0.02, 0.14), "metal_dark")
+    plates(b, 1, hl + 0.095, hl + 0.095, 0.45, 0.45)
+    b.warp(pressed_steel(hl, 1.14, 1.93, 0.13, 0.05))
     for sx in (-1, 1):
         wheel(b, sx * (hw - 0.1), -hl + 0.85, 0.3, 0.19)
         wheel(b, sx * (hw - 0.1), hl - 0.95, 0.3, 0.19)
@@ -895,8 +895,8 @@ def tram() -> MeshBuilder:
             b.box((side * (hw + 0.004), y, 1.45), (0.03, 1.0, 2.1), "metal_dark", 0.8)
     for end in (-1, 1):
         b.box((0, end * (hl + 0.02), 2.62), (1.2, 0.04, 0.22), "sign_dark")
-        b.push(move(0, end * (hl + 0.045), 2.62) @ rot_z(0 if end < 0 else 180))
-        b.text("7  종점", 0.13, "sign_light", depth=0.003)
+        b.push(rot_z(0 if end < 0 else 180))
+        b.picture("small:전차", -0.56, 0.56, 2.52, 2.72, -hl - 0.043, "print_lit")
         b.pop()
         b.push(move(0, end * (hl + 0.02), 1.15) @ rot_x(90))
         b.cyl((0, 0, -0.03), (0, 0, 0.03), 0.14, "lamp_dim", n=10)
@@ -909,6 +909,11 @@ def tram() -> MeshBuilder:
                 b.push(move(side * 0.72, y + dy, 0.33) @ rot_y(90))
                 b.cyl((0, 0, -0.05), (0, 0, 0.05), 0.33, "metal_dark", n=12, shade=0.6)
                 b.pop()
+    for side in (-1, 1):
+        b.box((side * (hw + 0.004), 0, 1.2), (0.02, hl * 2 - 0.4, 0.1), "sign_light", 0.9)               # the lining
+        for z in (0.55, 0.9, 1.34):
+            b.box((side * (hw + 0.004), 0, z), (0.02, hl * 2 - 0.2, 0.018), "car_paint", 0.65)
+    b.warp(pressed_steel(hl, 1.5, 2.95, 0.06, 0.12, 0.02))
     # Pantograph, raised to the overhead wire.
     b.box((0, 0.4, 3.05), (1.0, 1.4, 0.1), "metal_dark")
     b.tube([(-0.4, 0.9, 3.1), (-0.4, -0.2, 4.0), (-0.4, 0.5, 4.95)], 0.025, "metal_dark", n=4)
@@ -962,8 +967,11 @@ def crane() -> MeshBuilder:
 # ------------------------------------------------------------------------------------------ main
 
 def main() -> None:
-    if "--street" in sys.argv:
-        build_street()
+    parts = {"--buildings": build_buildings, "--street": build_street, "--vehicles": build_vehicles}
+    wanted = [part for word, part in parts.items() if word in sys.argv]
+    if wanted:
+        for part in wanted:
+            part()
         return
     build_buildings()
     build_street()
@@ -993,7 +1001,10 @@ def build_buildings() -> None:
     ]
     objects = [mb.to_object(name) for name, mb in buildings]
     for name, mb in buildings:
-        print(f"  {name}: {mb.triangle_count()} tris")
+        plain = mb.coarse()
+        if name.startswith("bld_"):
+            objects.append(plain.to_object(name + "_lod1"))
+        print(f"  {name}: {mb.triangle_count()} tris, {plain.triangle_count()} from afar")
     export_glb(os.path.join(OUT, "buildings.glb"), objects)
 
 
@@ -1002,7 +1013,8 @@ def build_street() -> None:
     street = [
         ("lamppost", lamppost()), ("traffic_light", traffic_light()), ("utility_pole", utility_pole()),
         ("wire_span", wire_span()), ("bus_stop", bus_stop()), ("phone_booth", phone_booth()), ("post_box", post_box()),
-        ("trash_bin", trash_bin()), ("street_tree", street_tree()), ("guard_rail", guard_rail()), ("hoarding", hoarding()),
+        ("trash_bin", trash_bin()), ("street_tree", street_tree()), ("guard_rail", guard_rail()),
+        ("leaf_litter_a", leaf_litter(21)), ("leaf_litter_b", leaf_litter(22)), ("hoarding", hoarding()),
         ("barricade", barricade()), ("road_cone", road_cone()), ("kiosk", kiosk()), ("manhole", manhole()),
         ("pigeon_a", pigeon(0)), ("pigeon_b", pigeon(1)), ("pigeon_c", pigeon(2)), ("splash_crown", splash_crown()),
         ("port_fitting", port_fitting()), ("crane", crane()), ("bicycle", bicycle()),
@@ -1022,9 +1034,10 @@ def build_vehicles() -> None:
     objects = []
     for name, mb in vehicles:
         obj = mb.to_object(name)
+        soften(obj, 0.03 if name in ("city_bus", "tram") else 0.022, (0.22, 0.15))
         objects.append(obj)
-        objects.append(decimated_copy(obj, name + "_lod1", 0.3))
-        print(f"  {name}: {mb.triangle_count()} tris")
+        objects.append(decimated_copy(obj, name + "_lod1", 0.22))
+        print(f"  {name}: {sum(len(p.vertices) - 2 for p in obj.data.polygons)} tris")
     export_glb(os.path.join(OUT, "vehicles.glb"), objects)
 
 

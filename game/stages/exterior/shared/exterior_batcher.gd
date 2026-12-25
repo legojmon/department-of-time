@@ -69,7 +69,20 @@ func draw_count() -> int:
 	return _groups.size() + _singles.size()
 
 
-## Triangles of everything queued, at full detail.
+## Triangles queued that are shown to a camera at [param eye]: of a piece with a near and a far
+## copy only the one in range counts. Nothing is taken off for what lies outside the view.
+func triangle_count_from(kit: ExteriorKit, eye: Vector3) -> int:
+	var total: int = 0
+	for key: String in _groups:
+		total += kit.triangle_count(StringName(key.get_slice("|", 0))) * _groups[key].size()
+	for single: ExteriorRecords.Placement in _singles:
+		var away: float = single.xform.origin.distance_to(eye)
+		if away >= single.near and (single.far <= 0.0 or away < single.far):
+			total += kit.triangle_count(single.piece)
+	return total
+
+
+## Triangles of everything queued, near and far copies alike.
 func triangle_count(kit: ExteriorKit) -> int:
 	var total: int = 0
 	for key: String in _groups:

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bibb3jehehtf7"]
 
 [ext_resource type="Script" path="res://stages/exterior/surface/exterior_surface.gd" id="1_dabbq"]
 

@@ -13,10 +13,13 @@ Conventions:
 
 from __future__ import annotations
 
+import contextlib
+import json
 import math
 import os
 from typing import Iterable, Sequence
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -50,7 +53,55 @@ MATERIALS: dict[str, tuple[float, float, float, float, float]] = {
     "window_wall": (0.3, 0.6, 0.0, 0.0, 0.3),
     "pipe": (0.42, 0.42, 0.5, 0.0, 0.3),
     "grating": (0.24, 0.55, 0.6, 0.0, 0.2),
+    "aluminium": (0.6, 0.38, 0.6, 0.0, 0.5),
+    "shutter": (0.62, 0.5, 0.2, 0.0, 1.0),
+    "crate": (0.42, 0.75, 0.0, 0.0, 1.0),
+    "clay": (0.34, 0.8, 0.0, 0.0, 0.6),
+    "cable": (0.05, 0.75, 0.0, 0.0, 0.0),
+    "canvas": (0.5, 0.82, 0.0, 0.0, 0.5),
+    "rope": (0.5, 0.85, 0.0, 0.0, 0.4),
+    "dial": (0.92, 0.35, 0.0, 0.16, 0.0),
+    # Faces that show a picture of the sign sheet (MeshBuilder.picture). The grey only dims it.
+    "print": (1.0, 0.5, 0.0, 0.0, 0.0),
+    "print_lit": (1.0, 0.35, 0.0, 0.3, 0.0),
+    "pane": (0.62, 0.05, 0.0, 0.0, 0.0),
+    "pane_lit": (1.0, 0.05, 0.0, 0.5, 0.0),
 }
+
+# What the surface of a material is made of: a layer of street_surfaces.webp, in the order
+# tools/blender/exterior/bake_street_textures.py lays them out. Materials not named here are plain.
+LAYERS = ("concrete", "plaster", "tile", "brick", "metal", "asphalt", "wood", "shutter")
+LAYER_OF = {
+    "concrete": "concrete", "concrete_dark": "concrete", "plaster": "plaster", "tile": "tile", "brick": "brick",
+    "metal_paint": "metal", "metal_dark": "metal", "roofing": "asphalt", "wood": "wood", "window_wall": "concrete",
+    "pipe": "metal", "aluminium": "metal", "shutter": "shutter", "crate": "wood", "clay": "plaster",
+}
+# The UV map tells the shader what a face shows: u in 0..1 is a place on the sign sheet,
+# u = -(layer + 1) / 8 names a surface layer, u = -9 / 8 a plain face, -10 / 8 a wire and -11 / 8 cloth.
+PLAIN = -9.0 / 8.0
+# Overhead wires: the shader keeps them at least a pixel wide however far away they are.
+CABLE = -10.0 / 8.0
+# Hanging cloth: the shader draws its folds and weave.
+CLOTH = -11.0 / 8.0
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+_SHEET = os.path.join(REPO, "game", "stages", "exterior", "kit", "textures", "street_signs.json")
+_SHEET_SIZE = (4096, 3072)
+_pictures: dict[str, list[float]] = {}
+
+
+def picture_place(key: str) -> list[float]:
+    """Where the picture called `key` lies on the sign sheet: u0, v0, u1, v1, with v down."""
+    if not _pictures:
+        with open(_SHEET, encoding="utf-8") as handle:
+            _pictures.update(json.load(handle))
+    return _pictures[key]
+
+
+def picture_aspect(key: str) -> float:
+    """Width over height of a picture of the sign sheet."""
+    u0, v0, u1, v1 = picture_place(key)
+    return (u1 - u0) * _SHEET_SIZE[0] / ((v1 - v0) * _SHEET_SIZE[1])
 
 # Faces of these materials keep their own glTF material (the optional colour hint); every other
 # face goes into the single `ext_mono` material, with its look packed into the vertex colour:
@@ -74,11 +125,10 @@ def reset_scene() -> None:
 
 
 def font():
-    """Noto Sans CJK shipped with Blender (SIL OFL): the only font used for sign and plate text."""
+    """The game's own bold gothic (Pretendard, SIL OFL), for the few letters that are cut or cast."""
     global _FONT
     if _FONT is None:
-        path = os.path.join(bpy.utils.resource_path("LOCAL"), "datafiles", "fonts", "Noto Sans CJK Regular.woff2")
-        _FONT = bpy.data.fonts.load(path)
+        _FONT = bpy.data.fonts.load(os.path.join(REPO, "game", "ui", "fonts", "pretendard", "Pretendard-Bold.otf"))
     return _FONT
 
 
@@ -98,6 +148,9 @@ class MeshBuilder:
         self.face_mat: list[str] = []
         self.face_shade: list[float] = []
         self.face_smooth: list[bool] = []
+        self.face_uv: list[list[tuple[float, float]] | None] = []
+        self.face_fine: list[bool] = []
+        self._fine = 0
         self._stack: list[Matrix] = [Matrix.Identity(4)]
 
     # ---------------------------------------------------------------- transform stack
@@ -107,16 +160,42 @@ class MeshBuilder:
     def pop(self) -> None:
         self._stack.pop()
 
+    @contextlib.contextmanager
+    def fine(self):
+        """Faces added inside `with b.fine():` are left out of the coarse copy (see `coarse`)."""
+        self._fine += 1
+        yield
+        self._fine -= 1
+
+    def coarse(self) -> "MeshBuilder":
+        """A copy without the fine parts: the same thing from across the street."""
+        out = MeshBuilder()
+        for index, face in enumerate(self.faces):
+            if self.face_fine[index]:
+                continue
+            base = len(out.verts)
+            out.verts += [self.verts[i] for i in face]
+            out.faces.append(tuple(range(base, base + len(face))))
+            out.face_mat.append(self.face_mat[index])
+            out.face_shade.append(self.face_shade[index])
+            out.face_smooth.append(self.face_smooth[index])
+            out.face_uv.append(self.face_uv[index])
+            out.face_fine.append(False)
+        return out
+
     def _add_vert(self, p: Sequence[float]) -> int:
         w = self._stack[-1] @ Vector((p[0], p[1], p[2]))
         self.verts.append((w.x, w.y, w.z))
         return len(self.verts) - 1
 
     # ---------------------------------------------------------------- primitives
-    def poly(self, pts: Iterable[Sequence[float]], mat: str, shade: float = 1.0, smooth: bool = False) -> None:
+    def poly(self, pts: Iterable[Sequence[float]], mat: str, shade: float = 1.0, smooth: bool = False,
+             uv: list[tuple[float, float]] | None = None) -> None:
         idx = tuple(self._add_vert(p) for p in pts)
         flip = self._stack[-1].to_3x3().determinant() < 0
         self.faces.append(tuple(reversed(idx)) if flip else idx)
+        self.face_uv.append(uv[::-1] if uv and flip else uv)
+        self.face_fine.append(self._fine > 0)
         self.face_mat.append(mat)
         self.face_shade.append(shade)
         self.face_smooth.append(smooth)
@@ -139,6 +218,16 @@ class MeshBuilder:
             if key in skip:
                 continue
             self.poly(pts, (mats or {}).get(key, mat), shade)
+
+    def picture(self, key: str, x0: float, x1: float, z0: float, z1: float, y: float, mat: str = "print",
+                shade: float = 1.0, crop: Sequence[float] = (0.0, 0.0, 1.0, 1.0)) -> None:
+        """A picture of the sign sheet on a face towards -Y. `crop` is the part shown, v down."""
+        u0, v0, u1, v1 = picture_place(key)
+        ua, ub = u0 + (u1 - u0) * crop[0], u0 + (u1 - u0) * crop[2]
+        va, vb = v0 + (v1 - v0) * crop[1], v0 + (v1 - v0) * crop[3]
+        # The glTF exporter turns v over, so what the sheet counts down is written as 1 - v.
+        self.poly([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], mat, shade,
+                  uv=[(ua, 1 - vb), (ub, 1 - vb), (ub, 1 - va), (ua, 1 - va)])
 
     def cyl(self, p0: Sequence[float], p1: Sequence[float], r0: float, mat: str, n: int = 12, r1: float | None = None,
             shade: float = 1.0, caps: bool = True, smooth: bool = True) -> None:
@@ -244,9 +333,16 @@ class MeshBuilder:
         for face in other.faces:
             shifted = tuple(i + base for i in face)
             self.faces.append(tuple(reversed(shifted)) if flip else shifted)
+        self.face_fine += [fine or self._fine > 0 for fine in other.face_fine]
+        self.face_uv += [uv[::-1] if uv and flip else uv for uv in other.face_uv]
         self.face_mat += other.face_mat
         self.face_shade += other.face_shade
         self.face_smooth += other.face_smooth
+
+    def warp(self, shape, start: int = 0) -> None:
+        """Moves every vertex from number `start` on through `shape(x, y, z)`."""
+        for index in range(start, len(self.verts)):
+            self.verts[index] = shape(*self.verts[index])
 
     # ---------------------------------------------------------------- output
     def triangle_count(self) -> int:
@@ -271,11 +367,58 @@ class MeshBuilder:
         attr.data.foreach_set("color", colours)
         mesh.color_attributes.active_color = attr
         mesh.color_attributes.render_color_index = 0
+        layer = mesh.uv_layers.new(name="UVMap")
+        spots: list[float] = []
+        for polygon, mat, uv in zip(mesh.polygons, self.face_mat, self.face_uv):
+            if uv:
+                for corner in uv:
+                    spots += corner
+            else:
+                made_of = LAYER_OF.get(mat)
+                u = -(LAYERS.index(made_of) + 1) / 8.0 if made_of else {"cable": CABLE, "canvas": CLOTH}.get(mat, PLAIN)
+                spots += [u, 1.0] * polygon.loop_total
+        layer.uv.foreach_set("vector", spots)
         mesh.update()
         mesh.validate()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
         return obj
+
+
+def soften(obj, width: float, paint_grey: tuple[float, float], angle: float = 24.0) -> None:
+    """Rounds the edges between painted body panels, so sheet metal catches a line of light.
+
+    Only edges with a face of `paint_grey` (roughness, blue of the vertex colour) on both sides are
+    bevelled; glass, lamps and rubber stay sharp. The normals keep the panels flat."""
+    mesh = obj.data
+    work = bmesh.new()
+    work.from_mesh(mesh)
+    bmesh.ops.remove_doubles(work, verts=work.verts, dist=0.0004)
+    colours = work.loops.layers.float_color["Col"]
+
+    def painted(face) -> bool:
+        colour = face.loops[0][colours]
+        return abs(colour[1] - paint_grey[0]) < 0.01 and abs(colour[2] - paint_grey[1]) < 0.01
+
+    limit = math.radians(angle)
+    edges = [edge for edge in work.edges
+             if len(edge.link_faces) == 2 and all(painted(face) for face in edge.link_faces)
+             and edge.calc_face_angle(0.0) > limit and edge.calc_length() > width * 2.5]
+    bmesh.ops.bevel(work, geom=edges, offset=width, offset_type="OFFSET", segments=2, profile=0.6, affect="EDGES",
+                    clamp_overlap=True, harden_normals=False)
+    for face in work.faces:
+        face.smooth = face.smooth or painted(face)
+    for edge in work.edges:
+        edge.smooth = len(edge.link_faces) == 2 and edge.calc_face_angle(0.0) < math.radians(50)
+    work.to_mesh(mesh)
+    work.free()
+    modifier = obj.modifiers.new("weighted", "WEIGHTED_NORMAL")
+    modifier.keep_sharp = True
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    fresh = bpy.data.meshes.new_from_object(obj.evaluated_get(depsgraph))
+    obj.modifiers.clear()
+    fresh.name = mesh.name + "_soft"
+    obj.data = fresh
 
 
 def rot_z(degrees: float) -> Matrix:
@@ -331,6 +474,8 @@ def export_glb(path: str, objects: list) -> None:
         export_apply=True,
         export_materials="EXPORT",
         export_vertex_color="ACTIVE",
+        export_texcoords=True,
+        export_normals=True,
         export_all_vertex_colors=False,
         export_tangents=False,
         export_animations=False,

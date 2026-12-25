@@ -21,6 +21,7 @@ static func road(shared: Dictionary) -> MeshInstance3D:
 	material.set_shader_parameter(&"noise_tex", load(ExteriorKit.NOISE_TEXTURE))
 	material.set_shader_parameter(&"detail_tex", load(ExteriorKit.DETAIL_TEXTURE))
 	material.set_shader_parameter(&"detail_mean", ExteriorKit.DETAIL_MEAN)
+	material.set_shader_parameter(&"surface_tex", load(ExteriorKit.SURFACE_TEXTURE))
 	material.set_shader_parameter(&"sun_noise", load(ExteriorKit.NOISE_TEXTURE))
 	material.set_shader_parameter(&"avenue_half_width", SurfacePlan.AVENUE_HALF_WIDTH)
 	material.set_shader_parameter(&"lane_width", SurfacePlan.LANE_WIDTH)

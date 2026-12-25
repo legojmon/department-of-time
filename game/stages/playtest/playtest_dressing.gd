@@ -77,16 +77,27 @@ static func apply_quality(room: Node3D, env: Environment, quality: Quality) -> v
 		var always: bool = spot.position.z < -3.0
 		spot.shadow_enabled = always or quality == Quality.HIGH
 		spot.light_volumetric_fog_energy = 1.4 if quality != Quality.LOW else 0.0
-	var viewport: Viewport = room.get_viewport()
-	# Render the 3D view smaller and upscale it (FSR 1) where the GPU is the limit.
+	sharpen(room.get_viewport(), quality, Viewport.MSAA_4X)
+
+
+## How finely [param viewport] is drawn, the same for every scene: below High the 3D view is
+## smaller and upscaled (FSR 1), edges are smoothed, and soft shadows take more samples the
+## better the preset (with few, their edges break up into dots).
+static func sharpen(viewport: Viewport, quality: Quality, best_msaa: Viewport.MSAA) -> void:
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	viewport.scaling_3d_scale = [0.67, 0.85, 1.0][quality]
-	viewport.msaa_3d = Viewport.MSAA_4X if quality == Quality.HIGH else Viewport.MSAA_DISABLED
+	viewport.msaa_3d = best_msaa if quality == Quality.HIGH else Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = (
 		Viewport.SCREEN_SPACE_AA_SMAA
-		if quality != Quality.HIGH
+		if quality != Quality.HIGH or best_msaa < Viewport.MSAA_4X
 		else Viewport.SCREEN_SPACE_AA_DISABLED
 	)
+	var filters: Array[RenderingServer.ShadowQuality] = [
+		RenderingServer.SHADOW_QUALITY_SOFT_LOW,
+		RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
+		RenderingServer.SHADOW_QUALITY_SOFT_HIGH
+	]
+	RenderingServer.directional_soft_shadow_filter_set_quality(filters[quality])
 
 
 ## One still reflection of the whole room (inner size [param size], floor centre

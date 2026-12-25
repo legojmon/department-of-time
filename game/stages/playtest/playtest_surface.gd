@@ -47,7 +47,8 @@ func _ready() -> void:
 	hud.hide_basics()
 	PlaytestAir.film(self)
 	var sfx: SfxDirector = PlaytestSound.attach(self, player, aging, &"bed_street")
-	PlaytestShell.attach(self, hud, sfx.ui)
+	PlaytestShell.attach(self, hud, sfx.ui, _apply_tier)
+	_apply_tier(PlaytestRoom._quality_from_arguments())
 	if _autopilot:
 		_out_dir = _argument("--out=", ProjectSettings.globalize_path("res://../build/surface"))
 		DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -68,6 +69,12 @@ func _process(_delta: float) -> void:
 			]
 		)
 	)
+
+
+## The preset chosen in the settings. The street costs little per pixel, so it can afford
+## multisampling, which its wires, railings and window bars need.
+func _apply_tier(tier: int) -> void:
+	PlaytestDressing.sharpen(get_viewport(), tier as PlaytestDressing.Quality, Viewport.MSAA_2X)
 
 
 func _run() -> void:

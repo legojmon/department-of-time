@@ -23,7 +23,7 @@ static func environment() -> Environment:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = 1.7
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.0
@@ -47,7 +47,7 @@ static func environment() -> Environment:
 	# AgX alone leaves an overcast street milky: the print is pulled down to real blacks.
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 0.98
-	env.adjustment_contrast = 1.28
+	env.adjustment_contrast = 1.22
 	env.adjustment_saturation = 1.0
 	return env
 
@@ -67,7 +67,7 @@ static func sun() -> DirectionalLight3D:
 	light.directional_shadow_blend_splits = false
 	light.shadow_bias = 0.06
 	light.shadow_normal_bias = 1.6
-	light.shadow_blur = 1.4
+	light.shadow_blur = 0.8
 	light.light_bake_mode = Light3D.BAKE_DISABLED
 	return light
 

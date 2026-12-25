@@ -12,6 +12,7 @@ const int GAPS = 4;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D detail_tex : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2DArray surface_tex : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float detail_mean = 0.3;
 uniform float asphalt_grey = 0.05;
 uniform float paint_grey = 0.52;
@@ -93,12 +94,13 @@ void fragment() {
 	vec2 p = v_world.xz;
 	float dist = length(v_world - CAMERA_POSITION_WORLD);
 	float soft = clamp(dist * 0.0025, 0.01, 0.4);
-	float d = texture(detail_tex, p * 0.37).g / detail_mean;
+	vec4 chippings = texture(surface_tex, vec3(p * 0.5, 5.0)); // Layer 5 is asphalt.
+	float d = texture(detail_tex, p * 0.37).g / detail_mean * mix(1.0, chippings.r * 2.0, 0.85);
 	vec3 broad = texture(noise_tex, p * 0.045).rgb;
 	float coarse = broad.g;
 	float wear = texture(noise_tex, p * 0.31 + 0.17).g;
 	float paint = markings(p, soft) * smoothstep(0.2, 0.5, wear + coarse * 0.35);
-	float grey = asphalt_grey * clamp(d, 0.5, 1.6) * (0.8 + 0.4 * coarse);
+	float grey = asphalt_grey * clamp(d, 0.3, 2.2) * (0.8 + 0.4 * coarse);
 	grey = mix(grey, paint_grey * (0.75 + 0.25 * d), paint);
 
 	// Standing water: broad pools, more of it along the gutters.

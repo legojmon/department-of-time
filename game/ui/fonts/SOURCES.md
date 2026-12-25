@@ -1,6 +1,6 @@
 # Interface fonts
 
-Every face is licensed under the SIL Open Font License 1.1 (OFL). Each folder holds the font
+Every downloaded face is licensed under the SIL Open Font License 1.1 (OFL). Each folder holds the font
 files and the licence text that came with them. The files were downloaded on 2026-12-21 from
 the official distribution of each family; nothing was modified.
 
@@ -12,6 +12,11 @@ the official distribution of each family; nothing was modified.
 | `ibm_plex_sans_kr/` | IBM Plex Sans KR 1.003 | Medium (`.otf`) | github.com/IBM/plex, same tag, `packages/plex-sans-kr/fonts/complete/otf/` | `LICENSE.txt` |
 | `barlow_condensed/` | Barlow Condensed 1.408 | SemiBold (`.ttf`) | github.com/google/fonts, `ofl/barlowcondensed/` (upstream github.com/jpt/barlow) | `OFL.txt` |
 | `nanum_pen_script/` | Nanum Pen Script 1.10 | Regular (`.ttf`) | github.com/google/fonts, `ofl/nanumpenscript/` | `OFL.txt` |
+
+`dot_beam/` is different: DOT Beam is this project's own face. `tools/fonts/build_beam_font.py`
+draws every glyph from centre lines, so it is built, not downloaded, and holds nothing of another
+font. It covers the 2,350 syllables of KS X 1001 and whatever else the game's tables use; run it
+again after adding text.
 
 MaruBuri's zip carries no licence file. Naver's font page states that MaruBuri is an open-licence
 font under the same terms as the Nanum fonts, and Naver's Nanum licence page

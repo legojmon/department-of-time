@@ -36,9 +36,14 @@ Nothing else is blue or orange. A player who sees colour can trust that it matte
 
 ## The display
 
-The bureau prints forms, so the display is paper: a property label tied by a string to what
-is aimed at, a transfer slip at the bottom, a typed page of controls on F1.
+The display is the glass of old picture tubes: status windows that stand in the picture, lean a
+little towards its middle and are lettered by a beam (DOT Beam, `tools/fonts/build_beam_font.py`).
+Paper stays in the world, where it can be picked up. The reference for restraint is a test-chamber
+game: few words, large shapes, nothing on screen that does not help the next step.
 
+- A window is dark glass with a slight bulge, scan lines and an uneven edge. It switches on like a
+  tube and off like one. It has no frame.
+- What is aimed at gets a window with its name, its hours as a gauge and what a transfer will do.
 - Plain verbs: "시간 빼기", "시간 넣기". No system words such as "대상" or "결속".
 - Say what will happen before it happens: "3시간 넣으면 '넘어짐'".
 - One thing is taught at a time, and it waits until it has been done.

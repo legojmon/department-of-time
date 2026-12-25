@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b27c2a4tcnq2f"]
 
 [ext_resource type="Script" path="res://stages/exterior/shaft/exterior_shaft.gd" id="1_7y5le"]
 

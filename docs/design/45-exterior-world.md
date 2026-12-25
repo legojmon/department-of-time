@@ -92,7 +92,10 @@ shaft.spawn_transform(&"BridgeNorth")
 | 경로 | 내용 |
 | --- | --- |
 | `tools/blender/exterior/common.py` | 메시 빌더, 재질 표, glb 내보내기 |
-| `tools/blender/exterior/build_surface_kit.py` | 건물 14종, 역, 관리국 포털, 거리 집기 22종, 차량 7종(+LOD) |
+| `tools/blender/exterior/build_surface_kit.py` | 건물 14종, 역, 관리국 포털, 거리 집기, 차량 7종(+LOD). `--buildings`, `--street`, `--vehicles`로 나눠 만든다 |
+| `tools/blender/exterior/street_fronts.py` | 건물 정면: 가게, 간판, 차양, 창문, 옥상 |
+| `tools/blender/exterior/render_shop_windows.py` | 가게 안과 위층 창문의 그림(게임에 든 CC0 모형을 Cycles로 찍는다) |
+| `tools/blender/exterior/bake_street_textures.py` | 간판 한 장(`street_signs.webp`)과 재질 8종(`street_surfaces.webp`) |
 | `tools/blender/exterior/build_figures.py` | 인물 10종(+LOD 2단). 인자로 MPFB와 CC0 자산 묶음을 받는다 |
 | `tools/blender/exterior/build_shaft_kit.py` | 갱 구조, 설비, 다리 |
 | `game/stages/exterior/kit/{surface,shaft}/*.glb` | 키트. `<이름>_lod1`은 원경용, `<이름>_col`은 충돌체 |
@@ -114,16 +117,25 @@ godot --headless --path game --import
 godot --headless --path game -s res://stages/exterior/tools/make_scenes.gd
 ```
 
-걸어 보려면 `res://tests/visual/scenes/exterior_surface_walk.tscn`, `exterior_shaft_walk.tscn`
-(WASD, 마우스, Shift 달리기, Space 뛰기, F 날기 전환).
+걸어 보려면 `tools/play.ps1 -Scene surface` 또는 `-Scene shaft`. 정해진 자리의 사진은
+`tests/visual/scenes/street_demo.tscn`이 찍는다.
+
+면이 무엇을 보여 주는지는 UV가 말한다. u가 0~1이면 간판 그림의 한 자리, −(n+1)/8이면 재질 n번을 벽을 따라
+미터 단위로 이어 붙인 것, −9/8은 무늬 없음, −10/8은 전선(멀어지면 굵게 그려 끊기지 않는다), −11/8은 젖은 천이다.
 
 ## 4. 성능
 
-1280×720, 기본 품질, Ryzen 5 4500U 내장 그래픽, Vulkan Forward+. `exterior_*_perf.tscn`이 다섯 자리에서
-240프레임의 중앙값을 낸다. 세 번 돌려 자리마다 가장 좋은 값을 적었다(같은 GPU에서 다른 작업이 함께
-렌더링하고 있어 한 번의 값은 ±3 ms 흔들린다).
+1280×720, Ryzen 5 4500U 내장 그래픽, Vulkan Forward+. `street_demo.tscn -- --bench`가 자리마다 60프레임의
+중앙값을 낸다(`--balanced`는 균형 화질). 이 노트북은 그래픽 칩 속도가 온도와 다른 프로그램에 따라 바뀌어서
+같은 장면도 실행마다 다르다. 그래서 가장 좋은 값과 가장 나쁜 값을 함께 적는다(2026-12-26, 그래픽 칩이 쓴 시간).
 
-@@PERF@@
+| 화질 | 건널목 | 가게 앞 | 비고 |
+| --- | --- | --- | --- |
+| 균형 | 12.7 ~ 18.8 ms | 11.8 ~ 15.9 ms | 0.85배로 그려 키운다, SMAA |
+| 높음 | 23.6 ms | 19.0 ms | 한 번만 쟀다. 원래 크기, MSAA 2배와 SMAA |
+
+프로세서가 그리기에 쓰는 시간은 1~1.6 ms다. 갱은 아직 같은 방법으로 재지 않았다.
+한 자리에서 보이는 삼각형은 많아야 79만 개(한도 90만), 그리기 노드는 539개(한도 700)다.
 
 줄인 것:
 
