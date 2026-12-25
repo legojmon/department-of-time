@@ -37,9 +37,9 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	if highlight > 0.0:
-		draw_rect(Rect2(0.0, 1.0, size.x * highlight, size.y - 2.0), ScreenInk.LIGHT)
+		ScreenInk.slab(self, Rect2(0.0, 1.0, size.x * highlight, size.y - 2.0), 12, ScreenInk.LIGHT)
 	var ink: Color = ScreenInk.LIGHT.lerp(ScreenInk.CUT, smoothstep(0.1, 0.5, highlight))
-	ScreenInk.line(self, ScreenInk.plain, Vector2(PAD, 32.0), tr(_name_key), 23, ink)
+	ScreenInk.line(self, ScreenInk.bold, Vector2(PAD, 32.0), tr(_name_key), 23, ink)
 
 
 ## Names the line [param name_key] and puts [param field_control] in it.

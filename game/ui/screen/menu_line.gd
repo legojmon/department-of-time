@@ -97,7 +97,7 @@ func _draw() -> void:
 	var lit: bool = _blink <= 0.0 or fmod(_blink, 0.12) < 0.06
 	var ink: Color = ScreenInk.LIGHT
 	if highlight > 0.0 and lit:
-		draw_rect(Rect2(0.0, 0.0, size.x * highlight, size.y), ScreenInk.LIGHT)
+		ScreenInk.slab(self, Rect2(0.0, 0.0, size.x * highlight, size.y), 14, ScreenInk.LIGHT)
 		ink = ScreenInk.LIGHT.lerp(ScreenInk.CUT, smoothstep(0.1, 0.5, highlight))
 	ScreenInk.line(self, ScreenInk.bold, at, word, type_size, ink)
 	if note != "" and highlight > 0.5 and lit:

@@ -16,7 +16,7 @@ const TUBE: Shader = preload("res://ui/screen/phosphor.gdshader")
 
 static var plain: Font = UiStyle.font(UiStyle.Face.SCREEN)
 static var bold: Font = UiStyle.font(UiStyle.Face.SCREEN_BOLD)
-static var figures: Font = UiStyle.font(UiStyle.Face.GAUGE)
+static var figures: Font = UiStyle.font(UiStyle.Face.SCREEN)
 
 
 ## A layer whose children are shown on a picture tube.
@@ -51,6 +51,28 @@ static func line(
 	return long
 
 
+## Writes [param ms] with its largest unit in figures of [param big] pixels and what is left
+## in [param small]; returns its width. "22년 97일" reads as 22 first.
+# gdlint:ignore=function-arguments-number
+static func amount(
+	on: CanvasItem, at: Vector2, ms: int, big: int, small: int, ink: Color = LIGHT
+) -> float:
+	var x: float = at.x
+	var size: int = big
+	for word: String in TimeUnits.format_amount(ms).split(" ", false):
+		var digits: int = 0
+		while digits < word.length() and word[digits].is_valid_int():
+			digits += 1
+		var unit: String = word.substr(digits)
+		if digits > 0:
+			x += line(on, plain, Vector2(x, at.y), word.left(digits), size, ink)
+		if unit != "":
+			x += line(on, bold, Vector2(x, at.y), unit, small - 8, Color(ink, 0.85 * ink.a))
+		x += small * 0.28
+		size = small
+	return x - at.x
+
+
 ## The same, straight on the game's picture: a dark edge keeps it legible anywhere.
 # gdlint:ignore=function-arguments-number
 static func over_picture(
@@ -76,23 +98,30 @@ static func key_width(label: String) -> float:
 
 
 ## A key: a lit block with its name cut out, the left edge at [param at] and centred on that
-## height. While [param down] it sits lower and loses its foot. Returns its width.
-static func key(on: CanvasItem, at: Vector2, label: String, down: bool = false) -> float:
+## height. While [param down] it sits lower and loses its foot. On a tube that glows
+## ([param glass]) the cap is dim and the name is lit instead. Returns its width.
+static func key(
+	on: CanvasItem, at: Vector2, label: String, down: bool = false, glass: bool = false
+) -> float:
 	var long: float = key_width(label)
 	var cap: Rect2 = Rect2(at.x, at.y - 17.0, long, 30.0)
-	on.draw_rect(Rect2(cap.position, Vector2(long, 35.0)).grow(2.0), Color(0.0, 0.0, 0.0, 0.6))
 	if down:
 		cap.position.y += 4.0
 	else:
-		on.draw_rect(Rect2(cap.position.x, cap.end.y, long, 4.0), Color(LIGHT, 0.45))
-	on.draw_rect(cap, LIGHT)
+		slab(
+			on,
+			Rect2(cap.position + Vector2(0.0, 4.0), cap.size),
+			8,
+			Color(0.42, 0.43, 0.41) if not glass else Color(0.1, 0.1, 0.1)
+		)
+	slab(on, cap, 8, LIGHT if not glass else Color(0.24, 0.245, 0.235))
 	line(
 		on,
 		bold,
 		Vector2(cap.get_center().x, cap.position.y + 22.0),
 		label,
 		19,
-		CUT,
+		LIGHT if glass else CUT,
 		HORIZONTAL_ALIGNMENT_CENTER
 	)
 	return long
@@ -101,13 +130,23 @@ static func key(on: CanvasItem, at: Vector2, label: String, down: bool = false) 
 ## A mouse with one button lit in [param button]; same placing as [method key].
 static func mouse(on: CanvasItem, at: Vector2, left: bool, button: Color) -> float:
 	var middle: float = at.x + 12.0
-	var half: Rect2 = Rect2(at.x if left else middle + 1.0, at.y - 16.0, 11.0, 14.0)
-	var other: Rect2 = Rect2(middle + 1.0 if left else at.x, at.y - 16.0, 11.0, 14.0)
-	var body: Color = Color(LIGHT, 0.34 * button.a)
-	on.draw_rect(half, button)
-	on.draw_rect(other, body)
-	on.draw_rect(Rect2(at.x, at.y, 24.0, 16.0), body)
+	var body: Color = Color(0.36, 0.37, 0.36, button.a)
+	for side: bool in [true, false]:
+		var part: StyleBoxFlat = _slab_box(button if side == left else body, 0)
+		part.corner_radius_top_left = 10 if side else 0
+		part.corner_radius_top_right = 0 if side else 10
+		var x: float = at.x if side else middle + 1.0
+		on.draw_style_box(part, Rect2(x, at.y - 17.0, 11.0, 15.0))
+	var palm: StyleBoxFlat = _slab_box(body, 0)
+	palm.corner_radius_bottom_left = 11
+	palm.corner_radius_bottom_right = 11
+	on.draw_style_box(palm, Rect2(at.x, at.y, 24.0, 18.0))
 	return 24.0
+
+
+## A filled shape with the corners of a tube.
+static func slab(on: CanvasItem, area: Rect2, corner: int, ink: Color) -> void:
+	on.draw_style_box(_slab_box(ink, corner), area)
 
 
 ## A key and what it does on one dark strip, centred on [param at]. "<" and ">" stand for the
@@ -121,7 +160,7 @@ static func prompt(on: CanvasItem, at: Vector2, label: String, words: String) ->
 	var gap: float = 12.0 if label != "" else 0.0
 	var long: float = cap + gap + width(plain, words, 22)
 	var strip: Rect2 = Rect2(at.x - long * 0.5 - 12.0, at.y - 24.0, long + 26.0, 48.0)
-	on.draw_rect(Rect2(strip.position.round(), strip.size.round()), Color(GROUND, 0.84))
+	slab(on, Rect2(strip.position.round(), strip.size.round()), 16, Color(GROUND, 0.86))
 	var left: Vector2 = Vector2(at.x - long * 0.5, at.y).round()
 	if label == "<" or label == ">":
 		mouse(on, left, label == "<", UiStyle.PAST if label == "<" else UiStyle.FUTURE)
@@ -148,6 +187,13 @@ static func bars(
 			area.position + Vector2(strip[index], 0.0), Vector2(strip[index + 1], area.size.y)
 		)
 		on.draw_rect(bar, ink if lit else Color(ink, unlit * ink.a))
+
+
+static func _slab_box(ink: Color, corner: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = ink
+	box.set_corner_radius_all(corner)
+	return box
 
 
 static func _start(at: Vector2, long: float, align: HorizontalAlignment) -> Vector2:

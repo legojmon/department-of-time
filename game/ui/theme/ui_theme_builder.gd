@@ -21,6 +21,8 @@ const FILES: Dictionary[StringName, String] = {
 	&"maruburi_regular": "res://ui/fonts/maruburi/MaruBuri-Regular.otf",
 	&"maruburi_bold": "res://ui/fonts/maruburi/MaruBuri-Bold.otf",
 	&"plex_mono_medium": "res://ui/fonts/ibm_plex_mono/IBMPlexMono-Medium.ttf",
+	&"beam_regular": "res://ui/fonts/dot_beam/dot_beam_regular.ttf",
+	&"beam_bold": "res://ui/fonts/dot_beam/dot_beam_bold.ttf",
 	&"plex_sans_kr_medium": "res://ui/fonts/ibm_plex_sans_kr/IBMPlexSansKR-Medium.otf",
 	&"barlow_condensed_semibold": "res://ui/fonts/barlow_condensed/BarlowCondensed-SemiBold.ttf",
 	&"nanum_pen": "res://ui/fonts/nanum_pen_script/NanumPenScript-Regular.ttf",
@@ -77,14 +79,13 @@ const FACES: Dictionary[UiStyle.Face, Dictionary] = {
 	},
 	UiStyle.Face.SCREEN:
 	{
-		"base": &"plex_sans_kr_medium",
-		"fallbacks": [&"plex_mono_medium", &"pretendard_medium"],
+		"base": &"beam_regular",
+		"fallbacks": [&"plex_sans_kr_medium", &"pretendard_medium"],
 	},
 	UiStyle.Face.SCREEN_BOLD:
 	{
-		"base": &"plex_sans_kr_medium",
-		"fallbacks": [&"plex_mono_medium", &"pretendard_bold"],
-		"embolden": 0.62,
+		"base": &"beam_bold",
+		"fallbacks": [&"plex_sans_kr_medium", &"pretendard_bold"],
 	},
 }
 

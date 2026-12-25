@@ -23,8 +23,8 @@ const LINGER_S: float = 1.5
 const DISTANCE: Vector2 = Vector2(1.22, 0.8)
 const YAW: Vector2 = Vector2(20.0, 8.0)
 const CREEP_S: float = 7.0
-const MARGIN: float = 72.0
-const WINDOW: Vector2 = Vector2(600.0, 212.0)
+const MARGIN: float = 84.0
+const WINDOW: Vector2 = Vector2(640.0, 272.0)
 
 ## The figure in the portrait.
 var body: PlayerAgingRig
@@ -36,7 +36,7 @@ var _camera: Camera3D
 var _wrist: OmniLight3D
 var _screen: Control
 var _picture: ShaderMaterial
-var _tube: CanvasGroup
+var _tube: GlassScreen
 var _face: Node2D
 var _other: StatusWindow
 ## The wearer took part in the running transfer; the age when it started.
@@ -119,8 +119,11 @@ func _update(delta: float, years: float, running: bool) -> void:
 	_cut = move_toward(_cut, 0.0, delta * 4.0)
 	_picture.set_shader_parameter(&"cut", _cut)
 	_tube.position = Vector2(MARGIN, _screen.size.y - MARGIN - WINDOW.y)
-	(_tube.material as ShaderMaterial).set_shader_parameter(&"tear", _cut)
-	_face.queue_redraw()
+	_tube.lean = Vector2(0.2, 0.05)
+	_tube.hue = UiStyle.FUTURE if ageing else UiStyle.PAST
+	_tube.power = move_toward(_tube.power, 1.0, delta / 0.24)
+	_tube.tear = _cut
+	_tube.refresh()
 	_update_other(delta, running, ageing)
 
 
@@ -130,8 +133,10 @@ func _update_other(delta: float, running: bool, ageing: bool) -> void:
 		_other.vessel = _tool.coupled(T01Tool.SIDE_PAST if ageing else T01Tool.SIDE_FUTURE)
 		_other.role = StatusWindow.Role.GIVES if ageing else StatusWindow.Role.TAKES
 		_other.change_ms = -_tool.moved_ms() if ageing else _tool.moved_ms()
+		_other.running = _strain > 0.05
+	_other.lean = Vector2(-0.2, 0.05)
 	_other.advance(delta)
-	_other.position = _screen.size - Vector2(MARGIN, MARGIN) - _other.extent()
+	_other.position = _screen.size - Vector2(MARGIN, MARGIN) - _other.extent
 
 
 func _show(on: bool) -> void:
@@ -145,6 +150,7 @@ func _show(on: bool) -> void:
 	if on:
 		_viewport.size = Vector2i(get_viewport().get_visible_rect().size * _pixel_scale())
 		_creep = 0.0
+		_tube.power = 0.0
 		_cut = 1.0
 		_strain = 0.0
 	else:
@@ -163,43 +169,40 @@ func _draw_window() -> void:
 	var years: float = _wearer.age_years()
 	var change: float = years - _start_years
 	var ink: Color = UiStyle.FUTURE if change >= 0.0 else UiStyle.PAST
-	var right: float = WINDOW.x - 24.0
-	_face.draw_rect(Rect2(Vector2.ZERO, WINDOW), ScreenInk.GROUND)
-	_face.draw_rect(Rect2(0.0, 0.0, WINDOW.x, 42.0), ink)
-	ScreenInk.line(
-		_face, ScreenInk.bold, Vector2(24.0, 30.0), _wearer.display_name(), 25, ScreenInk.CUT
-	)
+	var left: float = 40.0
+	var right: float = WINDOW.x - 40.0
+	ScreenInk.line(_face, ScreenInk.bold, Vector2(left, 62.0), _wearer.display_name(), 32, ink)
 	ScreenInk.line(
 		_face,
 		ScreenInk.bold,
-		Vector2(right, 29.0),
+		Vector2(right, 61.0),
 		tr("status.takes" if change >= 0.0 else "status.gives"),
-		20,
-		ScreenInk.CUT,
+		25,
+		Color(ink, 0.85),
 		HORIZONTAL_ALIGNMENT_RIGHT
 	)
 	var whole: int = floori(years)
-	var age: String = tr("status.age").format(
-		{"years": whole, "months": floori((years - whole) * 12.0)}
-	)
-	ScreenInk.line(_face, ScreenInk.bold, Vector2(22.0, 118.0), age, 62)
+	var x: float = left - 4.0
+	x += ScreenInk.line(_face, ScreenInk.plain, Vector2(x, 174.0), str(whole), 128, ink)
+	var rest: String = tr("status.age").format({"months": floori((years - whole) * 12.0)})
+	ScreenInk.line(_face, ScreenInk.bold, Vector2(x + 4.0, 174.0), rest, 44, Color(ink, 0.9))
 	ScreenInk.line(
 		_face,
-		ScreenInk.figures,
-		Vector2(right, 116.0),
-		TimeUnits.format_amount(roundi(change * TimeUnits.MS_PER_YEAR), true),
-		24,
+		ScreenInk.bold,
+		Vector2(right, 174.0),
+		TimeUnits.format_amount(roundi(change * TimeUnits.MS_PER_YEAR), true).get_slice(" ", 0),
+		44,
 		ink,
 		HORIZONTAL_ALIGNMENT_RIGHT
 	)
 	var life: float = AgingShapeCurve.OLDEST_AGE
-	var strip: Rect2 = Rect2(24.0, 146.0, WINDOW.x - 48.0, 36.0)
+	var strip: Rect2 = Rect2(left, 200.0, WINDOW.x - left * 2.0, 34.0)
 	ScreenInk.bars(_face, strip, years / life, 1848, ink)
 	for mark: float in [_start_years, years]:
-		var x: float = strip.position.x + strip.size.x * clampf(mark / life, 0.0, 1.0)
+		var at: float = strip.position.x + strip.size.x * clampf(mark / life, 0.0, 1.0)
 		_face.draw_rect(
-			Rect2(x - 1.5, strip.position.y - 7.0, 3.0, 50.0),
-			ScreenInk.LIGHT if mark == _start_years else ink
+			Rect2(at - 1.5, strip.position.y - 7.0, 3.0, 48.0),
+			Color(ink, 0.8) if mark == _start_years else Color.WHITE
 		)
 
 
@@ -278,10 +281,10 @@ func _build_screen() -> void:
 	picture.material = _picture
 	_screen.add_child(picture)
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_tube = ScreenInk.tube()
+	_tube = GlassScreen.new()
+	_tube.extent = WINDOW
 	_screen.add_child(_tube)
-	_face = Node2D.new()
+	_face = _tube.page
 	_face.draw.connect(_draw_window)
-	_tube.add_child(_face)
 	_other = StatusWindow.new()
 	_screen.add_child(_other)

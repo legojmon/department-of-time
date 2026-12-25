@@ -65,14 +65,13 @@ func _draw() -> void:
 		return
 	var definition: StageDef = _stage.definition()
 	var floor_width: float = ScreenInk.width(ScreenInk.bold, definition.floor_label, 19)
-	draw_rect(Rect2(-2.0, -2.0, floor_width + 22.0, 32.0), Color(0.0, 0.0, 0.0, 0.4))
-	draw_rect(Rect2(0.0, 0.0, floor_width + 18.0, 28.0), ScreenInk.LIGHT)
+	ScreenInk.slab(self, Rect2(0.0, 0.0, floor_width + 18.0, 28.0), 8, ScreenInk.LIGHT)
 	ScreenInk.line(
 		self, ScreenInk.bold, Vector2(9.0, 21.0), definition.floor_label, 19, ScreenInk.CUT
 	)
 	ScreenInk.over_picture(
 		self,
-		ScreenInk.plain,
+		ScreenInk.bold,
 		Vector2(floor_width + 32.0, 21.0),
 		tr(definition.title_key),
 		20,

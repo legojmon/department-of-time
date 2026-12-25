@@ -74,7 +74,7 @@ func _draw() -> void:
 	draw_rect(Rect2(here - 2.0, strip.position.y - 6.0, 4.0, 30.0), ink)
 	ScreenInk.line(
 		self,
-		ScreenInk.figures,
+		ScreenInk.bold,
 		Vector2(size.x, size.y * 0.5 + 8.0),
 		reading(),
 		22,

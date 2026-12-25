@@ -3,7 +3,7 @@ extends Control
 ## The middle of the picture. A dot, with a short stack of bars on either side: the left stack
 ## is the side that gives time, the right one the side that takes it. Empty stacks are faint,
 ## a chosen side is lit in its colour, and while time runs the bars climb. Under it stands
-## what E or G would do, the amount being moved, and why it stopped.
+## what E or G would do, and why a transfer stopped.
 
 const BARS: int = 5
 const BAR: Vector2 = Vector2(9.0, 3.0)
@@ -16,25 +16,15 @@ var verb: String = ""
 var resetting: float = 0.0
 
 var _tool: T01Tool
-var _tube: CanvasGroup
-var _amount: Node2D
 var _spread: float = 0.0
 var _clock: float = 0.0
-var _moved_ms: int = 0
 var _reason: String = ""
 var _reason_left: float = 0.0
-var _amount_show: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tube = ScreenInk.tube()
-	add_child(_tube)
-	_amount = Node2D.new()
-	_amount.draw.connect(_draw_amount)
-	_tube.add_child(_amount)
 	Events.transfer_started.connect(_on_started)
-	Events.transfer_progress.connect(func(moved: int) -> void: _moved_ms = moved)
 	Events.transfer_stopped.connect(_on_stopped)
 	Events.coupling_changed.connect(_on_coupling_changed)
 
@@ -53,12 +43,6 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_reason_left = maxf(_reason_left - delta, 0.0)
 	_spread = lerpf(1.0 if focus else 0.0, _spread, exp(-delta * 18.0))
-	var moving: bool = _tool != null and _tool.is_transferring()
-	_amount_show = move_toward(_amount_show, 1.0 if moving else 0.0, delta * 7.0)
-	_tube.visible = _amount_show > 0.0
-	_tube.scale = Vector2(1.0, maxf(smoothstep(0.0, 1.0, _amount_show), 0.02))
-	_tube.position = Vector2(0.0, 118.0)
-	_amount.queue_redraw()
 	queue_redraw()
 
 
@@ -131,35 +115,11 @@ func _words(row: float, text: String) -> void:
 	ScreenInk.prompt(self, Vector2(0.0, row), "", text)
 
 
-## The amount under way, with the bars walking from the giving side to the taking one.
-func _draw_amount() -> void:
-	var text: String = TimeUnits.format_amount(_moved_ms)
-	var half: float = maxf(ScreenInk.width(ScreenInk.figures, text, 40) * 0.5 + 30.0, 170.0)
-	_amount.draw_rect(Rect2(-half, -40.0, half * 2.0, 82.0), ScreenInk.GROUND)
-	ScreenInk.line(
-		_amount,
-		ScreenInk.figures,
-		Vector2(0.0, 6.0),
-		text,
-		40,
-		ScreenInk.LIGHT,
-		HORIZONTAL_ALIGNMENT_CENTER
-	)
-	var strip: PackedFloat32Array = BarcodePattern.layout(half * 2.0, 1848)
-	for index: int in range(0, strip.size(), 2):
-		var x: float = fposmod(strip[index] + _clock * 150.0, half * 2.0)
-		var tint: Color = UiStyle.PAST.lerp(UiStyle.FUTURE, x / (half * 2.0))
-		var wide: float = minf(strip[index + 1], half * 2.0 - x)
-		_amount.draw_rect(Rect2(-half + x, 24.0, wide, 18.0), tint)
-
-
 func _on_started(_past: Node, _future: Node) -> void:
-	_moved_ms = 0
 	_reason_left = 0.0
 
 
-func _on_stopped(moved_ms: int, reason: int) -> void:
-	_moved_ms = moved_ms
+func _on_stopped(_moved_ms: int, reason: int) -> void:
 	var reason_key: String = UiFormat.stop_key(reason).replace("hud.stop.", "slip.stop.")
 	if reason_key != "slip.stop.released":
 		_reason = tr(reason_key)

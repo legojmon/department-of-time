@@ -61,10 +61,10 @@ func _draw() -> void:
 		var box: Rect2 = _option_rect(option)
 		var here: bool = option == _index
 		if here:
-			draw_rect(box, ink)
+			ScreenInk.slab(self, box, 9, ink)
 		ScreenInk.line(
 			self,
-			ScreenInk.plain,
+			ScreenInk.bold,
 			Vector2(box.get_center().x, size.y * 0.5 + 8.0),
 			tr(_keys[option]),
 			TYPE_SIZE,
@@ -109,7 +109,7 @@ func _option_rect(option: int) -> Rect2:
 
 
 func _option_width(option: int) -> float:
-	return ScreenInk.width(ScreenInk.plain, tr(_keys[option]), TYPE_SIZE) + PAD * 2.0
+	return ScreenInk.width(ScreenInk.bold, tr(_keys[option]), TYPE_SIZE) + PAD * 2.0
 
 
 func _option_at(x: float) -> int:

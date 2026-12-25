@@ -1,7 +1,7 @@
 [gd_resource type="FontVariation" format=3 uid="uid://byucmxlfui45u"]
 
-[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_sans_kr/IBMPlexSansKR-Medium.otf" id="1_s2x5w"]
-[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_mono/IBMPlexMono-Medium.ttf" id="2_ve6db"]
+[ext_resource type="FontFile" path="res://ui/fonts/dot_beam/dot_beam_regular.ttf" id="1_s2x5w"]
+[ext_resource type="FontFile" path="res://ui/fonts/ibm_plex_sans_kr/IBMPlexSansKR-Medium.otf" id="2_ve6db"]
 [ext_resource type="FontFile" path="res://ui/fonts/pretendard/Pretendard-Medium.otf" id="3_gmlhi"]
 
 [resource]
