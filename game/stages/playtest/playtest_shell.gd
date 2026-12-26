@@ -18,7 +18,7 @@ var _apply_tier: Callable
 var _menu: PauseMenu
 
 
-## Adds the shell to [param place]. [param apply_tier] takes a [enum PlaytestDressing.Quality]
+## Adds the shell to [param place]. [param apply_tier] takes a [enum PlaytestDressing.Preset]
 ## and may be empty.
 static func attach(
 	place: Node, hud: PlaytestHud, sounds: SfxUi, apply_tier: Callable = Callable()

@@ -1,0 +1,73 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b1m6rf5vys7qw"]
+
+[ext_resource type="Shader" uid="uid://cocyyfw1a71pj" path="res://rendering/shaders/world_mono.gdshader" id="1_gyxyt"]
+[ext_resource type="Texture2D" uid="uid://2ppbg7wov2cq" path="res://rendering/materials/textures/grime_mask.tres" id="2_an11b"]
+
+[sub_resource type="Gradient" id="Gradient_o54ih"]
+colors = PackedColorArray(0.34, 0.34, 0.34, 1, 0.5, 0.5, 0.5, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_7f2xw"]
+seed = 21
+frequency = 0.006
+fractal_octaves = 6
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_65bvc"]
+noise = SubResource("FastNoiseLite_7f2xw")
+color_ramp = SubResource("Gradient_o54ih")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_qeq4y"]
+seed = 23
+frequency = 0.05
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_c0t0j"]
+noise = SubResource("FastNoiseLite_qeq4y")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.15
+bump_strength = 3.0
+
+[sub_resource type="Gradient" id="Gradient_2xjai"]
+colors = PackedColorArray(1, 0.72, 0, 1, 1, 0.95, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_lj3pa"]
+seed = 22
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_mgihc"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_lj3pa")
+color_ramp = SubResource("Gradient_2xjai")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gyxyt")
+shader_parameter/albedo_tint = Color(1, 1, 1, 1)
+shader_parameter/albedo_tex = SubResource("NoiseTexture2D_65bvc")
+shader_parameter/normal_tex = SubResource("NoiseTexture2D_c0t0j")
+shader_parameter/normal_scale = 0.6
+shader_parameter/orm_tex = SubResource("NoiseTexture2D_mgihc")
+shader_parameter/ao_strength = 1.0
+shader_parameter/ao_light_affect = 0.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/metallic_scale = 0.0
+shader_parameter/specular_level = 0.5
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/triplanar = true
+shader_parameter/triplanar_tile = 1.6
+shader_parameter/triplanar_sharpness = 6.0
+shader_parameter/grime_tex = ExtResource("2_an11b")
+shader_parameter/grime_amount = 0.6
+shader_parameter/grime_tile = 1.5
+shader_parameter/grime_height = 0.6
+shader_parameter/grime_floor = 0.0
+shader_parameter/grime_base = 0.25
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_energy = 1.0
+shader_parameter/chroma = 0.0

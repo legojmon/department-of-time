@@ -1,0 +1,77 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c5hw5a43704ak"]
+
+[ext_resource type="Shader" uid="uid://cocyyfw1a71pj" path="res://rendering/shaders/world_mono.gdshader" id="1_3ptj8"]
+[ext_resource type="Texture2D" uid="uid://2ppbg7wov2cq" path="res://rendering/materials/textures/grime_mask.tres" id="2_qqtlf"]
+
+[sub_resource type="Gradient" id="Gradient_6yoqu"]
+colors = PackedColorArray(0.6, 0.6, 0.6, 1, 0.7, 0.7, 0.7, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ndf5e"]
+seed = 31
+frequency = 0.004
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_6yas4"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_ndf5e")
+color_ramp = SubResource("Gradient_6yoqu")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_x08sx"]
+seed = 33
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ggvj3"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_x08sx")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.15
+bump_strength = 1.0
+
+[sub_resource type="Gradient" id="Gradient_huk3d"]
+colors = PackedColorArray(1, 0.78, 0, 1, 1, 0.9, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ceouv"]
+seed = 32
+frequency = 0.03
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_prq02"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_ceouv")
+color_ramp = SubResource("Gradient_huk3d")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3ptj8")
+shader_parameter/albedo_tint = Color(1, 1, 1, 1)
+shader_parameter/albedo_tex = SubResource("NoiseTexture2D_6yas4")
+shader_parameter/normal_tex = SubResource("NoiseTexture2D_ggvj3")
+shader_parameter/normal_scale = 0.35
+shader_parameter/orm_tex = SubResource("NoiseTexture2D_prq02")
+shader_parameter/ao_strength = 1.0
+shader_parameter/ao_light_affect = 0.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/metallic_scale = 0.0
+shader_parameter/specular_level = 0.5
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/triplanar = true
+shader_parameter/triplanar_tile = 2.0
+shader_parameter/triplanar_sharpness = 6.0
+shader_parameter/grime_tex = ExtResource("2_qqtlf")
+shader_parameter/grime_amount = 0.25
+shader_parameter/grime_tile = 1.5
+shader_parameter/grime_height = 0.4
+shader_parameter/grime_floor = 0.0
+shader_parameter/grime_base = 0.15
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_energy = 1.0
+shader_parameter/chroma = 0.0

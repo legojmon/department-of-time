@@ -5,7 +5,7 @@ extends RefCounted
 ## [PlaytestRoom] calls once, and [method apply_quality] for the graphics presets.
 
 ## Graphics presets (F3 cycles them): LOW for integrated graphics, HIGH for captures.
-enum Quality { LOW, BALANCED, HIGH }
+enum Preset { LOW, BALANCED, HIGH }
 
 ## Share of the window each quality draws the 3D view at.
 const SCALES: Array[float] = [0.67, 0.8, 1.0]
@@ -52,14 +52,14 @@ static func build_environment(room: Node3D) -> Environment:
 
 ## Applies preset [param quality] to [param env] and the ceiling spots of [param room].
 ## The two spots nearest the exit and the table keep their shadows in every preset.
-static func apply_quality(room: Node3D, env: Environment, quality: Quality) -> void:
-	env.ssil_enabled = quality == Quality.HIGH
-	env.ssr_enabled = quality == Quality.HIGH
-	env.ssao_enabled = quality != Quality.LOW
-	env.volumetric_fog_enabled = quality != Quality.LOW
-	env.volumetric_fog_density = 0.0085 if quality == Quality.HIGH else 0.0075
+static func apply_quality(room: Node3D, env: Environment, quality: Preset) -> void:
+	env.ssil_enabled = quality == Preset.HIGH
+	env.ssr_enabled = quality == Preset.HIGH
+	env.ssao_enabled = quality != Preset.LOW
+	env.volumetric_fog_enabled = quality != Preset.LOW
+	env.volumetric_fog_density = 0.0085 if quality == Preset.HIGH else 0.0075
 	# Contact shadows and fog are soft anyway: below High they are worked out at half size.
-	var fine: bool = quality == Quality.HIGH
+	var fine: bool = quality == Preset.HIGH
 	RenderingServer.environment_set_ssao_quality(
 		RenderingServer.ENV_SSAO_QUALITY_MEDIUM if fine else RenderingServer.ENV_SSAO_QUALITY_LOW,
 		not fine,
@@ -71,27 +71,27 @@ static func apply_quality(room: Node3D, env: Environment, quality: Quality) -> v
 	RenderingServer.environment_set_volumetric_fog_volume_size(
 		64 if fine else 48, 64 if fine else 40
 	)
-	env.fog_enabled = quality == Quality.LOW
+	env.fog_enabled = quality == Preset.LOW
 	env.fog_light_color = Color(0.5, 0.52, 0.55)
 	env.fog_density = 0.004
 	for node: Node in room.get_tree().get_nodes_in_group(SPOT_GROUP):
 		var spot: SpotLight3D = node as SpotLight3D
 		var always: bool = spot.position.z < -3.0
-		spot.shadow_enabled = always or quality == Quality.HIGH
-		spot.light_volumetric_fog_energy = 1.4 if quality != Quality.LOW else 0.0
+		spot.shadow_enabled = always or quality == Preset.HIGH
+		spot.light_volumetric_fog_energy = 1.4 if quality != Preset.LOW else 0.0
 	sharpen(room.get_viewport(), quality, Viewport.MSAA_4X)
 
 
 ## How finely [param viewport] is drawn, the same for every scene: below High the 3D view is
 ## smaller and upscaled (FSR 1), edges are smoothed, and soft shadows take more samples the
 ## better the preset (with few, their edges break up into dots).
-static func sharpen(viewport: Viewport, quality: Quality, best_msaa: Viewport.MSAA) -> void:
+static func sharpen(viewport: Viewport, quality: Preset, best_msaa: Viewport.MSAA) -> void:
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	viewport.scaling_3d_scale = SCALES[quality]
-	viewport.msaa_3d = best_msaa if quality == Quality.HIGH else Viewport.MSAA_DISABLED
+	viewport.msaa_3d = best_msaa if quality == Preset.HIGH else Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = (
 		Viewport.SCREEN_SPACE_AA_SMAA
-		if quality != Quality.HIGH or best_msaa < Viewport.MSAA_4X
+		if quality != Preset.HIGH or best_msaa < Viewport.MSAA_4X
 		else Viewport.SCREEN_SPACE_AA_DISABLED
 	)
 	var filters: Array[RenderingServer.ShadowQuality] = [
@@ -100,7 +100,7 @@ static func sharpen(viewport: Viewport, quality: Quality, best_msaa: Viewport.MS
 		RenderingServer.SHADOW_QUALITY_SOFT_HIGH
 	]
 	RenderingServer.directional_soft_shadow_filter_set_quality(filters[quality])
-	RenderingServer.environment_glow_set_use_bicubic_upscale(quality == Quality.HIGH)
+	RenderingServer.environment_glow_set_use_bicubic_upscale(quality == Preset.HIGH)
 
 
 ## One still reflection of the whole room (inner size [param size], floor centre

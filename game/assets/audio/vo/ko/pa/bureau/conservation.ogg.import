@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://d34g8xcm1v11i"
+path="res://.godot/imported/conservation.ogg-fde07a82799bb45679be310093058792.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/conservation.ogg"
+dest_files=["res://.godot/imported/conservation.ogg-fde07a82799bb45679be310093058792.oggvorbisstr"]
 
 [params]
 

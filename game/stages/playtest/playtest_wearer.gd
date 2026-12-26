@@ -40,7 +40,7 @@ var attendance: int = 1848
 
 var _autopilot: bool = false
 var _environment: Environment
-var _quality: PlaytestDressing.Quality = PlaytestDressing.Quality.BALANCED
+var _quality: PlaytestDressing.Preset = PlaytestDressing.Preset.BALANCED
 
 
 func _ready() -> void:
@@ -330,5 +330,5 @@ func _group(group_name: String) -> Node3D:
 
 
 func _apply_tier(tier: int) -> void:
-	_quality = tier as PlaytestDressing.Quality
+	_quality = tier as PlaytestDressing.Preset
 	PlaytestDressing.apply_quality(self, _environment, _quality)

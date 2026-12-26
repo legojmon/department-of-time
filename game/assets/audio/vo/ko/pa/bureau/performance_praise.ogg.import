@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://d28qe6n4yqe3o"
+path="res://.godot/imported/performance_praise.ogg-5f3ab7813632b7974dfadd6cb88c32b4.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/performance_praise.ogg"
+dest_files=["res://.godot/imported/performance_praise.ogg-5f3ab7813632b7974dfadd6cb88c32b4.oggvorbisstr"]
 
 [params]
 

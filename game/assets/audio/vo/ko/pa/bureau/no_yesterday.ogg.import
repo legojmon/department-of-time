@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bq25wscsupkft"
+path="res://.godot/imported/no_yesterday.ogg-39b7bd31fe948bffd65173b6b416f5eb.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/no_yesterday.ogg"
+dest_files=["res://.godot/imported/no_yesterday.ogg-39b7bd31fe948bffd65173b6b416f5eb.oggvorbisstr"]
 
 [params]
 

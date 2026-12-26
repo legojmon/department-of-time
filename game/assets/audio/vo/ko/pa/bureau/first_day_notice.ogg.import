@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bpg2qx3qvdhp5"
+path="res://.godot/imported/first_day_notice.ogg-d7ed4f7e864770900ce8511058fbca7c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/first_day_notice.ogg"
+dest_files=["res://.godot/imported/first_day_notice.ogg-d7ed4f7e864770900ce8511058fbca7c.oggvorbisstr"]
 
 [params]
 

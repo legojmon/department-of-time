@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bcb2dthk47u5s"
+path="res://.godot/imported/death_not_leave.ogg-b29701b8410523176529b8b7e284119e.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/death_not_leave.ogg"
+dest_files=["res://.godot/imported/death_not_leave.ogg-b29701b8410523176529b8b7e284119e.oggvorbisstr"]
 
 [params]
 

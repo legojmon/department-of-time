@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://dabw2tb4s4ou6"
+path="res://.godot/imported/long_service.ogg-9f6645ea12304f789c95c2ff090fc443.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/long_service.ogg"
+dest_files=["res://.godot/imported/long_service.ogg-9f6645ea12304f789c95c2ff090fc443.oggvorbisstr"]
 
 [params]
 

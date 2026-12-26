@@ -1,0 +1,61 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dk8423luk1sdo"]
+
+[ext_resource type="Shader" uid="uid://cocyyfw1a71pj" path="res://rendering/shaders/world_mono.gdshader" id="1_aiaav"]
+[ext_resource type="Texture2D" uid="uid://2ppbg7wov2cq" path="res://rendering/materials/textures/grime_mask.tres" id="2_71wxa"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_x08sx"]
+seed = 33
+frequency = 0.03
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ggvj3"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_x08sx")
+seamless = true
+as_normal_map = true
+seamless_blend_skirt = 0.15
+bump_strength = 1.0
+
+[sub_resource type="Gradient" id="Gradient_3p3jt"]
+colors = PackedColorArray(1, 0.3, 0, 1, 1, 0.5, 0, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_5n67q"]
+seed = 41
+frequency = 0.02
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tl3tn"]
+width = 256
+height = 256
+noise = SubResource("FastNoiseLite_5n67q")
+color_ramp = SubResource("Gradient_3p3jt")
+seamless = true
+seamless_blend_skirt = 0.15
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_aiaav")
+shader_parameter/albedo_tint = Color(0.15686275, 0.3764706, 0.39215687, 1)
+shader_parameter/normal_tex = SubResource("NoiseTexture2D_ggvj3")
+shader_parameter/normal_scale = 0.2
+shader_parameter/orm_tex = SubResource("NoiseTexture2D_tl3tn")
+shader_parameter/ao_strength = 1.0
+shader_parameter/ao_light_affect = 0.0
+shader_parameter/roughness_scale = 1.0
+shader_parameter/metallic_scale = 0.0
+shader_parameter/specular_level = 0.5
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/uv_offset = Vector2(0, 0)
+shader_parameter/triplanar = true
+shader_parameter/triplanar_tile = 2.0
+shader_parameter/triplanar_sharpness = 6.0
+shader_parameter/grime_tex = ExtResource("2_71wxa")
+shader_parameter/grime_amount = 0.5
+shader_parameter/grime_tile = 1.5
+shader_parameter/grime_height = 0.5
+shader_parameter/grime_floor = 0.0
+shader_parameter/grime_base = 0.2
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_energy = 1.0
+shader_parameter/chroma = 0.0

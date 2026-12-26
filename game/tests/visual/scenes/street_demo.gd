@@ -31,7 +31,7 @@ var _camera: Camera3D
 var _out: String = ""
 var _only: PackedStringArray = PackedStringArray()
 var _bench: bool = false
-var _tier: PlaytestDressing.Quality = PlaytestDressing.Quality.HIGH
+var _tier: PlaytestDressing.Preset = PlaytestDressing.Preset.HIGH
 
 
 func _ready() -> void:
@@ -43,7 +43,7 @@ func _ready() -> void:
 		elif argument == "--bench":
 			_bench = true
 		elif argument == "--balanced":
-			_tier = PlaytestDressing.Quality.BALANCED
+			_tier = PlaytestDressing.Preset.BALANCED
 	var surface: ExteriorSurface = ExteriorSurface.new()
 	surface.name = "Surface"
 	surface.build_collision = false

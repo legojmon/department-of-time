@@ -52,7 +52,7 @@ var lift: PlaytestLift
 
 var _autopilot: bool = false
 var _environment: Environment
-var _quality: PlaytestDressing.Quality = PlaytestDressing.Quality.BALANCED
+var _quality: PlaytestDressing.Preset = PlaytestDressing.Preset.BALANCED
 
 
 func _ready() -> void:
@@ -139,16 +139,16 @@ func _process(_delta: float) -> void:
 
 ## The preset named by the user argument [code]--quality=low|balanced|high[/code], or the one
 ## in the settings.
-static func _quality_from_arguments() -> PlaytestDressing.Quality:
+static func _quality_from_arguments() -> PlaytestDressing.Preset:
 	for argument: String in OS.get_cmdline_user_args():
 		match argument:
 			"--quality=low":
-				return PlaytestDressing.Quality.LOW
+				return PlaytestDressing.Preset.LOW
 			"--quality=balanced":
-				return PlaytestDressing.Quality.BALANCED
+				return PlaytestDressing.Preset.BALANCED
 			"--quality=high":
-				return PlaytestDressing.Quality.HIGH
-	return Settings.get_int(&"video", &"quality_tier") as PlaytestDressing.Quality
+				return PlaytestDressing.Preset.HIGH
+	return Settings.get_int(&"video", &"quality_tier") as PlaytestDressing.Preset
 
 
 ## The stature named by the user argument [code]--stature=<metres>[/code], or the default.
@@ -435,5 +435,5 @@ func _group(group_name: String) -> Node3D:
 
 
 func _apply_tier(tier: int) -> void:
-	_quality = tier as PlaytestDressing.Quality
+	_quality = tier as PlaytestDressing.Preset
 	PlaytestDressing.apply_quality(self, _environment, _quality)

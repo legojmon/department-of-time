@@ -27,7 +27,7 @@ var next_scene: String = ""
 
 var _scripted: bool = false
 var _environment: Environment
-var _quality: PlaytestDressing.Quality = PlaytestDressing.Quality.BALANCED
+var _quality: PlaytestDressing.Preset = PlaytestDressing.Preset.BALANCED
 
 
 func _ready() -> void:
@@ -235,5 +235,5 @@ static func spot_light(
 
 
 func _apply_tier(tier: int) -> void:
-	_quality = tier as PlaytestDressing.Quality
+	_quality = tier as PlaytestDressing.Preset
 	PlaytestDressing.apply_quality(self, _environment, _quality)

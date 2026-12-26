@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bgoha6w4dk00n"
+path="res://.godot/imported/wrist_asset.ogg-8951c1aef7cb4c1d8a66edb2bb42c125.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/wrist_asset.ogg"
+dest_files=["res://.godot/imported/wrist_asset.ogg-8951c1aef7cb4c1d8a66edb2bb42c125.oggvorbisstr"]
 
 [params]
 

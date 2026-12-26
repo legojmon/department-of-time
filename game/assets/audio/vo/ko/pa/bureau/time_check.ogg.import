@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://qswurv4406wu"
+path="res://.godot/imported/time_check.ogg-d98058c82ffc98ee54c9d3633da60106.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/time_check.ogg"
+dest_files=["res://.godot/imported/time_check.ogg-d98058c82ffc98ee54c9d3633da60106.oggvorbisstr"]
 
 [params]
 

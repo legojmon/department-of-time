@@ -34,7 +34,7 @@ var aging: PlaytestAging
 var cage: AnimatableBody3D
 
 var _autopilot: bool = false
-var _quality: PlaytestDressing.Quality = PlaytestDressing.Quality.BALANCED
+var _quality: PlaytestDressing.Preset = PlaytestDressing.Preset.BALANCED
 ## Ride progress 0 (top) .. 1 (end), and the direction it moves in (+1 down, -1 up, 0 stopped).
 var _progress: float = 0.0
 var _direction: int = 0
@@ -354,5 +354,5 @@ func _finish() -> void:
 
 
 func _apply_tier(tier: int) -> void:
-	_quality = tier as PlaytestDressing.Quality
+	_quality = tier as PlaytestDressing.Preset
 	PlaytestDressing.sharpen(get_viewport(), _quality, Viewport.MSAA_2X)

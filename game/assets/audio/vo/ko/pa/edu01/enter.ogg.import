@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://bkstaxhd4femc"
+path="res://.godot/imported/enter.ogg-2d3f121a48b4835841c44ec91f8a3c58.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/edu01/enter.ogg"
+dest_files=["res://.godot/imported/enter.ogg-2d3f121a48b4835841c44ec91f8a3c58.oggvorbisstr"]
 
 [params]
 

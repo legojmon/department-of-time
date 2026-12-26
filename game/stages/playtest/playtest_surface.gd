@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 ## The preset chosen in the settings. The street costs little per pixel, so it can afford
 ## multisampling, which its wires, railings and window bars need.
 func _apply_tier(tier: int) -> void:
-	PlaytestDressing.sharpen(get_viewport(), tier as PlaytestDressing.Quality, Viewport.MSAA_2X)
+	PlaytestDressing.sharpen(get_viewport(), tier as PlaytestDressing.Preset, Viewport.MSAA_2X)
 
 
 func _run() -> void:

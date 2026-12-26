@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bo102tfxyomt8"]
+
+[ext_resource type="Script" path="res://rendering/post/post_overlay.gd" id="1_post"]
+[ext_resource type="Shader" path="res://rendering/shaders/grain_vignette.gdshader" id="2_grain"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grain"]
+shader = ExtResource("2_grain")
+
+[node name="PostOverlay" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_post")
+
+[node name="Grain" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_grain")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

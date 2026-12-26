@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://up16wohxcd07"]
+
+[ext_resource type="Shader" path="res://rendering/shaders/pilot_lens.gdshader" id="1_cyh68"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_cyh68")
+shader_parameter/glass_color = null
+shader_parameter/glass_roughness = null
+shader_parameter/filament_size = null

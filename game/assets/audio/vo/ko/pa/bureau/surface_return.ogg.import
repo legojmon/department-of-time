@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://m3shfccjc84w"
+path="res://.godot/imported/surface_return.ogg-1b2ab73a71c188b309324a05334cf4ae.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/surface_return.ogg"
+dest_files=["res://.godot/imported/surface_return.ogg-1b2ab73a71c188b309324a05334cf4ae.oggvorbisstr"]
 
 [params]
 

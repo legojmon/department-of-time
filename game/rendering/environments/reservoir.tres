@@ -1,0 +1,38 @@
+[gd_resource type="Environment" format=3 uid="uid://m034qnuxlj3c"]
+
+[resource]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.04
+tonemap_mode = 4
+ssr_enabled = true
+ssr_depth_tolerance = 0.25
+ssao_enabled = true
+ssao_radius = 0.7
+ssao_intensity = 1.3
+ssao_detail = 0.6
+ssao_light_affect = 0.05
+ssao_ao_channel_affect = 0.25
+ssil_enabled = true
+ssil_radius = 3.0
+ssil_intensity = 0.6
+glow_enabled = true
+glow_levels/2 = 0.6
+glow_levels/3 = 0.8
+glow_levels/4 = 0.6
+glow_levels/5 = 0.4
+glow_levels/6 = 0.2
+glow_intensity = 0.5
+glow_hdr_threshold = 1.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.015
+volumetric_fog_albedo = Color(0.9, 0.9, 0.9, 1)
+volumetric_fog_gi_inject = 0.8
+volumetric_fog_anisotropy = 0.5
+volumetric_fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.1
+metadata/dot_world_tint = Vector3(1, 1, 1)
+metadata/dot_dead_zone = false
+metadata/dot_fallback_fog_density = 0.008

@@ -2,6 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://dbqh3xoyjupkq"
+path="res://.godot/imported/time_check_repeat.ogg-e738cd924389da14bcf04cac9d81fd2e.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/vo/ko/pa/bureau/time_check_repeat.ogg"
+dest_files=["res://.godot/imported/time_check_repeat.ogg-e738cd924389da14bcf04cac9d81fd2e.oggvorbisstr"]
 
 [params]
 

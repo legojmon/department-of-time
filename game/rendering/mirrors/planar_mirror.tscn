@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bfihscnamuipd"]
+
+[ext_resource type="Script" path="res://rendering/mirrors/planar_mirror.gd" id="1_mirror"]
+
+[node name="PlanarMirror" type="MeshInstance3D"]
+script = ExtResource("1_mirror")

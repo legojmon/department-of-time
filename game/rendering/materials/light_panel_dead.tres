@@ -1,0 +1,37 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://hjiwf63gbe4m"]
+
+[ext_resource type="Shader" path="res://rendering/shaders/world_mono.gdshader" id="1_vt6ky"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vt6ky")
+shader_parameter/albedo_tint = Color(0.42, 0.42, 0.42, 1)
+shader_parameter/normal_scale = null
+shader_parameter/ao_strength = null
+shader_parameter/ao_light_affect = null
+shader_parameter/roughness_scale = 0.35
+shader_parameter/metallic_scale = null
+shader_parameter/specular_level = null
+shader_parameter/uv_scale = null
+shader_parameter/uv_offset = null
+shader_parameter/triplanar = null
+shader_parameter/triplanar_tile = null
+shader_parameter/triplanar_sharpness = null
+shader_parameter/grime_amount = null
+shader_parameter/grime_tile = null
+shader_parameter/grime_height = null
+shader_parameter/grime_floor = null
+shader_parameter/grime_base = null
+shader_parameter/emission_color = null
+shader_parameter/emission_energy = null
+shader_parameter/panel_size = null
+shader_parameter/panel_offset = null
+shader_parameter/panel_joint_width = null
+shader_parameter/panel_joint_color = null
+shader_parameter/panel_joint_roughness = null
+shader_parameter/panel_joint_metallic = null
+shader_parameter/panel_bevel = null
+shader_parameter/panel_bevel_width = null
+shader_parameter/panel_tone = null
+shader_parameter/panel_roughness_tone = null
+shader_parameter/chroma = null
