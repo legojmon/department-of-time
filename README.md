@@ -55,6 +55,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\setup.ps1 -Templates
 | `tools\dev.ps1 bake` | 라이트맵 굽기(`tools/bake/bake.ps1`, 렌더링 모듈이 추가한다) |
 | `tools\dev.ps1 all` | lint, import, check, smoke, test를 차례로 실행하고 첫 실패에서 멈춘다 |
 
+시험 플레이는 `tools\play.ps1`로 연다. 인자가 없으면 제1교육실부터, `-Scene ledge|ice|wearer|surface|shaft`는 그 장소부터 시작한다. `-Autopilot`은 화면 밖에서 스스로 끝까지 풀어 보고 검사한다.
+
 각 명령은 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\dev.ps1 <명령>`으로 실행한다. Godot를 직접 실행할 때:
 
 ```bash

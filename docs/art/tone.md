@@ -24,6 +24,10 @@ Nothing else is blue or orange. A player who sees colour can trust that it matte
 - The way out is always the lightest wall.
 - Desks have their own small lamp. Every lamp with a switch works.
 - Dust hangs in the light and stops while time moves.
+- Fill light has a direction (`PlaytestAir.bounce`). It rises from the lit floor and is stronger
+  from one end of the hall, so two walls that meet never share a grey. The sky behind it stays at
+  128 px or more: the engine reads eight steps of it, and steps that do not exist light the walls
+  with whatever was left in memory.
 
 ## Surfaces
 
@@ -57,3 +61,6 @@ game: few words, large shapes, nothing on screen that does not help the next ste
   the ledger, and none of it can be used to climb.
 - Everything that looks as if it opens, turns or rings does.
 - Writing is found on paper that can be picked up, not stuck to walls.
+- Every room ends in the same waxed lobby with a lift (`PlaytestLobby`, `PlaytestLift`). It comes
+  when somebody walks up or presses the button. Its mirror (`PlaytestMirror`) is a true second
+  view, drawn only while it can be seen, and shows the wearer as tall and as old as they are.
