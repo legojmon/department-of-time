@@ -1,28 +1,36 @@
 class_name PauseMenu
 extends Control
 ## The pause screen: the room goes out of focus behind a short list on the tube, 근무 재개 /
-## 환경설정 / 조퇴, under the name of the room on hold.
+## 교육실 처음부터 / 환경설정 / 조퇴, under the name of the room on hold.
 ## [br][br]
 ## The App shell connects [signal resume_requested] and [signal quit_to_title_requested] and
 ## resumes on the pause key itself; while the settings are open, the pause key closes those
-## instead.
+## instead. 교육실 처음부터 (P34) asks through [signal restart_stage_requested] and is faint
+## while nothing listens to that signal, so it never offers what would not happen.
 
 ## The player chose 근무 재개.
 signal resume_requested
+## The player chose 교육실 처음부터.
+signal restart_stage_requested
 ## The player chose 조퇴.
 signal quit_to_title_requested
 
 ## Lines of the list, in order.
-enum Item { RESUME, SETTINGS, QUIT }
+enum Item { RESUME, RESTART, SETTINGS, QUIT }
 
 ## Seconds between choosing and the choice being carried out.
 const CHOICE_DELAY_S: float = 0.22
 const LEFT: float = 124.0
 const LIST_WIDTH: float = 620.0
-const ITEM_KEYS: Array[String] = ["menu.pause.resume", "menu.pause.settings", "menu.pause.quit"]
+const ITEM_KEYS: Array[String] = [
+	"menu.pause.resume", "menu.pause.restart", "menu.pause.settings", "menu.pause.quit"
+]
 ## What each line does, in plain words.
 const NOTE_KEYS: Array[String] = [
-	"menu.pause.resume_note", "menu.title.settings_note", "menu.pause.quit_note"
+	"menu.pause.resume_note",
+	"menu.pause.restart_note",
+	"menu.title.settings_note",
+	"menu.pause.quit_note"
 ]
 
 var _dim: ColorRect
@@ -111,6 +119,7 @@ func _build_list() -> void:
 		line.chosen.connect(_on_row_chosen.bind(index as Item))
 		_list.add_child(line)
 		_rows.append(line)
+	_rows[Item.RESTART].disabled = restart_stage_requested.get_connections().is_empty()
 	var count: int = _rows.size()
 	_rows[0].focus_neighbor_top = _rows[0].get_path_to(_rows[count - 1])
 	_rows[count - 1].focus_neighbor_bottom = _rows[count - 1].get_path_to(_rows[0])
@@ -155,6 +164,8 @@ func _carry_out(item: Item) -> void:
 	match item:
 		Item.RESUME:
 			resume_requested.emit()
+		Item.RESTART:
+			restart_stage_requested.emit()
 		Item.SETTINGS:
 			_list.visible = false
 			_settings.open()

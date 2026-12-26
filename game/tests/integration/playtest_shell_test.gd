@@ -31,6 +31,22 @@ func test_esc_pauses_and_resumes_every_room() -> void:
 		room.free()
 
 
+func test_the_pause_screen_opens_the_room_anew() -> void:
+	var room: StageRoot = await _room("room")
+	var shell: PlaytestShell = room.get_node(^"PlayShell") as PlaytestShell
+	var asked: Array[int] = [0]
+	shell.restarting.connect(func() -> void: asked[0] += 1)
+	_press_pause()
+	await get_tree().process_frame
+	assert_bool(shell.menu().row(PauseMenu.Item.RESTART).disabled).is_false()
+	shell.menu().choose(PauseMenu.Item.RESTART)
+	await await_millis(roundi(PauseMenu.CHOICE_DELAY_S * 1000.0) + 300)
+	assert_int(asked[0]).is_equal(1)
+	assert_bool(shell.is_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
+	room.free()
+
+
 func test_quality_setting_reaches_the_room() -> void:
 	var room: StageRoot = await _room("room")
 	for tier: int in [0, 2, 1]:

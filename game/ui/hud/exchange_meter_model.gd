@@ -14,6 +14,11 @@ extends RefCounted
 ## speed in opposite directions). The model picks a window of [member window_span_ms] on each
 ## lifeline, sized to what the pair can move, so a rusted cabinet of forty years and a cake of
 ## twelve days move the same number of pixels for the same two days.
+## [br][br]
+## With one side set and a [member wearer] known, the wearer takes the empty side (P33,
+## "직원 부담"): [method past_side] and [method future_side] are the pair that F would move,
+## and [method burden_role] says which of them is the wearer. Each line then shows its whole
+## life (doc 20 §3: the wearer's line runs from 0 to 90 years), not a shared window.
 
 enum Status { HIDDEN, INCOMPLETE, READY, BLOCKED, TRANSFERRING, STOPPED }
 
@@ -23,10 +28,12 @@ const STOP_HOLD_S: float = 1.8
 ## that has moved everything still stands clear of the edge.
 const WINDOW_MARGIN: float = 0.125
 
-## Side giving time, or null.
+## Chosen target giving time, or null.
 var past: VesselReading
-## Side receiving time, or null.
+## Chosen target receiving time, or null.
 var future: VesselReading
+## The wearer's own port, or null when the HUD has not been told of one.
+var wearer: VesselReading
 ## Milliseconds moved by the running (or last) transfer.
 var moved_ms: int = 0
 ## [enum TransferSession.Stop] value of the last transfer, or -1 before any.
@@ -58,13 +65,47 @@ func set_coupling(past_reading: VesselReading, future_reading: VesselReading) ->
 		refit_windows()
 
 
+## Sets the wearer's own port (P33); null forgets it.
+func set_wearer(reading: VesselReading) -> void:
+	if _same(wearer, reading):
+		return
+	wearer = reading
+	if not _transferring:
+		refit_windows()
+
+
+## The side F would take time from: the chosen past target, or the wearer when only a future
+## target is chosen.
+func past_side() -> VesselReading:
+	if _valid(past):
+		return past
+	return wearer if _valid(future) and _wearer_free() else null
+
+
+## The side F would give time to: the chosen future target, or the wearer when only a past
+## target is chosen.
+func future_side() -> VesselReading:
+	if _valid(future):
+		return future
+	return wearer if _valid(past) and _wearer_free() else null
+
+
+## Which side the wearer stands in for ([constant UiStyle.Role.NEUTRAL] when neither).
+func burden_role() -> UiStyle.Role:
+	if not _wearer_free() or _valid(past) == _valid(future):
+		return UiStyle.Role.NEUTRAL
+	return UiStyle.Role.FUTURE if _valid(past) else UiStyle.Role.PAST
+
+
 ## A transfer started between the coupled pair.
 func begin_transfer() -> void:
 	_transferring = true
 	moved_ms = 0
 	stop_reason = TransferSession.Stop.RUNNING
-	past_origin_ms = past.age_ms() if _valid(past) else -1
-	future_origin_ms = future.age_ms() if _valid(future) else -1
+	var giving: VesselReading = past_side()
+	var taking: VesselReading = future_side()
+	past_origin_ms = giving.age_ms() if giving != null else -1
+	future_origin_ms = taking.age_ms() if taking != null else -1
 
 
 ## The running transfer has moved [param total_ms] so far.
@@ -87,10 +128,10 @@ func is_transferring() -> bool:
 
 ## What the meter shows at [param now_s].
 func status(now_s: float) -> Status:
-	var has_past: bool = _valid(past)
-	var has_future: bool = _valid(future)
-	if not has_past and not has_future:
+	if not _valid(past) and not _valid(future):
 		return Status.HIDDEN
+	var has_past: bool = past_side() != null
+	var has_future: bool = future_side() != null
 	if _transferring:
 		return Status.TRANSFERRING
 	if now_s - _stopped_at_s < STOP_HOLD_S:
@@ -102,28 +143,32 @@ func status(now_s: float) -> Status:
 
 ## [method ExchangeCheck.evaluate] for the coupled pair.
 func check() -> ExchangeCheck.Reason:
+	var giving: VesselReading = past_side()
+	var taking: VesselReading = future_side()
 	return ExchangeCheck.evaluate(
-		past.state if _valid(past) else null, future.state if _valid(future) else null
+		giving.state if giving != null else null, taking.state if taking != null else null
 	)
 
 
 ## The most the pair can move now; 0 when it cannot transfer.
 func max_transfer_ms() -> int:
-	if not _valid(past) or not _valid(future):
+	var giving: VesselReading = past_side()
+	var taking: VesselReading = future_side()
+	if giving == null or taking == null:
 		return 0
-	return ExchangeCheck.max_transfer_ms(past.state, future.state)
+	return ExchangeCheck.max_transfer_ms(giving.state, taking.state)
 
 
 ## Age the past side would reach after the largest transfer possible now, or -1.
 func past_preview_ms() -> int:
 	var amount: int = max_transfer_ms()
-	return past.age_ms() - amount if amount > 0 else -1
+	return past_side().age_ms() - amount if amount > 0 else -1
 
 
 ## Age the future side would reach after the largest transfer possible now, or -1.
 func future_preview_ms() -> int:
 	var amount: int = max_transfer_ms()
-	return future.age_ms() + amount if amount > 0 else -1
+	return future_side().age_ms() + amount if amount > 0 else -1
 
 
 ## The amount for the signed pair: what the running or just-finished transfer moved;
@@ -146,6 +191,7 @@ func refit_windows() -> void:
 		window_span_ms = 0
 		return
 	if has_past != has_future:
+		# A lone side, or one side and the wearer: whole lines, no shared window.
 		var lone: VesselReading = past if has_past else future
 		window_span_ms = lone.lifeline().life_ms
 		past_window_start_ms = 0
@@ -170,6 +216,8 @@ func refit_windows() -> void:
 func windows_hold() -> bool:
 	if window_span_ms <= 0:
 		return not _valid(past) and not _valid(future)
+	if _valid(past) != _valid(future):
+		return true
 	if _valid(past) and not _in_window(past.age_ms(), past_window_start_ms):
 		return false
 	if _valid(future) and not _in_window(future.age_ms(), future_window_start_ms):
@@ -181,8 +229,13 @@ func windows_hold() -> bool:
 ## the right; 0 without that side. The past level falls as the future level rises: the same
 ## two numbers the T-01 shows on its barcode strips.
 func level(role: UiStyle.Role) -> float:
-	var reading: VesselReading = past if role == UiStyle.Role.PAST else future
-	if not _valid(reading) or window_span_ms <= 0:
+	var reading: VesselReading = past_side() if role == UiStyle.Role.PAST else future_side()
+	if reading == null:
+		return 0.0
+	if _valid(past) != _valid(future):
+		var life: int = reading.lifeline().life_ms
+		return clampf(float(reading.age_ms()) / float(life), 0.0, 1.0) if life > 0 else 0.0
+	if window_span_ms <= 0:
 		return 0.0
 	var start: int = past_window_start_ms if role == UiStyle.Role.PAST else future_window_start_ms
 	return clampf(float(reading.age_ms() - start) / float(window_span_ms), 0.0, 1.0)
@@ -197,6 +250,11 @@ static func centred_start(age_ms: int, life_ms: int, span_ms: int) -> int:
 
 func _in_window(age_ms: int, start_ms: int) -> bool:
 	return age_ms >= start_ms and age_ms <= start_ms + window_span_ms
+
+
+## True when the wearer is known and is not itself one of the chosen targets.
+func _wearer_free() -> bool:
+	return _valid(wearer) and not _same(wearer, past) and not _same(wearer, future)
 
 
 func _clear_origins() -> void:

@@ -100,6 +100,7 @@ func _plan() -> void:
 	_at(6.2, _show_pause)
 	_at(7.4, _press.bind(&"ui_down"))
 	_at(7.5, _press.bind(&"ui_down"))
+	_at(7.6, _press.bind(&"ui_down"))
 	_at(7.8, _press.bind(&"ui_accept"))
 	_at(8.4, _show_title.bind(false))
 
@@ -123,6 +124,8 @@ func _show_pause() -> void:
 	Room.build(_room)
 	add_child(_room)
 	_pause = PAUSE_SCENE.instantiate() as PauseMenu
+	# As the app shell will: the restart line is ruled out while nothing listens for it.
+	_pause.restart_stage_requested.connect(_clear)
 	add_child(_pause)
 	var stage: StageDef = Database.stage(&"edu_01")
 	if stage != null:

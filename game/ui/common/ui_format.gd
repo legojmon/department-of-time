@@ -56,6 +56,9 @@ const CHECK_KEYS: PackedStringArray = [
 	"hud.check.past_empty",
 	"hud.check.future_full",
 ]
+## Shown instead of the past-empty reason when the side that would pay is the wearer at the
+## printed age.
+const CHECK_WEARER_PRINTED_KEY: String = "hud.check.wearer_printed"
 
 ## Translation key of each [enum ObjectClass.Kind] value, by value.
 const KIND_KEYS: PackedStringArray = [
@@ -90,6 +93,11 @@ static func relative(event_ms: int, age_ms: int) -> String:
 		return tr_key("hud.time.now")
 	var key: String = "hud.time.ago" if event_ms < age_ms else "hud.time.ahead"
 	return tr_key(key).format({"amount": amount(age_ms - event_ms)})
+
+
+## A person's age in whole years: "51세".
+static func years_old(years: int) -> String:
+	return tr_key("hud.wearer.age").format({"years": years})
 
 
 ## [param value] with thousands separators: 1848 -> "1,848".

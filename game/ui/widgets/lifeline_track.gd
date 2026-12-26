@@ -22,6 +22,9 @@ const PAD_X: float = 10.0
 const BARCODE_TRACK_HEIGHT: float = 40.0
 ## Half the height of the barcode strip.
 const BARCODE_HALF: float = 7.0
+## Part of a line after which its needle counts as near the end ([member warn_near_end]): the
+## last ten years of a person's ninety.
+const NEAR_END_FRACTION: float = 8.0 / 9.0
 
 ## Whose side this line shows; sets the tint and the needle shape.
 @export var role: UiStyle.Role = UiStyle.Role.NEUTRAL:
@@ -51,6 +54,21 @@ const BARCODE_HALF: float = 7.0
 	set(value):
 		barcode_seed = value
 		_bars_length = -1.0
+		queue_redraw()
+
+## Age below which the line was never lived: the age a person was printed at (P33), or -1.
+## The stretch before it is drawn hatched and without bars, with a mark where living began.
+@export var floor_ms: int = -1:
+	set(value):
+		if value == floor_ms:
+			return
+		floor_ms = value
+		queue_redraw()
+## Turn the end stop red once the needle is near the end of the line (a person's line: the
+## end is death by age, P37).
+@export var warn_near_end: bool = false:
+	set(value):
+		warn_near_end = value
 		queue_redraw()
 
 ## The lifeline shown; null draws an empty, muted line.
@@ -85,6 +103,12 @@ func _ready() -> void:
 	set_process(_active or not is_equal_approx(_shown_age, float(age_ms)))
 
 
+func _notification(what: int) -> void:
+	# The labels are drawn, not Label nodes: a new locale needs a new drawing.
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()
+
+
 func _get_minimum_size() -> Vector2:
 	var height: float = _track_height() + float(_label_rows_used) * LABEL_ROW_HEIGHT
 	if show_scale:
@@ -109,9 +133,13 @@ func _process(delta: float) -> void:
 ## once; a new age on the same lifeline moves it smoothly.
 func show_state(line: Lifeline, age: int) -> void:
 	var is_new_line: bool = line != lifeline
-	lifeline = line
 	var life: int = line.life_ms if line != null else 0
-	age_ms = clampi(age, 0, maxi(life, 0))
+	var clamped: int = clampi(age, 0, maxi(life, 0))
+	if not is_new_line and clamped == age_ms:
+		# Callers repeat the state every frame; nothing to animate or draw again.
+		return
+	lifeline = line
+	age_ms = clamped
 	if is_new_line:
 		_shown_age = float(age_ms)
 		_relayout()
@@ -128,19 +156,22 @@ func snap() -> void:
 ## Shows a ghost needle at [param preview_age]: where the object would stand after the
 ## preview transfer.
 func set_ghost(preview_age: int) -> void:
+	if preview_age == _ghost_ms:
+		return
 	_ghost_ms = preview_age
 	queue_redraw()
 
 
 ## Removes the ghost needle.
 func clear_ghost() -> void:
-	_ghost_ms = -1
-	queue_redraw()
+	set_ghost(-1)
 
 
 ## Marks [param start_age] as where the running transfer started; the line between it and
 ## the needle carries direction chevrons.
 func set_origin(start_age: int) -> void:
+	if start_age == _origin_ms:
+		return
 	_origin_ms = start_age
 	queue_redraw()
 
@@ -152,13 +183,14 @@ func has_origin() -> bool:
 
 ## Removes the transfer origin.
 func clear_origin() -> void:
-	_origin_ms = -1
-	queue_redraw()
+	set_origin(-1)
 
 
 ## Switches the transfer look: the needle follows the age exactly, trembles, and the
 ## chevrons flow.
 func set_active(active: bool) -> void:
+	if active == _active:
+		return
 	_active = active
 	if active:
 		set_process(true)
@@ -167,6 +199,8 @@ func set_active(active: bool) -> void:
 
 ## Shows the line as struck off the register: greyed, the needle hollow.
 func set_struck(struck: bool) -> void:
+	if struck == _struck:
+		return
 	_struck = struck
 	queue_redraw()
 
@@ -186,6 +220,14 @@ func label_rows_used() -> int:
 	return _label_rows_used
 
 
+## True when [member warn_near_end] is on and the needle stands in the last stretch of the
+## line ([constant NEAR_END_FRACTION]).
+func is_near_end() -> bool:
+	if not warn_near_end or lifeline == null or lifeline.life_ms <= 0:
+		return false
+	return _shown_age >= float(lifeline.life_ms) * NEAR_END_FRACTION
+
+
 ## Bars of the barcode strip at the current width (see [BarcodePattern.layout]).
 func barcode_bars() -> PackedFloat32Array:
 	var left: float = age_to_x(0.0)
@@ -198,7 +240,7 @@ func lit_bars() -> int:
 	if lifeline == null or lifeline.life_ms <= 0:
 		return 0
 	var bars: PackedFloat32Array = barcode_bars()
-	var first_x: float = _line_start_x()
+	var first_x: float = _lived_start_x()
 	var needle_x: float = age_to_x(_shown_age)
 	var count: int = 0
 	for index: int in range(0, bars.size(), 2):
@@ -212,16 +254,18 @@ func lit_bars() -> int:
 ## [param span_ms] long. The stretch may reach before 0 or past the end of the line; nothing
 ## is drawn there. Bars with windows of the same span share one scale.
 func set_window(start_ms: int, span_ms: int) -> void:
-	_view_start_ms = float(start_ms)
-	_view_span_ms = float(maxi(span_ms, 0))
+	var start: float = float(start_ms)
+	var span: float = float(maxi(span_ms, 0))
+	if start == _view_start_ms and span == _view_span_ms:
+		return
+	_view_start_ms = start
+	_view_span_ms = span
 	queue_redraw()
 
 
 ## Shows the whole line again.
 func clear_window() -> void:
-	_view_start_ms = 0.0
-	_view_span_ms = 0.0
-	queue_redraw()
+	set_window(0, 0)
 
 
 ## True while [method set_window] limits what is shown.
@@ -311,6 +355,13 @@ func _raw_x(age: float) -> float:
 ## Where the drawn line starts: age 0, or the left edge when a window cuts the line.
 func _line_start_x() -> float:
 	return age_to_x(0.0)
+
+
+## Where the lived part of the line starts: [member floor_ms] when set, else the line's start.
+func _lived_start_x() -> float:
+	if floor_ms > 0:
+		return maxf(age_to_x(float(floor_ms)), _line_start_x())
+	return _line_start_x()
 
 
 ## Where the drawn line ends: the end of life, or the right edge when a window cuts the line.

@@ -5,6 +5,9 @@ extends CanvasLayer
 ## quality chosen in the settings (F3 steps through it). It sits before the player among the
 ## place's children, so Esc first lets go of chosen things and only then pauses.
 
+## The place is about to be opened anew from the pause screen.
+signal restarting
+
 const TITLE_SCENE: String = "res://app/app.tscn"
 const VIDEO: StringName = &"video"
 const TIER: StringName = &"quality_tier"
@@ -100,6 +103,7 @@ func open() -> void:
 	_menu = PauseMenu.new()
 	_menu.resume_requested.connect(close)
 	_menu.quit_to_title_requested.connect(_leave)
+	_menu.restart_stage_requested.connect(_restart)
 	add_child(_menu)
 	if _sounds != null:
 		_sounds.pause_slap()
@@ -115,6 +119,17 @@ func close() -> void:
 	get_tree().paused = false
 	if not _is_scripted():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## 교육실 처음부터 (P34): the place as it was on entry, with the wearer at the door and
+## everything that was carried off or struck off back in it. Opening it anew is all of that.
+func _restart() -> void:
+	close()
+	restarting.emit()
+	if get_tree().current_scene == get_parent():
+		var error: Error = get_tree().reload_current_scene()
+		if error != OK:
+			push_error("PlaytestShell: cannot reopen the place: %s" % error_string(error))
 
 
 func _leave() -> void:

@@ -13,6 +13,11 @@ extends Control
 ## Both lines are barcode level strips like the ones on the T-01 itself (C21) and share one
 ## scale, chosen by [ExchangeMeterModel]: the same amount moves both needles the same
 ## distance. [method level] gives the two levels as numbers for the tool's own strips.
+## [br][br]
+## With one target chosen and a wearer known ([method set_wearer]) the empty line is the
+## wearer's (P33, doc 20 §3 "착용자 줄"): "직원 000001", the age in years, the whole line from
+## 0 to 90 years with the stretch before the printed age hatched, and an end stop that turns
+## red as the needle nears it. The player sees who pays before pressing F.
 
 ## Width of the meter.
 const WIDTH: float = 780.0
@@ -49,6 +54,12 @@ func _process(delta: float) -> void:
 	_refresh()
 
 
+## The panel's size, read when asked: the panel grows a scale row for the wearer's line, and
+## its text is measured with the theme the HUD frame carries, not the one at build time.
+func _get_minimum_size() -> Vector2:
+	return _panel.get_combined_minimum_size() if _panel != null else Vector2.ZERO
+
+
 ## The meter's state.
 func model() -> ExchangeMeterModel:
 	return _model
@@ -57,16 +68,15 @@ func model() -> ExchangeMeterModel:
 ## Sets the coupled pair; either may be null. Shows or hides the meter.
 func set_coupling(past: VesselReading, future: VesselReading) -> void:
 	_model.set_coupling(past, future)
-	for role: UiStyle.Role in [UiStyle.Role.PAST, UiStyle.Role.FUTURE]:
-		var reading: VesselReading = past if role == UiStyle.Role.PAST else future
-		var bar: LifelineBar = _side_bar(role)
-		if reading == null:
-			bar.show_state(null, 0)
-		else:
-			bar.show_state(reading.lifeline(), reading.age_ms())
-			bar.snap()
-		if not _model.is_transferring():
-			bar.clear_origin()
+	_place_needles()
+	_refresh()
+
+
+## Sets the wearer's own port (P33): with one target chosen, the wearer takes the empty line.
+## Null forgets the wearer.
+func set_wearer(reading: VesselReading) -> void:
+	_model.set_wearer(reading)
+	_place_needles()
 	_refresh()
 
 
@@ -120,7 +130,13 @@ func is_shown() -> bool:
 
 ## Remembers where the meter rests; call after placing it.
 func set_rest_position(rest: Vector2) -> void:
+	var moved: bool = not is_equal_approx(rest.y, _rest_y)
 	_rest_y = rest.y
+	if moved and _shown and _motion != null and _motion.is_running():
+		# The panel changed height while sliding in: finish the slide at the new place.
+		position.x = rest.x
+		_slide(true)
+		return
 	position = Vector2(rest.x, rest.y + (0.0 if _shown else HIDE_DROP_PX))
 
 
@@ -131,8 +147,8 @@ func _refresh() -> void:
 		return
 	if not _model.is_transferring() and not _model.windows_hold():
 		_model.refit_windows()
-	_refresh_side(UiStyle.Role.PAST, _model.past)
-	_refresh_side(UiStyle.Role.FUTURE, _model.future)
+	_refresh_side(UiStyle.Role.PAST, _model.past_side())
+	_refresh_side(UiStyle.Role.FUTURE, _model.future_side())
 	_refresh_scale()
 	var active: bool = status == ExchangeMeterModel.Status.TRANSFERRING
 	var keeps_trail: bool = active or status == ExchangeMeterModel.Status.STOPPED
@@ -145,20 +161,51 @@ func _refresh() -> void:
 	_refresh_key(status)
 
 
+## Puts both needles on their ages at once (a new pair must not sweep in from the old one).
+func _place_needles() -> void:
+	for role: UiStyle.Role in _sides:
+		var reading: VesselReading = (
+			_model.past_side() if role == UiStyle.Role.PAST else _model.future_side()
+		)
+		var bar: LifelineBar = _side_bar(role)
+		if reading == null:
+			bar.show_state(null, 0)
+		else:
+			bar.show_state(reading.lifeline(), reading.age_ms())
+			bar.snap()
+		if not _model.is_transferring():
+			bar.clear_origin()
+
+
 func _refresh_side(role: UiStyle.Role, reading: VesselReading) -> void:
 	var side: Dictionary = _sides[role]
 	var name_label: Label = side["name"]
+	var age_label: Label = side["age"]
 	var bar: LifelineBar = side["bar"]
+	var is_wearer: bool = reading != null and _model.burden_role() == role
+	age_label.visible = is_wearer
+	bar.show_scale = is_wearer
+	bar.warn_near_end = is_wearer
+	bar.floor_ms = reading.floor_ms() if is_wearer else -1
 	if reading == null or not reading.is_valid():
 		name_label.text = tr("hud.meter.unassigned")
 		name_label.modulate.a = 0.5
 		bar.show_state(null, 0)
 		bar.clear_ghost()
 		bar.clear_window()
+		bar.set_struck(false)
 		return
 	name_label.text = reading.name
 	name_label.modulate.a = 1.0
+	if is_wearer:
+		age_label.text = UiFormat.years_old(reading.age_years())
+		UiBuild.tint(age_label, UiStyle.WARNING if bar.is_near_end() else UiStyle.PAPER)
+	bar.set_struck(reading.is_struck_off())
 	bar.show_state(reading.lifeline(), reading.age_ms())
+	if _model.burden_role() != UiStyle.Role.NEUTRAL:
+		# The wearer's line is always the whole ninety years; the object's line keeps it company.
+		bar.clear_window()
+		return
 	var start: int = (
 		_model.past_window_start_ms if role == UiStyle.Role.PAST else _model.future_window_start_ms
 	)
@@ -168,8 +215,10 @@ func _refresh_side(role: UiStyle.Role, reading: VesselReading) -> void:
 ## The shared scale in words: how much time lies between two major ticks.
 func _refresh_scale() -> void:
 	var step: int = 0
-	for role: UiStyle.Role in _sides:
-		step = maxi(step, _side_bar(role).major_tick_ms())
+	if _model.burden_role() == UiStyle.Role.NEUTRAL:
+		# Two whole lines of different lengths have no tick in common.
+		for role: UiStyle.Role in _sides:
+			step = maxi(step, _side_bar(role).major_tick_ms())
 	_scale_label.visible = step > 0
 	if step > 0:
 		_scale_label.text = tr("hud.meter.scale").format({"amount": UiFormat.amount(step)})
@@ -212,8 +261,10 @@ func _refresh_middle(status: ExchangeMeterModel.Status) -> void:
 					UiFormat.amount(_model.max_transfer_ms()),
 				]
 			)
+			if _model.burden_role() != UiStyle.Role.NEUTRAL:
+				_middle.text += "  ·  " + tr("hud.meter.burden")
 		ExchangeMeterModel.Status.BLOCKED:
-			_middle.text = tr(UiFormat.check_key(_model.check()))
+			_middle.text = tr(_blocked_key())
 			color = UiStyle.WARNING
 		ExchangeMeterModel.Status.TRANSFERRING:
 			_middle.text = (
@@ -235,6 +286,16 @@ func _refresh_middle(status: ExchangeMeterModel.Status) -> void:
 	UiBuild.tint(_middle, color)
 
 
+## Why the pair cannot transfer. The wearer at the printed age has its own wording: those
+## years were printed, not lived, so there is nothing to take.
+func _blocked_key() -> String:
+	var reason: ExchangeCheck.Reason = _model.check()
+	var wearer_pays: bool = _model.burden_role() == UiStyle.Role.PAST
+	if wearer_pays and reason == ExchangeCheck.Reason.PAST_EMPTY:
+		return UiFormat.CHECK_WEARER_PRINTED_KEY
+	return UiFormat.check_key(reason)
+
+
 func _refresh_key(status: ExchangeMeterModel.Status) -> void:
 	var transferring: bool = status == ExchangeMeterModel.Status.TRANSFERRING
 	var offering: bool = status == ExchangeMeterModel.Status.READY
@@ -254,14 +315,19 @@ func _show(on: bool) -> void:
 	if on == _shown:
 		return
 	_shown = on
+	if on:
+		visible = true
+		set_process(true)
+		position.y = _rest_y + HIDE_DROP_PX
+	_slide(on)
+
+
+func _slide(on: bool) -> void:
 	if _motion != null and _motion.is_valid():
 		_motion.kill()
 	_motion = create_tween().set_parallel()
 	_motion.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if on:
-		visible = true
-		set_process(true)
-		position.y = _rest_y + HIDE_DROP_PX
 		_motion.tween_property(self, ^"position:y", _rest_y, UiStyle.MOTION_BASE)
 		_motion.tween_property(self, ^"modulate:a", 1.0, UiStyle.MOTION_BASE)
 	else:
@@ -303,7 +369,8 @@ func _build() -> void:
 	column.add_child(_build_middle())
 	column.add_child(_build_bar(UiStyle.Role.FUTURE))
 	column.add_child(_build_side_row(UiStyle.Role.FUTURE))
-	custom_minimum_size = _panel.get_combined_minimum_size()
+	_panel.minimum_size_changed.connect(_on_panel_minimum_size_changed)
+	update_minimum_size()
 
 
 func _build_side_row(role: UiStyle.Role) -> Control:
@@ -317,6 +384,9 @@ func _build_side_row(role: UiStyle.Role) -> Control:
 	row.add_child(tag)
 	var name_label: Label = UiBuild.value_label("", &"BodyLabel")
 	row.add_child(name_label)
+	var age_label: Label = UiBuild.value_label("", &"GaugeLabel")
+	age_label.visible = false
+	row.add_child(age_label)
 	row.add_child(UiBuild.spacer())
 	var amount: Label = UiBuild.value_label("—", &"GaugeHeadingLabel")
 	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -326,6 +396,7 @@ func _build_side_row(role: UiStyle.Role) -> Control:
 		_sides[role] = {}
 	_sides[role]["tag"] = tag
 	_sides[role]["name"] = name_label
+	_sides[role]["age"] = age_label
 	_sides[role]["amount"] = amount
 	return row
 
@@ -355,6 +426,12 @@ func _build_middle() -> Control:
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(right)
 	return row
+
+
+func _on_panel_minimum_size_changed() -> void:
+	# A control outside a container keeps its size when its minimum shrinks.
+	_panel.reset_size()
+	update_minimum_size()
 
 
 func _notification(what: int) -> void:

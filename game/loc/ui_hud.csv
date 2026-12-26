@@ -14,6 +14,7 @@ hud.check.not_registered,미등록 물체,Unregistered object
 hud.check.locked,안전 잠금 상태,Safety lock engaged
 hud.check.past_empty,과거 대상에 되감을 시간이 없음,Past target has nothing to rewind
 hud.check.future_full,미래 대상에 받을 여유가 없음,Future target has no headroom
+hud.check.wearer_printed,찍어 낸 연령 아래로는 회수할 수 없음,Nothing to recover below the printed age
 hud.kind.breakable,파손물,BREAKABLE
 hud.kind.consumable,소모품,CONSUMABLE
 hud.kind.growing,생장물,GROWING
@@ -35,6 +36,7 @@ hud.meter.unassigned,미지정,Unassigned
 hud.meter.moved,이동,moved
 hud.meter.max,최대,max
 hud.meter.scale,눈금 {amount},tick {amount}
+hud.meter.burden,직원 부담,Employee-borne
 hud.meter.hold,길게 눌러 이체,Hold to transfer
 hud.meter.transferring,이체 중,Transferring
 hud.meter.need_past,과거 대상을 지정하십시오,Select a past target
@@ -79,3 +81,4 @@ hud.papers.record_rank,순위,Rank
 hud.papers.record_none,납부 기록 없음,No remittances yet
 hud.papers.close,닫기,Close
 hud.papers.switch,넘기기,Turn page
+hud.wearer.age,{years}세,age {years}

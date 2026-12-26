@@ -21,6 +21,8 @@ extends LifelineTrack
 const CHEVRON_SPACING: float = 9.0
 ## Distance over which a strip fades towards an edge where a window cuts the line.
 const CUT_FADE_PX: float = 30.0
+## Spacing of the hatch strokes over a stretch that was never lived.
+const HATCH_SPACING: float = 6.0
 
 
 func _draw() -> void:
@@ -42,8 +44,9 @@ func _draw() -> void:
 	else:
 		var rest: Color = _remaining_color()
 		draw_line(Vector2(needle_x, track_y), Vector2(last_x, track_y), rest, 1.0, true)
-		draw_line(Vector2(first_x, track_y), Vector2(needle_x, track_y), tint, 2.0, true)
+		draw_line(Vector2(_lived_start_x(), track_y), Vector2(needle_x, track_y), tint, 2.0, true)
 	_draw_end_stops(first_x, last_x, track_y)
+	_draw_floor(first_x, track_y)
 	_draw_events(track_y)
 	_draw_moved(needle_x, track_y, tint)
 	_draw_ghost(needle_x, track_y, tint)
@@ -75,6 +78,7 @@ func _draw_barcode(left: float, right: float, track_y: float, needle_x: float, t
 	var top: float = track_y - BARCODE_HALF
 	var height: float = BARCODE_HALF * 2.0
 	var first_x: float = _line_start_x()
+	var lived_x: float = _lived_start_x()
 	var last_x: float = _line_end_x()
 	var cut_left: bool = _is_cut_at_start()
 	var cut_right: bool = _is_cut_at_end()
@@ -94,7 +98,7 @@ func _draw_barcode(left: float, right: float, track_y: float, needle_x: float, t
 	for index: int in range(0, bars.size(), 2):
 		var x: float = left + bars[index]
 		var mid: float = x + bars[index + 1] * 0.5
-		if mid < first_x or mid > last_x:
+		if mid < lived_x or mid > last_x:
 			continue
 		var color: Color = unlit
 		if _struck:
@@ -183,9 +187,43 @@ func _draw_end_stops(first_x: float, last_x: float, track_y: float) -> void:
 				var dot_x: float = end.x + end.y * (1.0 + 3.5 * float(dot))
 				draw_circle(Vector2(dot_x, track_y), 1.0, Color(color, 0.7 - 0.2 * float(dot)))
 			continue
+		var warns: bool = end.y > 0.0 and is_near_end() and not _struck
 		draw_line(
-			Vector2(end.x, track_y - reach), Vector2(end.x, track_y + reach + 1.0), color, 1.5, true
+			Vector2(end.x, track_y - reach),
+			Vector2(end.x, track_y + reach + 1.0),
+			UiStyle.WARNING if warns else color,
+			3.0 if warns else 1.5,
+			true
 		)
+
+
+## The stretch before [member LifelineTrack.floor_ms]: hatched, with no bars, because it was
+## printed and not lived, and a mark where living began.
+func _draw_floor(first_x: float, track_y: float) -> void:
+	if floor_ms <= 0 or lifeline == null or floor_ms > lifeline.life_ms:
+		return
+	var floor_x: float = age_to_x(float(floor_ms))
+	if _raw_x(float(floor_ms)) < first_x:
+		return
+	var half: float = BARCODE_HALF if barcode else 4.0
+	var hatch: Color = Color(UiStyle.ASH, 0.16 if _struck else 0.3)
+	var hair: float = UiBuild.hairline(self)
+	var x: float = first_x - half * 2.0
+	while x < floor_x:
+		# One stroke rising to the right, cut where it leaves the stretch.
+		var from: Vector2 = Vector2(x, track_y + half)
+		var to: Vector2 = Vector2(x + half * 2.0, track_y - half)
+		if from.x < first_x:
+			from = from.lerp(to, (first_x - from.x) / (to.x - from.x))
+		if to.x > floor_x:
+			to = from.lerp(to, (floor_x - from.x) / (to.x - from.x))
+		if to.x > from.x:
+			draw_line(from, to, hatch, hair, true)
+		x += HATCH_SPACING
+	var mark: Color = Color(UiStyle.PAPER, 0.9) if not _struck else UiStyle.MUTED
+	draw_line(
+		Vector2(floor_x, track_y - half - 4.0), Vector2(floor_x, track_y + half + 5.0), mark, 1.5
+	)
 
 
 func _draw_events(track_y: float) -> void:
@@ -422,6 +460,21 @@ func _draw_scale(left: float, right: float, track_y: float) -> void:
 		_gauge_font,
 		Vector2(right - width + 3.0, baseline),
 		end_text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		size_px,
+		UiStyle.WARNING if is_near_end() and not _struck else color
+	)
+	if floor_ms <= 0 or floor_ms >= lifeline.life_ms:
+		return
+	var floor_text: String = UiFormat.amount(floor_ms)
+	var floor_width: float = (
+		_gauge_font.get_string_size(floor_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+	)
+	draw_string(
+		_gauge_font,
+		Vector2(age_to_x(float(floor_ms)) - floor_width * 0.5, baseline),
+		floor_text,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		size_px,

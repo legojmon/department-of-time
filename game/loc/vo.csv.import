@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://crujhdt88nwc1"
+
+[deps]
+
+files=["res://loc/vo.ko.translation", "res://loc/vo.en.translation"]
+
+source_file="res://loc/vo.csv"
+dest_files=["res://loc/vo.ko.translation", "res://loc/vo.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

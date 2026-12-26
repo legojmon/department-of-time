@@ -87,6 +87,7 @@ var _clock: float = 0.0
 var _rows: Array[MenuLine] = []
 var _settings: SettingsMenu
 var _busy: bool = false
+var _shift_count: int = FIRST_SHIFT_COUNT
 var _spots: Array[TitleSpot] = []
 var _welcomed: bool = false
 
@@ -216,6 +217,19 @@ func reset() -> void:
 		line.set_locked(false)
 	_set_spots_active(true)
 	focus_first()
+
+
+## Sets how many first days there have been, today included. It rises by one each time the
+## wearer dies of age and a new employee is assigned (P37): 1,848 becomes 1,849.
+func set_shift_count(count: int) -> void:
+	_shift_count = maxi(count, 1)
+	if _count != null:
+		_write_count()
+
+
+## The number under the name ([method set_shift_count]).
+func shift_count() -> int:
+	return _shift_count
 
 
 ## The settings the title opens.
@@ -405,12 +419,12 @@ func _notification(what: int) -> void:
 
 ## The count of first days, under the name.
 func _write_count() -> void:
-	var count: String = UiFormat.thousands(FIRST_SHIFT_COUNT)
+	var count: String = UiFormat.thousands(_shift_count)
 	_count.text_key = tr("menu.title.first_shift").format({"count": count})
 
 
 ## The count of first days as it is written (for checks).
-func shift_count() -> String:
+func count_line() -> String:
 	return _count.text_key
 
 
