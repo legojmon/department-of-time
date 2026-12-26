@@ -1,12 +1,20 @@
 # 화풍 기준서 (Style Bible)
 
 > 전부 [제안]이다. 3D 장면, 생성 이미지, UI가 같은 기준을 본다. 한 줄 요약: **은염 사진처럼 찍은 흑백 관공서에, 시간이 든 물건만 색이 있다.**
+> 정서는 **건조한 관료 호러**다(C15). 공간은 **천장이 높고 Portal처럼 읽힌다**(C19). 화려한 것은 **T-01과 전격 갈래** 둘뿐이다(C18, C22).
 
 ## 1. 세 가지 기둥
 
 1. **흑백은 사진의 흑백이다.** 회색으로 칠한 세계가 아니라 색을 뺀 실사다. 재질의 거칠기, 반사, 요철이 색 대신 말한다. 콘크리트의 물 얼룩, 황동의 닳은 모서리, 왁스 먹인 바닥의 반사.
 2. **색은 귀하다.** 화면에서 색이 차지하는 면적은 보통 5% 아래다. 색이 있는 곳에 눈이 간다. 색은 장식이 아니라 정보다(시간 준위).
 3. **빛이 연출한다.** 색으로 분위기를 못 만드니 빛의 방향, 대비, 안개, 반사로 만든다. 한 방에 주광원 하나. 나머지는 채움이다.
+
+### 정서 · 건조한 관료 호러 (C15)
+
+- 정중하고 부조리한 방송, 차가운 공간, 웃기지만 웃으면 안 될 것 같은 블랙 유머.
+- 무서운 것은 괴물이 아니다. 정돈, 대칭, 지나친 친절, 텅 빈 높이다. 피도, 어둠 속에서 튀어나오는 것도 없다.
+- 화면은 깨끗하다. 모든 것이 잘 읽히는데 이상하다.
+- 가장 섬뜩한 그림은 가장 친절한 순간에 온다. 방금 수십 년 늙은 직원에게 방송이 근속을 축하한다.
 
 ## 2. 흑백의 품질 기준
 
@@ -21,15 +29,21 @@
 
 ## 3. 색의 규칙
 
-- 색은 **등록 물체, 사람, 배관, 저장조**에만 있다. 채도는 시간 준위다([04-time-units](../story/04-time-units.md) §5).
+- 색은 **등록 물체, 사람, 배관, 저장조**에만 있다. 채도는 시간 준위다([04-time-units](../story/04-time-units.md) §5). 파랑과 주황의 두 강조색은 따로 센다. T-01의 결정 끝과 전격 갈래, 그리고 UI에만 있다(8절).
+- 사람의 색은 겪은 시간만큼이다. 복제체는 흑백이다. 직원 부담으로 늙은 직원은 피부, 입술, 눈에 색이 든다(P36). 회색 방 한가운데 색이 든 노인. 정산하면 다시 회색이다.
 - 물체의 색은 그 물체의 실제 색이다. 케이크는 분홍과 노랑, 녹은 주황과 갈색, 잎은 초록. 파랑과 주황의 UI 강조색을 물체에 덧칠하지 않는다.
-- 색은 **액체처럼** 움직인다. 이체 때 물체 표면에서 접속구 쪽으로 쓸려 나가고, 빔을 타고, 받는 물체의 접속구에서 번져 들어간다.
+- 색은 **액체처럼** 움직인다. 이체 때 물체 표면에서 접속구 쪽으로 쓸려 나가고, 전격 갈래를 타고, 받는 물체의 접속구에서 번져 들어간다.
 - 지나치게 겪은 것은 색이 탁하고 요란하다. 곰팡이의 청록, 멍든 보라, 녹물. 새것으로 되감긴 것은 깨끗하고 창백하다.
-- 빛은 색을 만들지 않는다. 조명은 무채색이다. 예외는 배관의 흐르는 색과 저장조가 주변에 던지는 빛뿐이다.
+- 빛은 색을 만들지 않는다. 조명은 무채색이다. 예외는 셋이다. 배관의 흐르는 색, 저장조가 주변에 던지는 빛, T-01의 전격 갈래(8절).
 
 ## 4. 공간의 언어
 
 - **시대와 장소**: 1970~90년대 한국 관공서와 지하 산업 시설. 노출 콘크리트, 인조석 바닥, 허리 높이의 유광 페인트 띠, 형광등 기구, 철제 캐비닛, 서류 선반, 번호가 찍힌 문.
+- **천장은 높다**(C19). 모든 맵이 그렇다. 방은 낮은 사무실이 아니라 높은 통이다. 사람과 가구는 바닥에 작게 놓이고 그 위로 빈 높이가 선다. 관공서의 재료로 지은 시험실이다.
+- **멀리서 읽힌다.** Portal의 시험실처럼, 문턱에 서면 출구와 할 일이 한눈에 들어온다. 시선을 막는 잡동사니를 두지 않는다. 색 있는 물건이 곧 할 일이다.
+- **크고 깨끗한 판.** 벽과 천장은 큰 판으로 나뉘고 줄눈이 보인다. 콘크리트 거푸집 판, 도장한 철판, 인조석 판. 판은 깨끗하고 이음매는 정확하다. 균일한 회색 면이 아니라 구획이 있는 면이다.
+- **빛이 길을 안내한다.** 가야 할 곳과 써야 할 물건에 빛이 떨어진다. 눈은 밝은 곳과 색 있는 곳으로 간다.
+- 천장이 높아도 풀이에 필요한 것은 눈높이 근처에 둔다. 사람은 위를 잘 보지 않는다. 높이는 분위기와 길잡이에 쓴다([조사](../research/level-architecture.md)).
 - **관리국의 손길**: 모든 물건의 같은 자리에 황동 접속구와 번호표. 벽보, 도장, 전표. 지나치게 정돈돼 있다.
 - **사구역**: 사람이 방금 나간 듯 어질러져 있고 색이 남아 있다. 공중에 선 먼지, 쏟아지다 만 커피.
 - **납부된 방**: 같은 방인데 전부 새것이고 흑백이다. 견본 주택처럼 깨끗하고 아무도 산 적이 없어 보인다.
@@ -45,6 +59,8 @@
 | 배관실 | 관 속을 흐르는 색이 유일한 유색광. 벽에 물결처럼 비친다 | 경이 |
 | 거울이 있는 방 | 거울 맞은편을 밝히고 플레이어 쪽을 어둡게 | 자기 모습이 먼저 눈에 들어오게 |
 | 저장조 | 아래에서 올라오는 색의 빛 | 압도 |
+| 높은 방(C19) | 높은 곳에서 떨어지는 빛 하나가 가야 할 곳에 닿는다. 천장 쪽은 어둑하게 둔다 | 사람이 작아 보인다. 길이 읽힌다 |
+| 이체 중 | 전격 갈래. 방에서 유일하게 움직이는 유색광. 파랑과 주황이 벽과 바닥에 어른거린다 | 흑백 세계에서 가장 화려한 순간 |
 
 - 그림자는 부드럽게, 닿는 곳은 또렷하게(접촉 그림자).
 - 정적 조명은 굽는다. 움직이는 그림자는 방마다 한두 개의 주광원만 만든다.
@@ -53,11 +69,34 @@
 
 생성 요청마다 아래 문단을 그대로 붙인다.
 
-> High-fidelity black-and-white photograph look, silver-gelatin tonal range, fine film grain, soft practical lighting (fluorescent ceiling fixtures unless the scene specifies other light), brutalist Korean government office and underground industrial facility from the 1970s–1990s, exposed concrete, terrazzo floors with waxed reflections, steel cabinets, brass fittings and numbered brass tags on every object. Strictly monochrome except for the single specified object, which keeps its natural saturated color. No text unless specified. No people unless specified. No cartoon outlines, no flat plastic, no neon cyberpunk.
+> High-fidelity black-and-white photograph look, silver-gelatin tonal range, fine film grain, soft practical lighting (fluorescent ceiling fixtures unless the scene specifies other light), brutalist Korean government office and underground industrial facility from the 1970s–1990s, tall volumes with very high ceilings, large clean wall and ceiling panels with visible joints, a layout readable at a glance like a test chamber, light that guides the eye to the goal, exposed concrete, terrazzo floors with waxed reflections, steel cabinets, brass fittings and numbered brass tags on every object. Strictly monochrome except for the single specified object, which keeps its natural saturated color. No text unless specified. No people unless specified. No cartoon outlines, no flat plastic, no neon cyberpunk.
+
+T-01의 콘셉트 이미지는 이 문단을 쓰지 않는다. 8절의 기준과 `art/concepts/t01/`의 최종안을 따른다.
 
 ## 7. 참고 방향
 
-- Portal 1의 시험실: 읽히는 공간, 굽은 조명, 반사.
+- Portal 1의 시험실: 읽히는 공간, 높은 천장, 깨끗한 판 구획, 길을 안내하는 빛, 굽은 조명, 반사(C19).
 - Control: 관료적 공간의 초자연, 콘크리트.
 - Schindler's List의 빨간 외투, Pleasantville, Sin City: 흑백 속의 선택된 색.
 - 한국의 옛 동사무소, 지하철 기계실, 수도 사업소 사진.
+- 오버워치 윈스턴의 전격 광선: 지글거리며 대상에 달라붙는 갈래(C22).
+
+## 8. 화려함은 두 곳에만 · T-01과 전격 갈래
+
+세계는 조용하고 회색이다. 화려함의 근원은 둘이고, 둘 다 주인공의 팔에 있다.
+
+**T-01** (C18, C21, C23)
+
+- 예쁘고 멋있는 SF 아날로그 호러풍의 미래형 도구다. 오른 팔뚝에 거치한다. 꼰 케이블이 손목 안쪽의 황동 접속구에 꽂힌다.
+- 재료: 건메탈, 이가 나간 크림색 에나멜, 황동, 흰 세라믹 커프. 사이버펑크 임플란트의 감성이되 네온은 없다.
+- 만듦새: 하드서피스. 날 선 모따기, 가공된 금속, 정밀한 이음매. 둥근 원시 도형을 이어 붙인 모양은 쓰지 않는다.
+- 읽히는 부분: 끝에 결정이 물린 쌍둥이 이미터 봉(왼쪽 과거 파랑, 오른쪽 미래 주황), 윗면의 바코드 같은 막대 띠 두 줄, 뒷면의 큰 아날로그 문자판과 바늘. 규격은 [12](../design/12-tool-inventory-interaction.md) §1.
+- 흑백 화면에서 T-01은 재질로 말한다. 에나멜의 광, 황동의 닳은 모서리, 세라믹의 흰빛. 빛나는 것은 결정 끝과 막대 띠뿐이다.
+
+**전격 갈래** (C22)
+
+- 이미터에서 뻗어 대상의 접속구를 무는 지글거리는 전격이다. 과거 대상은 파랑 `#67BAFF`, 미래 대상은 주황 `#FFA659`.
+- 지정하면 채찍처럼 뻗고, 붙어 있는 동안 지글거리고, 이체하는 동안 맥동이 시간이 흐르는 쪽으로 달리고, 놓으면 튕겨 돌아온다.
+- 흑백 세계에서 가장 화려한 순간이다. 그래서 아낀다. 갈래가 없을 때 화면은 조용해야 한다.
+- 파랑과 주황은 T-01(결정 끝, 갈래)과 UI에만 있다. 물체에 덧칠하지 않는다(3절). 물체의 제 색은 맥동에 실려 건너간다.
+- T-01에서 뿜는 불꽃과 증기는 무채색이다(C25의 분출).
