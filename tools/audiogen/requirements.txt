@@ -1,0 +1,4 @@
+# Runtime dependencies of tools/audiogen (Python 3.12), pinned so CI and every machine run the same
+# code. The pipeline itself needs only a YAML reader: speech engines live in their own environments
+# (envs/*.txt) and all signal processing is done by the ffmpeg binary on PATH.
+PyYAML==6.0.5

@@ -1,0 +1,87 @@
+# Prologue PA announcements, Korean. A line id is the subtitle key in game/loc/vo.csv and the file
+# path: pa.edu01.enter -> game/assets/audio/vo/ko/pa/edu01/enter.ogg.
+#
+# `text` is the subtitle. `reading` is the exact Hangul the engine speaks: numbers and symbols are
+# spelled out. Without a reading the text is spoken as written, in one piece.
+# <ms> and *words* cut the line into parts that are spoken separately and spliced with exact gaps.
+# A part spoken on its own comes out about 15 % faster and higher than the same words inside a
+# whole line (measured, docs/tech/audiogen-pipeline.md), so a splice is used only where the tape
+# is meant to sound edited: the time that never changes, the number of days that never changes.
+# Rules: tools/audiogen/dot_audiogen/reading.py.
+#
+# Voice: the recording of the first chief of general affairs (docs/story/02-characters.md). The
+# script is forty years old and does not know what the listener is doing.
+schema: dot.audiogen.script/1
+id: prologue_ko
+language: ko
+seed: 1848
+defaults: {speaker: pa, preset: ceiling_pa}
+
+speakers:
+  pa:
+    engine: supertonic3
+    voice: M2
+    speed: 0.86
+    steps: 12
+    emphasis_speed: 0.9
+    emphasis_gap_ms: 120
+    description: "Announcer. Middle-aged, calm, formal; a stock voice of the model, slowed to a public-office pace."
+
+lines:
+  # --- edu_01 (docs/design/30-stage-edu-01.md, section 3) ---------------------------------------
+  - id: pa.edu01.enter
+    text: "첫 과제입니다. 출구로 나가십시오. 이 방에는 흐르는 시간이 없습니다. 방 안에서 찾으십시오."
+    source: "docs/design/30-stage-edu-01.md §3 step 1"
+  - id: pa.edu01.done
+    text: "잘하셨습니다. 케이크는 귀하의 것이었습니다."
+    source: "docs/design/30-stage-edu-01.md §3 step 6"
+
+  # --- bureau, generic --------------------------------------------------------------------------
+  - id: pa.bureau.time_check
+    text: "현재 시각은 16시 47분입니다. 반납 조회까지 1시간 13분 남았습니다."
+    reading: "현재 시각은 *십육 시 사십칠 분*입니다. <400> 반납 조회까지 한 시간 십삼 분 남았습니다."
+    source: "new; return assembly at 18:00 is docs/story/01-bureau.md §4"
+    note: "Always the same time, whenever it plays. The time itself is a splice."
+  - id: pa.bureau.time_check_repeat
+    text: "다시 알려 드립니다. 현재 시각은 16시 47분입니다."
+    reading: "다시 알려 드립니다. <350> 현재 시각은 *십육 시 사십칠 분*입니다."
+    source: "new"
+    note: "Plays later than time_check. It is still 16:47."
+  - id: pa.bureau.first_day_notice
+    text: "본 안내 방송은 최초 출근자에게만 제공됩니다."
+    source: "docs/story/01-bureau.md §4 (posters and broadcasts)"
+    note: "Plays every day, to everyone."
+  - id: pa.bureau.checkout_approval
+    text: "반출 결재."
+    source: "owner's request"
+  - id: pa.bureau.new_employee
+    text: "새 직원이 배정되었습니다."
+    source: "owner's request"
+  - id: pa.bureau.long_service
+    text: "장기 근속을 축하드립니다. 손목을 정산대에 올려 주십시오."
+    source: "docs/story/01-bureau.md §4 (근속 축하)"
+    note: "For an employee who has just aged decades by paying with their own body."
+  - id: pa.bureau.no_pockets
+    text: "주머니는 횡령의 시작입니다. 근무복에는 주머니가 없습니다."
+    source: "docs/story/01-bureau.md §4; second sentence new"
+  - id: pa.bureau.no_yesterday
+    text: "근무 중에는 어제를 언급하지 마십시오. 어제는 반납되었습니다."
+    source: "new; forbidden words are docs/story/01-bureau.md §4 (금기어)"
+  - id: pa.bureau.death_not_leave
+    text: "사망은 유효한 퇴근 사유가 아닙니다."
+    source: "docs/story/01-bureau.md §4"
+  - id: pa.bureau.performance_praise
+    text: "금일 납부 실적 1위 사원께 감사드립니다. 귀하의 하루는 정상적으로 반납될 예정입니다."
+    reading: "금일 납부 실적 일 위 사원께 감사드립니다. 귀하의 하루는 정상적으로 반납될 예정입니다."
+    source: "new; remittance ranking is docs/story/01-bureau.md §2"
+  - id: pa.bureau.conservation
+    text: "시간은 만들 수도 없앨 수도 없습니다. 그러니 당신 것을 주십시오."
+    source: "docs/story/01-bureau.md §4"
+  - id: pa.bureau.surface_return
+    text: "지상 복귀까지 24일 남았습니다. 조금만 더 수고하여 주십시오."
+    reading: "지상 복귀까지 *이십사 일* 남았습니다. <450> 조금만 더 수고하여 주십시오."
+    source: "docs/story/01-bureau.md §4 (달력); second sentence new"
+    note: "It has been 24 days for forty years."
+  - id: pa.bureau.wrist_asset
+    text: "귀하의 손목은 관리국의 자산입니다. 접속구를 깨끗이 관리하십시오."
+    source: "docs/story/01-bureau.md §4"

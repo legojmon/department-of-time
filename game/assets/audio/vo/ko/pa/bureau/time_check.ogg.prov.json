@@ -1,0 +1,148 @@
+{
+  "schema": "dot.audiogen.provenance/1",
+  "ai_generated": true,
+  "created": "2026-12-22",
+  "request_digest": "ad62c45a7720f7f4d4fe3676c02cb52fa614da479f2c0c0db65c06ccb8793658",
+  "line": {
+    "id": "pa.bureau.time_check",
+    "language": "ko",
+    "script": "audio/vo/scripts/prologue_ko.yaml",
+    "text": "현재 시각은 16시 47분입니다. 반납 조회까지 1시간 13분 남았습니다.",
+    "reading": "현재 시각은 *십육 시 사십칠 분*입니다. <400> 반납 조회까지 한 시간 십삼 분 남았습니다.",
+    "speaker": "pa",
+    "source": "new; return assembly at 18:00 is docs/story/01-bureau.md §4"
+  },
+  "seed": 1848,
+  "segments": [
+    {
+      "index": 0,
+      "text": "현재 시각은",
+      "seed": 81925753,
+      "speed": 0.86,
+      "emphasis": false,
+      "pause_after_ms": 120,
+      "engine_seconds": 1.811
+    },
+    {
+      "index": 1,
+      "text": "십육 시 사십칠 분",
+      "seed": 1623719999,
+      "speed": 0.774,
+      "emphasis": true,
+      "pause_after_ms": 120,
+      "engine_seconds": 2.577
+    },
+    {
+      "index": 2,
+      "text": "입니다.",
+      "seed": 1529323824,
+      "speed": 0.86,
+      "emphasis": false,
+      "pause_after_ms": 400,
+      "engine_seconds": 1.602
+    },
+    {
+      "index": 3,
+      "text": "반납 조회까지 한 시간 십삼 분 남았습니다.",
+      "seed": 1990981510,
+      "speed": 0.86,
+      "emphasis": false,
+      "pause_after_ms": 0,
+      "engine_seconds": 4.319
+    }
+  ],
+  "engine": {
+    "name": "supertonic3",
+    "package": "supertonic",
+    "package_version": "1.3.1",
+    "runtime": {
+      "onnxruntime": "1.32.0",
+      "numpy": "2.5.5"
+    },
+    "checkpoint": {
+      "repo": "Supertone/supertonic-3",
+      "revision": "724fb5abbf5502583fb520898d45929e62f02c0b",
+      "sha256": {
+        "config.json": "4099082b107a9d4029849ac76b89eca65e03732660969c2babe5bf308c7357f2",
+        "onnx/duration_predictor.onnx": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+        "onnx/text_encoder.onnx": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+        "onnx/tts.json": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+        "onnx/unicode_indexer.json": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+        "onnx/vector_estimator.onnx": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+        "onnx/vocoder.onnx": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba"
+      }
+    },
+    "voice": {
+      "id": "M2",
+      "kind": "builtin",
+      "sha256": "b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50"
+    },
+    "params": {
+      "steps": 12,
+      "natural_speed": 1.0
+    },
+    "threads": 3
+  },
+  "licence": {
+    "code": {
+      "id": "MIT",
+      "url": "https://github.com/supertone-inc/supertonic-py/blob/main/LICENSE"
+    },
+    "weights": {
+      "id": "BigScience-OpenRAIL-M",
+      "url": "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE"
+    },
+    "reviewed": "2026-12-22",
+    "obligations": [
+      "Say that the announcer voice is machine generated: Steam AI disclosure and the in-game credits (Attachment A (e)).",
+      "Do not use the voice to impersonate a person or to state false information meant to harm (Attachment A (c), (g)).",
+      "The weights are not redistributed with the game; if they ever are, ship the licence and pass on the use restrictions (section 4)."
+    ]
+  },
+  "tools": {
+    "audiogen": "1.0.0",
+    "ffmpeg": "9.1-full_build-www.gyan.dev"
+  },
+  "role": "shipped",
+  "file": "time_check.ogg",
+  "sha256": "679797cb8f9dfff0f18dc384e5d99d6ea45d139b4d01fe6498ce479f23f99685",
+  "bytes": 56382,
+  "master": {
+    "path": "audio/vo/dry/ko/pa/bureau/time_check.wav",
+    "sha256": "6e2959d38ac2c791e5fd2f720d8d63451203427d01403a215e5f879f2a063c34",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "channels": 1,
+    "seconds": 6.801,
+    "target_lufs": -23.0,
+    "measured": {
+      "integrated_lufs": -23.0,
+      "true_peak_dbtp": -3.92,
+      "range_lu": 0.6
+    },
+    "commands": [
+      "ffmpeg -hide_banner -nostdin -nostats -y -i <work>/seg_00.wav -i <work>/seg_01.wav -i <work>/seg_02.wav -i <work>/seg_03.wav -filter_complex \"[0:a]aformat=sample_fmts=flt:channel_layouts=mono,aresample=48000:resampler=soxr:precision=28,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02:detection=peak,afade=t=in:d=0.005,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04:detection=peak,afade=t=in:d=0.01,areverse,apad=pad_dur=0.120[s0];[1:a]aformat=sample_fmts=flt:channel_layouts=mono,aresample=48000:resampler=soxr:precision=28,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02:detection=peak,afade=t=in:d=0.005,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04:detection=peak,afade=t=in:d=0.01,areverse,apad=pad_dur=0.120[s1];[2:a]aformat=sample_fmts=flt:channel_layouts=mono,aresample=48000:resampler=soxr:precision=28,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02:detection=peak,afade=t=in:d=0.005,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04:detection=peak,afade=t=in:d=0.01,areverse,apad=pad_dur=0.400[s2];[3:a]aformat=sample_fmts=flt:channel_layouts=mono,aresample=48000:resampler=soxr:precision=28,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02:detection=peak,afade=t=in:d=0.005,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.04:detection=peak,afade=t=in:d=0.01,areverse,apad=pad_dur=0.220[s3];[s0][s1][s2][s3]concat=n=4:v=0:a=1,adelay=60:all=1[out]\" -map \"[out]\" -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ar 48000 -ac 1 -c:a pcm_f32le <work>/assembled.wav",
+      "ffmpeg -hide_banner -nostdin -nostats -y -i <work>/assembled.wav -map 0:a:0 -af volume=0.28dB -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ar 48000 -ac 1 -c:a pcm_s24le audio/vo/dry/ko/pa/bureau/time_check.wav"
+    ]
+  },
+  "processing": {
+    "preset": "ceiling_pa",
+    "preset_version": 1,
+    "preset_digest": "131937e8d5dbde551aa8afbca8470d1ffe4491c0e9a584d97dad3de13db5ea0e",
+    "summary": "Old ceiling horn speaker fed from worn tape, heard across an office.",
+    "graph": "highpass=f=300:poles=2,highpass=f=300:poles=2,lowpass=f=3800:poles=2,lowpass=f=3800:poles=2,acompressor=threshold=0.1:ratio=3:attack=10:release=180:makeup=1.6:knee=3,volume=6dB,asoftclip=type=tanh:oversample=2,equalizer=f=1250:t=q:w=4:g=5,equalizer=f=2700:t=q:w=6:g=3,aecho=1:0.6:1.3|2.9:0.35|0.2,vibrato=f=0.55:d=0.2,vibrato=f=7.5:d=0.007,aecho=1:1:83|147:0.16|0.07",
+    "target_lufs": -18.0,
+    "peak_ceiling_dbtp": -1.5,
+    "limiter": true,
+    "measured": {
+      "integrated_lufs": -18.13,
+      "true_peak_dbtp": -2.17,
+      "range_lu": 0.5
+    },
+    "codec": "libvorbis -q:a 5, 48000 Hz mono",
+    "commands": [
+      "ffmpeg -hide_banner -nostdin -nostats -y -i audio/vo/dry/ko/pa/bureau/time_check.wav -map 0:a:0 -af \"highpass=f=300:poles=2,highpass=f=300:poles=2,lowpass=f=3800:poles=2,lowpass=f=3800:poles=2,acompressor=threshold=0.1:ratio=3:attack=10:release=180:makeup=1.6:knee=3,volume=6dB,asoftclip=type=tanh:oversample=2,equalizer=f=1250:t=q:w=4:g=5,equalizer=f=2700:t=q:w=6:g=3,aecho=1:0.6:1.3|2.9:0.35|0.2,vibrato=f=0.55:d=0.2,vibrato=f=7.5:d=0.007,aecho=1:1:83|147:0.16|0.07\" -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ar 48000 -ac 1 -c:a pcm_f32le <work>/chained.wav",
+      "ffmpeg -hide_banner -nostdin -nostats -y -i <work>/chained.wav -map 0:a:0 -af volume=11.59dB,alimiter=limit=0.7499:attack=2:release=60:level=false -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ar 48000 -ac 1 -c:a libvorbis -q:a 5 game/assets/audio/vo/ko/pa/bureau/time_check.ogg"
+    ]
+  }
+}

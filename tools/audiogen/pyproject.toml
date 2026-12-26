@@ -1,0 +1,23 @@
+[project]
+name = "dot-audiogen"
+version = "1.0.0"
+description = "Department of Time voice pipeline (script manifests, local TTS engines, ffmpeg post, provenance, audit)"
+requires-python = ">=3.12"
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["ffmpeg: runs the real ffmpeg binary (skipped when it is not on PATH)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["dot_audiogen"]
