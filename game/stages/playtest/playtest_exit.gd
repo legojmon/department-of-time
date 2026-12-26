@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Leads from one play-test room to the next: when the room's [code]exit[/code] objective is
 ## done the picture fades to black and the next scene loads in, fading up again.
 
-const HOLD_S: float = 0.7
+## The lift is felt moving for a moment before the picture goes.
+const HOLD_S: float = 1.7
 const FADE_S: float = 0.6
 
 var _next_scene: String = ""

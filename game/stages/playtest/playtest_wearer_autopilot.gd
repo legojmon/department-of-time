@@ -143,7 +143,7 @@ func _walk_out() -> void:
 	_room.player.set_look(0.0, 0.0)
 	_hold(&"move_forward")
 	var walked: float = 0.0
-	while not _room.is_objective_done(&"exit") and walked < 14.0:
+	while not _room.is_objective_done(&"exit") and walked < 18.0:
 		await _seconds(0.1)
 		walked += 0.1
 	_let_go(&"move_forward")

@@ -7,6 +7,8 @@ extends GlassScreen
 
 enum Role { LOOKED_AT, GIVES, TAKES }
 
+## Below this an amount is only "a moment".
+const A_MOMENT_MS: int = 60000
 const WIDTH: float = 432.0
 const PAD: float = 30.0
 const HEIGHT: float = 216.0
@@ -210,8 +212,12 @@ static func _event_text(state: VesselState, event: LifelineEvent, out: bool) -> 
 	if out and gap > state.rewindable_ms():
 		return TranslationServer.translate("tag.take_out")
 	var pattern: String = TranslationServer.translate("tag.before" if out else "tag.after")
+	# Right at the edge of an event an amount would read "0.0초".
+	var amount: String = TimeUnits.format_amount(gap)
+	if gap < A_MOMENT_MS:
+		amount = TranslationServer.translate("tag.a_moment")
 	var words: Dictionary = {
-		"amount": TimeUnits.format_amount(maxi(gap, 1)),
+		"amount": amount,
 		"event": TranslationServer.translate(event.label_key),
 	}
 	return pattern.format(words)

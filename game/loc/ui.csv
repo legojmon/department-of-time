@@ -18,6 +18,7 @@ verb.take,들기,Pick up
 verb.toss,던지기,Toss
 verb.open,열기,Open
 verb.close,닫기,Close
+verb.press,누르기,Press
 verb.turn,돌리기,Turn
 verb.switch_on,켜기,Switch on
 verb.switch_off,끄기,Switch off
@@ -107,6 +108,7 @@ tag.take_out,시간 빼기,Take time out
 tag.put_in,시간 넣기,Put time in
 tag.before,{amount} 빼면 '{event}' 전,{amount} out: before '{event}'
 tag.after,{amount} 넣으면 '{event}',{amount} in: '{event}'
+tag.a_moment,조금만,a moment
 tag.cannot_give,더 뺄 시간이 없음,No time left to take
 tag.cannot_take,더 넣을 수 없음,Cannot take any more
 status.gives,빼는 쪽,Gives

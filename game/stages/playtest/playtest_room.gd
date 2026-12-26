@@ -22,9 +22,7 @@ const CEILING: float = 9.0
 const WALL: float = 0.5
 const DOOR_WIDTH: float = 1.6
 const DOOR_HEIGHT: float = 2.6
-const CORRIDOR_LENGTH: float = 6.5
-const CORRIDOR_HALF_WIDTH: float = 1.5
-const CORRIDOR_HEIGHT: float = 3.2
+const LOBBY: Vector3 = Vector3(3.2, 3.2, 4.8)
 const MEZZANINE_HEIGHT: float = 2.4
 const STEP_RISE: float = 0.2
 const STEP_RUN: float = 0.35
@@ -49,9 +47,8 @@ var things: PlaytestThings
 ## Positions of the jump-course blocks (centre of the top face).
 var jump_tops: Array[Vector3] = []
 
-## Walking north past this line (inside the corridor) with the door open marks the
-## [code]exit[/code] objective.
-var exit_line_z: float = -INF
+## The way out; riding it marks the [code]exit[/code] objective.
+var lift: PlaytestLift
 
 var _autopilot: bool = false
 var _environment: Environment
@@ -62,7 +59,7 @@ func _ready() -> void:
 	_autopilot = OS.get_cmdline_user_args().has("--autopilot")
 	_environment = PlaytestDressing.build_environment(self)
 	_build_shell()
-	_build_corridor()
+	_build_lobby()
 	_build_mezzanine()
 	_build_jump_course()
 	PlaytestDressing.build_furniture(self)
@@ -86,6 +83,9 @@ func _ready() -> void:
 	aging.name = "Aging"
 	add_child(aging)
 	aging.bind(player, _stature_from_arguments())
+	lift.watch(player, aging)
+	lift.boarded.connect(set_objective.bind(&"exit", true))
+	lift.boarded.connect(player.run_command.bind(PlayerInput.Command.CLEAR))
 	hud = PlaytestHud.new()
 	hud.name = "Hud"
 	hud.show_capture_hint = not _autopilot
@@ -274,73 +274,16 @@ func _build_shell() -> void:
 	PlaytestDressing.build_observation_window(shell)
 
 
-## The short corridor behind the exit, ending at the lift lobby; walking down it marks the
-## [code]exit[/code] objective (see [member exit_line_z]).
-func _build_corridor() -> void:
-	var corridor: Node3D = _group("Corridor")
-	var concrete: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.5, 0.5, 0.48), Vector2(1.2, 1.2)
-	)
-	var start_z: float = -HALF_LENGTH - WALL
-	var centre_z: float = start_z - CORRIDOR_LENGTH * 0.5
-	var width: float = CORRIDOR_HALF_WIDTH * 2.0
+## The threshold under the exit door and the lift lobby behind it.
+func _build_lobby() -> void:
 	PlaytestKit.box(
-		corridor,
-		"Floor",
-		Vector3(0, -WALL * 0.5, centre_z),
-		Vector3(width, WALL, CORRIDOR_LENGTH + WALL * 2.0),
-		concrete
+		self,
+		"Threshold",
+		Vector3(0.0, -WALL * 0.5, -HALF_LENGTH - WALL * 0.5),
+		Vector3(DOOR_WIDTH + 0.4, WALL, WALL),
+		PlaytestKit.floor_material()
 	)
-	PlaytestKit.box(
-		corridor,
-		"Ceiling",
-		Vector3(0, CORRIDOR_HEIGHT + WALL * 0.5, centre_z),
-		Vector3(width + WALL * 2.0, WALL, CORRIDOR_LENGTH),
-		concrete
-	)
-	for sign_x: float in [-1.0, 1.0]:
-		PlaytestKit.box(
-			corridor,
-			"Wall",
-			Vector3(sign_x * (CORRIDOR_HALF_WIDTH + WALL * 0.5), CORRIDOR_HEIGHT * 0.5, centre_z),
-			Vector3(WALL, CORRIDOR_HEIGHT, CORRIDOR_LENGTH),
-			concrete
-		)
-	var end_z: float = start_z - CORRIDOR_LENGTH
-	PlaytestKit.box(
-		corridor,
-		"EndWall",
-		Vector3(0, CORRIDOR_HEIGHT * 0.5, end_z - WALL * 0.5),
-		Vector3(width + WALL * 2.0, CORRIDOR_HEIGHT, WALL),
-		concrete
-	)
-	var lift: StandardMaterial3D = PlaytestKit.plain_material(Color(0.42, 0.42, 0.41), 0.3, 0.9)
-	PlaytestKit.box(
-		corridor,
-		"LiftDoor",
-		Vector3(0, 1.15, end_z + 0.03),
-		Vector3(1.4, 2.3, 0.06),
-		lift,
-		PlaytestKit.NO_COLLISION
-	)
-	var strip: StandardMaterial3D = PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0)
-	PlaytestKit.box(
-		corridor,
-		"LightStrip",
-		Vector3(0, CORRIDOR_HEIGHT - 0.02, centre_z),
-		Vector3(0.18, 0.03, CORRIDOR_LENGTH - 1.0),
-		strip,
-		PlaytestKit.NO_COLLISION
-	)
-	var lamp: OmniLight3D = OmniLight3D.new()
-	lamp.name = "CorridorLight"
-	lamp.light_color = PlaytestTone.WAY_OUT
-	lamp.light_energy = 2.2
-	lamp.omni_range = 7.0
-	lamp.shadow_enabled = true
-	lamp.position = Vector3(0, CORRIDOR_HEIGHT - 0.4, centre_z)
-	corridor.add_child(lamp)
-	exit_line_z = end_z + 3.0
+	lift = PlaytestLobby.build(self, Vector3(0.0, 0.0, -HALF_LENGTH - WALL), LOBBY)
 
 
 ## A steel gallery along the west wall, reached by a stair: a place to look down on the room
@@ -484,13 +427,6 @@ func _build_props() -> void:
 	clock.position = Vector3(-2.8, 2.3, exit_z)
 	add_child(clock)
 	PlaytestSets.records_room(self)
-
-
-func _physics_process(_delta: float) -> void:
-	if player == null or is_objective_done(&"exit") or not is_objective_done(&"clear_door"):
-		return
-	if player.global_position.z < exit_line_z:
-		set_objective(&"exit", true)
 
 
 func _group(group_name: String) -> Node3D:

@@ -172,7 +172,7 @@ func _climb() -> float:
 func _walk_out() -> void:
 	_player.set_look(0.0, 0.0)
 	_hold(&"move_forward")
-	var walked: float = await _until(func() -> bool: return _hall.is_objective_done(&"exit"), 9.0)
+	var walked: float = await _until(func() -> bool: return _hall.is_objective_done(&"exit"), 13.0)
 	_let_go(&"move_forward")
 	_values["walk_out_s"] = snappedf(walked, 0.01)
 	_check("the way out can be walked", _hall.is_objective_done(&"exit"))

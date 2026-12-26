@@ -15,4 +15,15 @@ static func attach(
 	room.add_child(sfx)
 	sfx.bind(player, room as StageRoot)
 	aging.senescence.attach_hearing(SfxDirector.WORLD_BUS)
+	for node: Node in room.get_tree().get_nodes_in_group(PlaytestLift.GROUP):
+		if room.is_ancestor_of(node):
+			_watch_lift(sfx, node as PlaytestLift)
 	return sfx
+
+
+## The lift's doors, and the hum of the shaft once it is on its way.
+static func _watch_lift(sfx: SfxDirector, lift: PlaytestLift) -> void:
+	var doors: Vector3 = lift.global_position + Vector3.UP * PlaytestLift.HEIGHT * 0.5
+	lift.opening.connect(sfx.play_at.bind(&"door_open", doors, -5.0))
+	lift.closing.connect(sfx.play_at.bind(&"door_close", doors, -5.0))
+	lift.boarded.connect(sfx.set_bed.bind(&"bed_shaft", 0.8))

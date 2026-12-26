@@ -122,7 +122,7 @@ func _play() -> void:
 	_hold(&"move_forward")
 	var walked: float = 0.0
 	var shot_door: bool = false
-	while not _room.is_objective_done(&"exit") and walked < 8.0:
+	while not _room.is_objective_done(&"exit") and walked < 12.0:
 		await _physics_frames(1)
 		walked += 1.0 / Engine.physics_ticks_per_second
 		if not shot_door and player.global_position.z < -10.6:
@@ -133,8 +133,10 @@ func _play() -> void:
 	_values["walk_end"] = [
 		player.global_position.x, player.global_position.y, player.global_position.z
 	]
-	_values["exit_line_z"] = _room.exit_line_z
-	_check("walking through the door reaches the lift lobby", _room.is_objective_done(&"exit"))
+	_check(
+		"walking through the door and into the lift leaves the room",
+		_room.is_objective_done(&"exit")
+	)
 	await _seconds(0.5)
 	await _shot("09_corridor")
 

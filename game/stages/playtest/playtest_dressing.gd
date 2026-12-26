@@ -7,7 +7,8 @@ extends RefCounted
 ## Graphics presets (F3 cycles them): LOW for integrated graphics, HIGH for captures.
 enum Quality { LOW, BALANCED, HIGH }
 
-## Names shown when the preset changes.
+## Share of the window each quality draws the 3D view at.
+const SCALES: Array[float] = [0.67, 0.8, 1.0]
 const QUALITY_COUNT: int = 3
 ## Group of the ceiling spots whose shadows the presets switch.
 const SPOT_GROUP: StringName = &"playtest_ceiling_spot"
@@ -85,7 +86,7 @@ static func apply_quality(room: Node3D, env: Environment, quality: Quality) -> v
 ## better the preset (with few, their edges break up into dots).
 static func sharpen(viewport: Viewport, quality: Quality, best_msaa: Viewport.MSAA) -> void:
 	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-	viewport.scaling_3d_scale = [0.67, 0.85, 1.0][quality]
+	viewport.scaling_3d_scale = SCALES[quality]
 	viewport.msaa_3d = best_msaa if quality == Quality.HIGH else Viewport.MSAA_DISABLED
 	viewport.screen_space_aa = (
 		Viewport.SCREEN_SPACE_AA_SMAA
@@ -98,6 +99,7 @@ static func sharpen(viewport: Viewport, quality: Quality, best_msaa: Viewport.MS
 		RenderingServer.SHADOW_QUALITY_SOFT_HIGH
 	]
 	RenderingServer.directional_soft_shadow_filter_set_quality(filters[quality])
+	RenderingServer.environment_glow_set_use_bicubic_upscale(quality == Quality.HIGH)
 
 
 ## One still reflection of the whole room (inner size [param size], floor centre

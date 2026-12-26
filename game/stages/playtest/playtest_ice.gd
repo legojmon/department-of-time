@@ -138,8 +138,7 @@ func _build_basin() -> void:
 	)
 
 
-func _physics_process(delta: float) -> void:
-	super._physics_process(delta)
+func _physics_process(_delta: float) -> void:
 	if player == null or not ice.is_frozen():
 		return
 	for prop: LooseProp in things.loose_props():

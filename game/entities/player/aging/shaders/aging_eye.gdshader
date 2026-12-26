@@ -46,7 +46,9 @@ void fragment() {
 	SPECULAR = specular_level;
 
 	vec3 half_vector = normalize(normalize(catchlight_direction) + VIEW);
-	float glint = pow(max(dot(NORMAL, half_vector), 0.0), catchlight_sharpness);
+	// Held at 1: to the power of 700 the least bit more burns the pixel out.
+	float facing = clamp(dot(normalize(NORMAL), half_vector), 0.0, 1.0);
+	float glint = pow(facing, catchlight_sharpness);
 	// A thin line of moisture where the eyeball meets the lower lid.
 	float low = smoothstep(-0.2, -0.42, NORMAL.y) * smoothstep(0.5, 0.85, NORMAL.z);
 	EMISSION = vec3(glint * catchlight * (1.0 - 0.45 * age) + low * wet_lid * age);

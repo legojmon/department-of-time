@@ -20,9 +20,7 @@ const HALF_WIDTH: float = 6.5
 const HALF_LENGTH: float = 8.0
 const CEILING: float = 10.0
 const WALL: float = 0.5
-const CORRIDOR_LENGTH: float = 6.0
-const CORRIDOR_HALF_WIDTH: float = 2.0
-const CORRIDOR_HEIGHT: float = 3.8
+const LOBBY: Vector3 = Vector3(4.0, 3.8, 4.6)
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 1.5)
 ## Seconds between dying of age and the next clone walking in (P37).
 const REASSIGN_DELAY_S: float = 2.5
@@ -35,8 +33,8 @@ var arcs: T01ArcPresenter
 var aging: PlaytestAging
 var things: PlaytestThings
 var face_cut: PlaytestFaceCut
-## Walking north past this line with the shutter open marks the [code]exit[/code] objective.
-var exit_line_z: float = -INF
+## The way out; riding it marks the [code]exit[/code] objective.
+var lift: PlaytestLift
 ## Clones assigned to this desk so far, the badge's count (P37).
 var attendance: int = 1848
 
@@ -49,7 +47,7 @@ func _ready() -> void:
 	_autopilot = OS.get_cmdline_user_args().has("--autopilot")
 	_environment = PlaytestDressing.build_environment(self)
 	_build_shell()
-	_build_corridor()
+	lift = PlaytestLobby.build(self, Vector3(0.0, 0.0, -HALF_LENGTH - WALL), LOBBY)
 	_build_signage()
 	_build_lights()
 	_build_props()
@@ -69,6 +67,9 @@ func _ready() -> void:
 	aging.name = "Aging"
 	add_child(aging)
 	aging.bind(player, PlaytestRoom._stature_from_arguments())
+	lift.watch(player, aging)
+	lift.boarded.connect(set_objective.bind(&"exit", true))
+	lift.boarded.connect(player.run_command.bind(PlayerInput.Command.CLEAR))
 	aging.follow(wearer)
 	face_cut = PlaytestFaceCut.new()
 	face_cut.name = "FaceCut"
@@ -114,13 +115,6 @@ func _process(_delta: float) -> void:
 			% [wearer.age_years(), eye, attendance]
 		)
 	)
-
-
-func _physics_process(_delta: float) -> void:
-	if player == null or is_objective_done(&"exit") or not is_objective_done(&"open_shutter"):
-		return
-	if player.global_position.z < exit_line_z:
-		set_objective(&"exit", true)
 
 
 ## World-space point in the middle of the shutter's curtain, in its current pose.
@@ -254,64 +248,6 @@ func _build_shell() -> void:
 			paint,
 			PlaytestKit.NO_COLLISION
 		)
-
-
-## The corridor behind the shutter, ending in a lit lift lobby.
-func _build_corridor() -> void:
-	var corridor: Node3D = _group("Corridor")
-	var concrete: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.5, 0.5, 0.48), Vector2(1.2, 1.2)
-	)
-	var start_z: float = -HALF_LENGTH - WALL
-	var centre_z: float = start_z - CORRIDOR_LENGTH * 0.5
-	var width: float = CORRIDOR_HALF_WIDTH * 2.0
-	PlaytestKit.box(
-		corridor,
-		"Floor",
-		Vector3(0, -WALL * 0.5, centre_z),
-		Vector3(width, WALL, CORRIDOR_LENGTH),
-		concrete
-	)
-	PlaytestKit.box(
-		corridor,
-		"Ceiling",
-		Vector3(0, CORRIDOR_HEIGHT + WALL * 0.5, centre_z),
-		Vector3(width, WALL, CORRIDOR_LENGTH),
-		concrete
-	)
-	for sign_x: float in [-1.0, 1.0]:
-		PlaytestKit.box(
-			corridor,
-			"Wall",
-			Vector3(sign_x * (CORRIDOR_HALF_WIDTH + WALL * 0.5), CORRIDOR_HEIGHT * 0.5, centre_z),
-			Vector3(WALL, CORRIDOR_HEIGHT, CORRIDOR_LENGTH),
-			concrete
-		)
-	var end_z: float = start_z - CORRIDOR_LENGTH
-	PlaytestKit.box(
-		corridor,
-		"End",
-		Vector3(0, CORRIDOR_HEIGHT * 0.5, end_z - WALL * 0.5),
-		Vector3(width + WALL * 2.0, CORRIDOR_HEIGHT, WALL),
-		concrete
-	)
-	var lamp: StandardMaterial3D = PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0)
-	PlaytestKit.box(
-		corridor,
-		"LobbyLamp",
-		Vector3(0, CORRIDOR_HEIGHT - 0.03, end_z + 1.0),
-		Vector3(1.6, 0.04, 0.3),
-		lamp,
-		PlaytestKit.NO_COLLISION
-	)
-	var light: OmniLight3D = OmniLight3D.new()
-	light.name = "LobbyLight"
-	light.position = Vector3(0, CORRIDOR_HEIGHT - 0.4, end_z + 1.2)
-	light.light_color = PlaytestTone.WAY_OUT
-	light.light_energy = 2.2
-	light.omni_range = 7.0
-	corridor.add_child(light)
-	exit_line_z = start_z - 2.5
 
 
 func _build_signage() -> void:

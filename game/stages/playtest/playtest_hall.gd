@@ -1,13 +1,13 @@
 class_name PlaytestHall
 extends StageRoot
 ## Base of the play-test rooms that hold a longer puzzle (B1-08, B1-10). It builds the hall's
-## shell, the lights and the corridor behind the exit shutter, and wires the player, the
+## shell, the lights and the lift lobby behind the exit shutter, and wires the player, the
 ## arcs, the display, the hints and the way on. A room overrides [method _build_room] and
 ## [method _hint_lines].
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const WALL: float = 0.5
-const CORRIDOR_LENGTH: float = 6.0
+const LOBBY_LENGTH: float = 4.6
 
 var player: PlayerController
 var hud: PlaytestHud
@@ -15,8 +15,8 @@ var shutter: PlaytestShutter
 var arcs: T01ArcPresenter
 var aging: PlaytestAging
 var things: PlaytestThings
-## Walking north past this line with the shutter up marks the [code]exit[/code] objective.
-var exit_line_z: float = -INF
+## The way out; riding it marks the [code]exit[/code] objective.
+var lift: PlaytestLift
 ## Inner size of the hall: half width, height, half length.
 var half_size: Vector3 = Vector3(8.0, 8.0, 9.0)
 ## Where the player starts (feet) and the height the exit stands at.
@@ -54,6 +54,9 @@ func _ready() -> void:
 	aging.name = "Aging"
 	add_child(aging)
 	aging.bind(player, PlaytestRoom._stature_from_arguments())
+	lift.watch(player, aging)
+	lift.boarded.connect(set_objective.bind(&"exit", true))
+	lift.boarded.connect(player.run_command.bind(PlayerInput.Command.CLEAR))
 	hud = PlaytestHud.new()
 	hud.name = "Hud"
 	hud.show_capture_hint = not _scripted
@@ -80,13 +83,6 @@ func _ready() -> void:
 	way_on.name = "WayOn"
 	add_child(way_on)
 	way_on.bind(self, next_scene)
-
-
-func _physics_process(_delta: float) -> void:
-	if player == null or is_objective_done(&"exit") or not is_objective_done(&"open_shutter"):
-		return
-	if player.global_position.z < exit_line_z:
-		set_objective(&"exit", true)
 
 
 ## Override: set the sizes, then build the shell, the lights and the props.
@@ -154,7 +150,7 @@ func build_shell() -> void:
 	)
 
 
-## The north wall with the shutter's opening, and the lit corridor behind it.
+## The north wall with the shutter's opening, and the lift lobby behind it.
 func _build_exit_wall(shell: Node3D, wall: ShaderMaterial, low: float) -> void:
 	var north: float = -half_size.z - WALL * 0.5
 	var opening: float = PlaytestShutter.WIDTH + 0.2
@@ -182,42 +178,11 @@ func _build_exit_wall(shell: Node3D, wall: ShaderMaterial, low: float) -> void:
 		Vector3(opening, exit_height - low, WALL),
 		wall
 	)
-	_build_corridor()
-
-
-func _build_corridor() -> void:
-	var corridor: Node3D = group("Corridor")
-	var concrete: ShaderMaterial = PlaytestKit.panel_material(
-		Color(0.5, 0.5, 0.48), Vector2(1.2, 1.2)
+	lift = PlaytestLobby.build(
+		self,
+		Vector3(0.0, exit_height, -half_size.z - WALL),
+		Vector3(4.0, PlaytestShutter.HEIGHT + 0.6, LOBBY_LENGTH)
 	)
-	var start: float = -half_size.z - WALL
-	var centre: float = start - CORRIDOR_LENGTH * 0.5
-	var height: float = PlaytestShutter.HEIGHT + 0.6
-	var pieces: Array[AABB] = [
-		AABB(Vector3(0.0, -0.25, centre), Vector3(4.0, 0.5, CORRIDOR_LENGTH)),
-		AABB(Vector3(0.0, height + 0.25, centre), Vector3(5.0, 0.5, CORRIDOR_LENGTH)),
-		AABB(Vector3(-2.25, height * 0.5, centre), Vector3(0.5, height, CORRIDOR_LENGTH)),
-		AABB(Vector3(2.25, height * 0.5, centre), Vector3(0.5, height, CORRIDOR_LENGTH)),
-		AABB(Vector3(0.0, height * 0.5, start - CORRIDOR_LENGTH - 0.25), Vector3(5.0, height, 0.5)),
-	]
-	for piece: AABB in pieces:
-		var at: Vector3 = piece.position + Vector3(0.0, exit_height, 0.0)
-		PlaytestKit.box(corridor, "Piece", at, piece.size, concrete)
-	PlaytestKit.box(
-		corridor,
-		"Lamp",
-		Vector3(0.0, exit_height + height - 0.03, start - CORRIDOR_LENGTH + 1.0),
-		Vector3(1.6, 0.04, 0.3),
-		PlaytestKit.emissive_material(PlaytestTone.WAY_OUT, 3.0),
-		PlaytestKit.NO_COLLISION
-	)
-	var light: OmniLight3D = OmniLight3D.new()
-	light.position = Vector3(0.0, exit_height + height - 0.5, start - CORRIDOR_LENGTH + 1.4)
-	light.light_color = PlaytestTone.WAY_OUT
-	light.light_energy = 2.2
-	light.omni_range = 7.0
-	corridor.add_child(light)
-	exit_line_z = start - 2.5
 
 
 ## Hanging lamps in [param rows] along the hall, the steel above them, and a lamp on the exit.

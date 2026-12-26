@@ -94,8 +94,7 @@ func _build_floors() -> void:
 	)
 
 
-func _physics_process(delta: float) -> void:
-	super._physics_process(delta)
+func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	# Nobody is left standing inside the locker when it comes down or stands up again.

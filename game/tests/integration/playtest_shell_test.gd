@@ -35,7 +35,7 @@ func test_quality_setting_reaches_the_room() -> void:
 	var room: StageRoot = await _room("room")
 	for tier: int in [0, 2, 1]:
 		Settings.set_value(&"video", &"quality_tier", tier)
-		var scale: float = [0.67, 0.85, 1.0][tier]
+		var scale: float = PlaytestDressing.SCALES[tier]
 		assert_float(room.get_viewport().scaling_3d_scale).is_equal_approx(scale, 0.001)
 	room.free()
 
