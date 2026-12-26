@@ -9,6 +9,12 @@ extends RefCounted
 ## owner calls [method step] once per rendered frame and adds [method position_offset],
 ## [method rotation_offset] and [method fov_offset] to the camera.
 
+## Section and keys of the optional settings behind [member shake_scale] and
+## [member bob_scale]: a float 0..1 or a bool each. Until Settings has them, both are 1.
+const SETTING_SECTION: StringName = &"accessibility"
+const SETTING_SCREEN_SHAKE: StringName = &"screen_shake"
+const SETTING_VIEW_BOB: StringName = &"view_bob"
+
 ## Tunables. Never null.
 var feel: PlayerFeel
 ## Screen shake setting, 0 (off) to 1.
@@ -23,6 +29,24 @@ var _fov: ViewSpring = ViewSpring.new()
 
 func _init(player_feel: PlayerFeel = null) -> void:
 	feel = player_feel if player_feel != null else PlayerFeel.new()
+
+
+## The strength 0..1 a setting value stands for: a bool is off or full, a number is
+## clamped, and anything else (null included: the setting does not exist) is full.
+static func scale_of(value: Variant) -> float:
+	if value is bool:
+		var on: bool = value
+		return 1.0 if on else 0.0
+	if value is float or value is int:
+		var amount: float = value
+		return clampf(amount, 0.0, 1.0)
+	return 1.0
+
+
+## Takes [member shake_scale] and [member bob_scale] from Settings, where they exist.
+func read_settings() -> void:
+	shake_scale = scale_of(_setting(SETTING_SCREEN_SHAKE))
+	bob_scale = scale_of(_setting(SETTING_VIEW_BOB))
 
 
 ## The player landed after falling at [param fall_speed] m/s: the eye dips in proportion
@@ -92,6 +116,12 @@ func reset() -> void:
 	_dip.snap()
 	_kick.snap()
 	_fov.snap()
+
+
+func _setting(key: StringName) -> Variant:
+	if not Settings.has_setting(SETTING_SECTION, key):
+		return null
+	return Settings.get_value(SETTING_SECTION, key)
 
 
 func _kick_degrees(peak_degrees: Vector3) -> void:

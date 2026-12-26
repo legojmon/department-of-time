@@ -45,8 +45,8 @@ func _ready() -> void:
 	line.position = Vector3(0.0, LINE_Y, WALL_Z)
 	add_child(line)
 	_player = PlayerRoom.spawn_player(self, Vector3(0, 0, 0))
-	_player.set_view_bob(0.0)
-	_player.set_screen_shake(0.0)
+	_player.camera_feel().bob_scale = 0.0
+	_player.camera_feel().shake_scale = 0.0
 	_player.set_look(0.0, 0.0)
 	_run.call_deferred()
 

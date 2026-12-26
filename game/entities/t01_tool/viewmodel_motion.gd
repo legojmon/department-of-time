@@ -65,6 +65,8 @@ var _kick_rotation: ViewSpring = ViewSpring.new()
 var _air: ViewSpring = ViewSpring.new()
 var _lower: ViewSpring = ViewSpring.new()
 var _tuck: ViewSpring = ViewSpring.new()
+## Every spring, listed once so the per-frame loop allocates nothing.
+var _springs: Array[ViewSpring] = [_sway, _kick_position, _kick_rotation, _air, _lower, _tuck]
 var _clock: float = 0.0
 var _latch_shown: bool = true
 var _transfer_shown: bool = true
@@ -93,6 +95,7 @@ func _ready() -> void:
 	set_rig_scene(scene)
 	if _tool != null:
 		_tool.feedback.latch.connect(_on_latch)
+		_tool.feedback.unlatch.connect(_on_unlatch)
 		_tool.feedback.refused.connect(_on_refused)
 		_tool.feedback.transfer_started.connect(_on_transfer_started)
 	if _player != null:
@@ -101,6 +104,13 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	advance(delta)
+	_report_latency()
+
+
+## Moves the tool on by [param delta] seconds: springs, pose, the rig's state and the muzzle
+## anchors. Called once per rendered frame; tests and captures call it with a fixed step.
+func advance(delta: float) -> void:
 	var step: float = clampf(delta, 0.0, 0.1)
 	_clock += step
 	_update_springs(step)
@@ -108,7 +118,6 @@ func _process(delta: float) -> void:
 	if link != null and _tool != null:
 		link.sync(_tool)
 	_update_anchors()
-	_report_latency()
 
 
 ## Replaces the rig with an instance of [param scene] (null: the fallback). Returns the new
@@ -218,7 +227,8 @@ static func apply_view_layer(root: Node) -> void:
 
 ## The field of view, in degrees, that the meshes under [param root] are drawn with when
 ## their materials override it ([member BaseMaterial3D.use_fov_override], or a shader
-## uniform named [code]fov_override[/code]); 0 when none does.
+## uniform named [code]fov_override[/code], unless a bool uniform [code]viewmodel[/code]
+## next to it is off); 0 when none does.
 static func find_fov_override(root: Node) -> float:
 	var nodes: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
 	if root is MeshInstance3D:
@@ -251,6 +261,12 @@ static func _material_fov(material: Material) -> float:
 		return base.fov_override if base.use_fov_override else 0.0
 	var shader: ShaderMaterial = material as ShaderMaterial
 	if shader != null:
+		# A shader may carry a switch for the override, as BaseMaterial3D does.
+		var enabled: Variant = shader.get_shader_parameter(&"viewmodel")
+		if enabled is bool:
+			var on: bool = enabled
+			if not on:
+				return 0.0
 		var value: Variant = shader.get_shader_parameter(&"fov_override")
 		if value is float:
 			var degrees: float = value
@@ -287,7 +303,7 @@ func _update_springs(step: float) -> void:
 		var tuck: float = clampf((feel.tuck_distance - distance) / (feel.tuck_distance * 0.6), 0, 1)
 		_tuck.target = Vector3(tuck, 0.0, 0.0)
 	_lower.target = Vector3(1.0 if _wants_lowered() else 0.0, 0.0, 0.0)
-	for spring: ViewSpring in [_sway, _kick_position, _kick_rotation, _air, _lower, _tuck]:
+	for spring: ViewSpring in _springs:
 		spring.step(step)
 
 
@@ -377,15 +393,21 @@ func _local_to_mount(node: Node3D) -> Vector3:
 	return chain.origin
 
 
+## Tells the latency probe which presses this frame's pose answers. A press that changed
+## nothing on the tool (the transfer key while time already flows) has no answer to wait
+## for and is forgotten, so it cannot stretch the next measurement.
 func _report_latency() -> void:
-	if not _latch_shown:
-		_latch_shown = true
-		if latency != null:
+	if latency != null:
+		if _latch_shown:
+			latency.cancel(InputLatencyProbe.Channel.SELECT)
+		else:
 			latency.respond(InputLatencyProbe.Channel.SELECT)
-	if not _transfer_shown:
-		_transfer_shown = true
-		if latency != null:
+		if _transfer_shown:
+			latency.cancel(InputLatencyProbe.Channel.TRANSFER)
+		else:
 			latency.respond(InputLatencyProbe.Channel.TRANSFER)
+	_latch_shown = true
+	_transfer_shown = true
 
 
 func _wants_lowered() -> bool:
@@ -439,9 +461,17 @@ func _on_latch(side: int, strength: float) -> void:
 	_latch_shown = false
 
 
+## A tip went dark: the rig shows it with this frame's state.
+func _on_unlatch(_side: int) -> void:
+	_latch_shown = false
+
+
+## The dry click is what a refused press looks like, whichever key it was.
 func _on_refused(strength: float) -> void:
 	kick_latch(T01Tool.SIDE_PAST, REFUSED_KICK * strength)
 	kick_latch(T01Tool.SIDE_FUTURE, REFUSED_KICK * strength)
+	_latch_shown = false
+	_transfer_shown = false
 
 
 func _on_transfer_started(strength: float) -> void:
@@ -455,6 +485,5 @@ func _on_landed(fall_speed: float) -> void:
 	if fall_speed < feel.landing_min_fall_speed:
 		return
 	_air.frequency_hz = feel.air_spring_hz
-	_air.kick_to_peak(
-		Vector3(0.0, -minf(fall_speed * feel.land_shove, feel.air_trail_max * 1.5), 0)
-	)
+	var shove: float = minf(fall_speed * feel.land_shove, feel.air_trail_max * 1.5)
+	_air.kick_to_peak(Vector3(0.0, -shove, 0.0))

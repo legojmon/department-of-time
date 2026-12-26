@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c4n8sq1x7plcp"]
+
+[ext_resource type="Script" path="res://tests/integration/player/fixtures/player_capture.gd" id="1_capture"]
+
+[node name="PlayerCapture" type="Node"]
+script = ExtResource("1_capture")

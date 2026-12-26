@@ -6,10 +6,17 @@ extends Node3D
 ## has a shadow in the world without seeing the inside of their own head.
 ##
 ## Both copies come from [member PlayerController.body_scene], or from [BodyPlaceholder] when
-## it is empty, and each holds a world copy of the T-01 at its [constant
-## BodyPlaceholder.TOOL_SOCKET], a world rig (no view model projection) driven through
-## [T01RigLink] like the first-person one, so mirrors show the same levels and glow.
-## The right arm (the [constant BodyPlaceholder.AIM_PIVOT] node) follows the view's pitch.
+## it is empty. A replacement scene keeps the placeholder's layout: origin at the feet,
+## facing -Z, a node named [constant BodyPlaceholder.AIM_PIVOT] that pitches the right arm and
+## a node named [constant BodyPlaceholder.TOOL_SOCKET] where the hand holds the T-01.
+##
+## Each copy holds a world T-01 at its tool socket: an instance of
+## [member PlayerController.body_tool_scene] (a rig without the view model projection, which
+## would be wrong in a mirror camera), or the primitive fallback. A rig that can switch
+## ([constant WORLD_MODE_METHOD], as the T01ArtRig does) is switched to its world projection
+## here, so the same scene serves the hand and the mirror. It is driven through
+## [T01RigLink] exactly like the first-person rig, so the mirror shows the same levels, glow
+## and latch as the hand.
 
 ## Render layer bit of the body (layer 4).
 const LAYER_BODY: int = 1 << 3
@@ -17,9 +24,15 @@ const LAYER_BODY: int = 1 << 3
 const LAYER_SHADOW_PROXY: int = 1 << 4
 ## How far behind the eye the body stands, so the eyes of the head are where the camera is.
 const EYE_SETBACK: float = 0.07
-## World rig scene used when no tool scene is given (the primitive fallback).
+## Share of the view's pitch the right arm follows.
+const ARM_PITCH_SHARE: float = 0.85
+## Folder of the primitive T-01 rigs.
 const FALLBACK_DIR: String = "res://entities/t01_tool/fallback/"
+## World rig used when no tool scene is given.
 const FALLBACK_TOOL_SCENE_PATH: String = FALLBACK_DIR + "t01_fallback_rig_world.tscn"
+
+## Optional rig method taking a bool: false asks for the plain world projection.
+const WORLD_MODE_METHOD: StringName = &"set_first_person"
 
 var _visible_body: Node3D
 var _shadow_body: Node3D
@@ -29,23 +42,24 @@ var _tool: T01Tool
 var _aim_pitch: float = 0.0
 
 
-func _process(delta: float) -> void:
-	var step: float = clampf(delta, 0.0, 0.1)
+func _process(_delta: float) -> void:
 	for pivot: Node3D in _pivots:
-		pivot.rotation = Vector3(_aim_pitch * 0.85, 0.0, 0.0)
-	if _tool == null or step <= 0.0:
+		pivot.rotation = Vector3(_aim_pitch * ARM_PITCH_SHARE, 0.0, 0.0)
+	if _tool == null:
 		return
 	for link: T01RigLink in _links:
 		link.sync(_tool)
 
 
 ## Builds the two copies from [param scene] (or the placeholder when null), each holding an
-## instance of [param tool_scene] (or the fallback world rig) that mirrors [param t01]. The
-## node's origin is the eye; the bodies stand on the floor [param eye_height] metres below.
+## instance of [param tool_scene] (or the fallback world rig) that shows [param t01]'s
+## state. The node's origin is the eye; the bodies stand on the floor [param eye_height]
+## metres below it.
 func build(
 	scene: PackedScene, tool_scene: PackedScene, t01: T01Tool, eye_height: float = 1.62
 ) -> void:
 	for child: Node in get_children():
+		remove_child(child)
 		child.queue_free()
 	_links.clear()
 	_pivots.clear()
@@ -56,17 +70,16 @@ func build(
 		body.position = Vector3(0.0, -eye_height, EYE_SETBACK)
 		add_child(body)
 		_attach_tool(body, tool_scene)
-	T01ModelBuilder.apply_layers(
-		_visible_body, LAYER_BODY, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	)
-	T01ModelBuilder.apply_layers(
+	apply_layers(_visible_body, LAYER_BODY, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	apply_layers(
 		_shadow_body, LAYER_SHADOW_PROXY, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	)
-	if _tool != null:
-		if not _tool.feedback.latch.is_connected(_on_latch):
-			_tool.feedback.latch.connect(_on_latch)
-		if not _tool.feedback.transfer_started.is_connected(_on_transfer_started):
-			_tool.feedback.transfer_started.connect(_on_transfer_started)
+	if _tool == null:
+		return
+	if not _tool.feedback.latch.is_connected(_on_latch):
+		_tool.feedback.latch.connect(_on_latch)
+	if not _tool.feedback.transfer_started.is_connected(_on_transfer_started):
+		_tool.feedback.transfer_started.connect(_on_transfer_started)
 
 
 ## Turns the right arm to the view's [param pitch] (radians, positive looks up).
@@ -84,9 +97,23 @@ func shadow_body() -> Node3D:
 	return _shadow_body
 
 
-## The links driving the world T-01 copies held by the two bodies.
+## The links that drive the world T-01 held by each of the two copies.
 func tool_links() -> Array[T01RigLink]:
 	return _links
+
+
+## Every [GeometryInstance3D] under [param root] gets render [param layers] and
+## [param shadows].
+static func apply_layers(
+	root: Node, layers: int, shadows: GeometryInstance3D.ShadowCastingSetting
+) -> void:
+	var nodes: Array[Node] = root.find_children("*", "GeometryInstance3D", true, false)
+	if root is GeometryInstance3D:
+		nodes.append(root)
+	for found: Node in nodes:
+		var geometry: GeometryInstance3D = found as GeometryInstance3D
+		geometry.layers = layers
+		geometry.cast_shadow = shadows
 
 
 func _instance(scene: PackedScene, label: String) -> Node3D:
@@ -111,12 +138,14 @@ func _attach_tool(body: Node3D, tool_scene: PackedScene) -> void:
 	var scene: PackedScene = tool_scene
 	if scene == null:
 		scene = load(FALLBACK_TOOL_SCENE_PATH) as PackedScene
-	var rig: Node3D = scene.instantiate() as Node3D
-	if rig == null:
-		Log.warn(&"player", "body_tool_scene root is not a Node3D; no world T-01")
+	var world_rig: Node3D = scene.instantiate() as Node3D
+	if world_rig == null:
+		Log.warn(&"player", "body_tool_scene root is not a Node3D; the body holds no T-01")
 		return
-	socket.add_child(rig)
-	_links.append(T01RigLink.new(rig))
+	socket.add_child(world_rig)
+	if world_rig.has_method(WORLD_MODE_METHOD):
+		world_rig.call(WORLD_MODE_METHOD, false)
+	_links.append(T01RigLink.new(world_rig))
 
 
 func _on_latch(side: int, _strength: float) -> void:

@@ -24,6 +24,10 @@ const MIN_CLIMB: float = 0.004
 ## Shortest distance ahead at which the landing is probed, in metres.
 const PROBE_M: float = 0.06
 
+## Query objects, made once: the stepper runs on every physics tick the player walks.
+static var _parameters: PhysicsTestMotionParameters3D
+static var _result: PhysicsTestMotionResult3D
+
 
 ## Raises [param body] onto the step in the way of [param motion] (the horizontal distance it
 ## is about to travel this tick) when that step is at most [param max_height] high. Returns
@@ -48,7 +52,7 @@ static func step_down(body: CharacterBody3D, motion: Vector3, max_height: float)
 	var flat: Vector3 = Vector3(motion.x, 0.0, motion.z)
 	if flat.length() < 0.0005 or max_height <= 0.0:
 		return 0.0
-	var result: PhysicsTestMotionResult3D = PhysicsTestMotionResult3D.new()
+	var result: PhysicsTestMotionResult3D = _shared_result()
 	var ahead: Transform3D = body.global_transform
 	var probe: Vector3 = flat.normalized() * PROBE_M
 	if _test(body, ahead, probe, result):
@@ -68,7 +72,7 @@ static func step_down(body: CharacterBody3D, motion: Vector3, max_height: float)
 
 ## True when moving [param body] by [param flat] hits a surface too steep to walk.
 static func _blocked_by_steep(body: CharacterBody3D, flat: Vector3) -> bool:
-	var result: PhysicsTestMotionResult3D = PhysicsTestMotionResult3D.new()
+	var result: PhysicsTestMotionResult3D = _shared_result()
 	if not _test(body, body.global_transform, flat, result):
 		return false
 	return result.get_collision_normal().angle_to(Vector3.UP) > body.floor_max_angle
@@ -78,7 +82,7 @@ static func _blocked_by_steep(body: CharacterBody3D, flat: Vector3) -> bool:
 ## moving [param flat] and coming down again; -1 when there is none.
 static func _landing_height(body: CharacterBody3D, flat: Vector3, max_height: float) -> float:
 	var start: Transform3D = body.global_transform
-	var result: PhysicsTestMotionResult3D = PhysicsTestMotionResult3D.new()
+	var result: PhysicsTestMotionResult3D = _shared_result()
 	var raised: Transform3D = start
 	raised.origin += Vector3.UP * max_height
 	if _test(body, start, Vector3.UP * max_height, result):
@@ -98,10 +102,18 @@ static func _landing_height(body: CharacterBody3D, flat: Vector3, max_height: fl
 	return ahead.origin.y + result.get_travel().y - start.origin.y
 
 
+static func _shared_result() -> PhysicsTestMotionResult3D:
+	if _result == null:
+		_result = PhysicsTestMotionResult3D.new()
+	return _result
+
+
 static func _test(
 	body: CharacterBody3D, from: Transform3D, motion: Vector3, result: PhysicsTestMotionResult3D
 ) -> bool:
-	var parameters: PhysicsTestMotionParameters3D = PhysicsTestMotionParameters3D.new()
+	if _parameters == null:
+		_parameters = PhysicsTestMotionParameters3D.new()
+	var parameters: PhysicsTestMotionParameters3D = _parameters
 	parameters.from = from
 	parameters.motion = motion
 	parameters.margin = body.safe_margin

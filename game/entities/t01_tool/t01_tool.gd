@@ -288,11 +288,15 @@ func press_transfer() -> void:
 ## Advances the transfer by [param delta] seconds while [param held] (the transfer action),
 ## starting it when the action is held and the coupling allows it, releasing it otherwise.
 func update_transfer(delta: float, held: bool) -> void:
-	_drop_lost_targets()
+	var lost: bool = _drop_lost_targets()
 	if not held:
 		_latched = false
 		stop_transfer()
 		return
+	if lost:
+		# The coupling fell apart under a held key (a target was struck off or freed):
+		# nothing restarts, and nothing complains, until the next press.
+		_latched = true
 	if _driver == null and not _latched:
 		_start_transfer()
 	if _driver == null:
@@ -332,11 +336,6 @@ func refusal_key() -> String:
 	if stage == null or stage != StageRoot.find(future):
 		return NOTICE_OTHER_ROOM
 	return ""
-
-
-## Translation key of why [param vessel] cannot be selected, or "" when it can.
-static func selection_refusal_key(vessel: TimeVessel) -> String:
-	return notice_key(selection_reason(vessel))
 
 
 ## Why [param vessel] cannot be selected, as an [enum ExchangeCheck.Reason] value
@@ -387,7 +386,7 @@ func _select(vessel: TimeVessel, side: int) -> void:
 		_coupling_changed()
 		feedback.unlatch.emit(side)
 		return
-	var refusal: String = selection_refusal_key(vessel)
+	var refusal: String = notice_key(selection_reason(vessel))
 	if not refusal.is_empty():
 		_notify(refusal)
 		feedback.refused.emit(1.0)
@@ -466,8 +465,9 @@ func _coupling_changed() -> void:
 	Events.coupling_changed.emit(past_target, future_target)
 
 
-## Lets go of targets that were freed or left the register.
-func _drop_lost_targets() -> void:
+## Lets go of targets that were freed, left the register or were struck off it. Returns
+## true when one was let go.
+func _drop_lost_targets() -> bool:
 	var lost: Array[int] = []
 	if _past_id != 0 and not _still_selectable(_past_id):
 		past_target = null
@@ -476,10 +476,11 @@ func _drop_lost_targets() -> void:
 		future_target = null
 		lost.append(SIDE_FUTURE)
 	if lost.is_empty():
-		return
+		return false
 	_coupling_changed()
 	for side: int in lost:
 		feedback.unlatch.emit(side)
+	return true
 
 
 func _notify(key: String) -> void:

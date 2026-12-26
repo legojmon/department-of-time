@@ -59,10 +59,6 @@ const RENDER_LAYER_BODY: int = 1 << 3
 const RESET_HOLD_S: float = 1.0
 ## Reach of the hands, in metres.
 const INTERACT_RANGE_M: float = 2.0
-## Optional settings (section, key) that scale the camera kick and field-of-view punch, and
-## the head bob and landing dip. A float 0..1 or a bool; absent means full strength.
-const SETTING_SCREEN_SHAKE: Array[StringName] = [&"accessibility", &"screen_shake"]
-const SETTING_VIEW_BOB: Array[StringName] = [&"accessibility", &"view_bob"]
 
 ## Movement, jump, camera and view model tunables. Null uses the defaults.
 @export var feel: PlayerFeel
@@ -87,6 +83,10 @@ var latency: InputLatencyProbe = InputLatencyProbe.new()
 ## Forward tip of the head from the wearer's age, in degrees (positive looks down), added to
 ## the view's pitch (C27, docs/design/46-senescence.md).
 var head_pitch_bias_degrees: float = 0.0
+## Mouse motion turns the view only while the mouse is captured, which is how the app tells
+## play from menus. Tests and replays that feed motion events without capturing the mouse
+## turn this off.
+var look_requires_capture: bool = true
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -94,9 +94,9 @@ var _controls_enabled: bool = true
 var _menu_open: bool = false
 var _sensitivity: float = 0.12
 var _invert_y: bool = false
-var _player_input: PlayerInput = PlayerInput.new()
+var _commands: PlayerInput = PlayerInput.new()
 var _jump: JumpModel = JumpModel.new()
-var _camera_feel: CameraFeel
+var _camera_feel: CameraFeel = CameraFeel.new()
 var _base_fov: float = 70.0
 var _stride: float = 0.0
 var _foot: int = 0
@@ -104,9 +104,7 @@ var _was_on_floor: bool = true
 var _fall_speed: float = 0.0
 ## Fastest the player may steer to in the air: the speed at take-off, at least a walk.
 var _air_speed_cap: float = 0.0
-## World height the eye is drawn at while a step is being smoothed out.
-var _view_height: float = 0.0
-var _smoothing_step: bool = false
+var _steps: StepSmoother = StepSmoother.new()
 var _reset_held_s: float = 0.0
 var _reset_done: bool = false
 var _horizontal_speed: float = 0.0
@@ -144,7 +142,7 @@ func _ready() -> void:
 	for problem: String in feel_or_default().validate():
 		Log.warn(&"player", "PlayerFeel: %s" % problem)
 	_jump.configure(feel, Engine.physics_ticks_per_second)
-	_camera_feel = CameraFeel.new(feel)
+	_camera_feel.feel = feel
 	_base_fov = _camera.fov
 	_head.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_head.position = Vector3(0.0, feel.eye_height, 0.0)
@@ -205,7 +203,7 @@ func feel_or_default() -> PlayerFeel:
 ## Disabled, the player coasts to a stop, the transfer is released and the tool is lowered.
 func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
-	_player_input.reset()
+	_commands.reset()
 	_jump.cancel_press()
 	_apply_tool_input()
 	if not enabled:
@@ -260,6 +258,11 @@ func vertical_speed() -> float:
 	return velocity.y
 
 
+## Physics ticks since the feet last stood on the floor (0 on the floor).
+func air_ticks() -> int:
+	return _jump.air_ticks()
+
+
 ## Yaw and pitch of the view in degrees.
 func look_angles() -> Vector2:
 	return Vector2(rad_to_deg(_yaw), rad_to_deg(_pitch))
@@ -279,15 +282,11 @@ func add_look(delta_degrees: Vector2) -> void:
 	set_look(rad_to_deg(_yaw) - delta_degrees.x, rad_to_deg(_pitch) - delta_degrees.y)
 
 
-## Scales the camera kick and the field-of-view punch: 0 turns them off (accessibility).
-## The Settings entry [constant SETTING_SCREEN_SHAKE] calls this when it exists.
-func set_screen_shake(scale_by: float) -> void:
-	_camera_feel.shake_scale = clampf(scale_by, 0.0, 1.0)
-
-
-## Scales the head bob and the landing dip: 0 turns them off.
-func set_view_bob(scale_by: float) -> void:
-	_camera_feel.bob_scale = clampf(scale_by, 0.0, 1.0)
+## The camera's reactions: the landing dip, the kick and the field-of-view punch. Its
+## [member CameraFeel.shake_scale] (kick and punch) and [member CameraFeel.bob_scale] (head
+## bob and dip) follow the optional Settings entries named in [CameraFeel]; 0 is off.
+func camera_feel() -> CameraFeel:
+	return _camera_feel
 
 
 ## The field of view the camera returns to after a punch, in degrees.
@@ -303,7 +302,7 @@ func teleport(target: Transform3D) -> void:
 	velocity = Vector3.ZERO
 	var forward: Vector3 = -target.basis.z
 	set_look(rad_to_deg(atan2(-forward.x, -forward.z)), rad_to_deg(_pitch))
-	_smoothing_step = false
+	_steps.reset()
 	_was_on_floor = true
 	_fall_speed = 0.0
 	_takeoff_unseen = false
@@ -349,7 +348,9 @@ func run_command(command: PlayerInput.Command) -> bool:
 
 
 func _handle_look(motion: InputEventMouseMotion) -> bool:
-	if not _controls_enabled or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not _controls_enabled:
+		return false
+	if look_requires_capture and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return false
 	latency.press(InputLatencyProbe.Channel.LOOK)
 	add_look(PlayerInput.look_delta(motion.screen_relative, _sensitivity, _invert_y))
@@ -358,7 +359,7 @@ func _handle_look(motion: InputEventMouseMotion) -> bool:
 
 
 func _handle_command_event(event: InputEvent) -> bool:
-	return run_command(_player_input.command_for(event))
+	return run_command(_commands.command_for(event))
 
 
 func _mark_tool_press(command: PlayerInput.Command) -> void:
@@ -413,24 +414,20 @@ func _move(delta: float) -> void:
 		velocity.y -= gravity * delta * 0.5
 		_fall_speed = maxf(_fall_speed, -velocity.y)
 	var height_before: float = global_position.y
-	var vertical_before: float = velocity.y
+	var stepped: float = 0.0
 	if on_floor and not jump_now:
-		StairStepper.step_up(self, horizontal * delta, feel.max_step_height)
+		stepped = StairStepper.step_up(self, horizontal * delta, feel.max_step_height)
 	move_and_slide()
 	if gravity > 0.0 and not is_on_floor():
 		velocity.y = maxf(velocity.y - gravity * delta * 0.5, -feel.terminal_fall_speed)
 	if _was_on_floor and not jump_now and not is_on_floor() and velocity.y <= 0.0:
-		StairStepper.step_down(self, horizontal * delta, feel.max_step_height)
+		stepped += StairStepper.step_down(self, horizontal * delta, feel.max_step_height)
 	var grounded: bool = is_on_floor()
-	# A step up or a snap down a step moves the feet much faster than walking a ramp does:
-	# the eye follows such jumps smoothly instead.
-	# Either side of the tick on the floor is enough: a step up can end the tick before the
-	# floor is found again, and a snap down starts it in the air. Jumps and landings come
-	# with real vertical speed and keep their crisp motion.
-	var stepped: bool = absf(global_position.y - height_before) > 0.05
-	var level: bool = absf(vertical_before) < 2.0 and not jump_now
-	if stepped and level and (grounded or _was_on_floor):
-		_smoothing_step = true
+	# A rise steeper than any slope the body can walk is a stair, not a ramp.
+	var steepest_ramp: float = horizontal.length() * delta * tan(floor_max_angle) + 0.01
+	_steps.note_tick(
+		grounded and _was_on_floor, global_position.y - height_before, stepped > 0.0, steepest_ramp
+	)
 	if grounded and not _was_on_floor:
 		_camera_feel.land(_fall_speed)
 		landed.emit(_fall_speed)
@@ -488,26 +485,20 @@ func _update_view(delta: float) -> void:
 	if is_on_floor():
 		moving = clampf(_horizontal_speed / feel.walk_speed, 0.0, 1.6)
 	bob_weight = lerpf(bob_weight, moving, 1.0 - exp(-8.0 * delta))
-	var interpolated_stride: float = _stride + _horizontal_speed * delta * 0.5
-	bob_phase = (_foot + interpolated_stride / length) * PI
+	# The body is drawn part-way through the last tick; the stride is read at the same point,
+	# so the bob moves every frame and not in steps of a tick.
+	var fraction: float = 1.0
+	if is_physics_interpolated_and_enabled():
+		fraction = clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	var not_drawn_yet: float = (
+		_horizontal_speed * get_physics_process_delta_time() * (1.0 - fraction)
+	)
+	bob_phase = (_foot + (_stride - not_drawn_yet) / length) * PI
 	var drawn_height: float = get_global_transform_interpolated().origin.y
-	if _smoothing_step:
-		var gap: float = drawn_height - _view_height
-		var rate: float = maxf(absf(gap) * feel.step_smoothing, 1.2)
-		_view_height = move_toward(_view_height, drawn_height, rate * delta)
-		# Done only once the drawn body has reached the physics position too: on the first
-		# frame after a step the interpolated body has not moved yet, and stopping there
-		# would let the rest of the step through unsmoothed.
-		_smoothing_step = not (
-			is_equal_approx(_view_height, drawn_height)
-			and is_equal_approx(drawn_height, global_position.y)
-		)
-	else:
-		_view_height = drawn_height
 	if _takeoff_unseen and drawn_height > _takeoff_height + 0.0005:
 		_takeoff_unseen = false
 		latency.respond(InputLatencyProbe.Channel.JUMP)
-	var step_offset: float = clampf(_view_height - drawn_height, -0.4, 0.4)
+	_steps.advance(delta, feel.step_smoothing)
 	# Lowest at each footfall (phase k * PI), highest mid-stride; one sway per two steps.
 	var bob: Vector3 = Vector3(
 		sin(bob_phase) * feel.bob_amplitude.x,
@@ -517,21 +508,23 @@ func _update_view(delta: float) -> void:
 	_camera_feel.step(delta)
 	_camera.position = (
 		bob * bob_weight * _camera_feel.bob_scale
-		+ Vector3(0.0, step_offset, 0.0)
+		+ Vector3(0.0, _steps.eye_offset(fraction), 0.0)
 		+ _camera_feel.position_offset()
 	)
 	_camera.fov = _base_fov + _camera_feel.fov_offset()
 	_apply_view_rotation()
 
 
-## Yaw on the head, pitch and the kick on the camera.
+## Yaw on the head, pitch and the kick on the camera. The aim ray is turned back by the
+## kick, so a kick never moves what the player is aiming at.
 func _apply_view_rotation() -> void:
 	if _head == null:
 		return
-	var kick: Vector3 = _camera_feel.rotation_offset() if _camera_feel != null else Vector3.ZERO
+	var kick: Vector3 = _camera_feel.rotation_offset()
 	_head.rotation = Vector3(0.0, _yaw, 0.0)
 	var bias: float = deg_to_rad(head_pitch_bias_degrees)
 	_camera.rotation = Vector3(_pitch - bias + kick.x, kick.y, kick.z)
+	_probe.basis = _camera.basis.inverse() * Basis(Vector3.RIGHT, _pitch - bias)
 
 
 func _interact() -> void:
@@ -577,24 +570,9 @@ func _on_tool_transfer_started(strength: float) -> void:
 func _read_settings() -> void:
 	_sensitivity = Settings.get_float(&"input", &"mouse_sensitivity")
 	_invert_y = Settings.get_bool(&"input", &"invert_y")
-	set_screen_shake(_optional_scale(SETTING_SCREEN_SHAKE))
-	set_view_bob(_optional_scale(SETTING_VIEW_BOB))
-
-
-## Value 0..1 of an optional setting that may be a float or a bool; 1 when it is absent.
-func _optional_scale(setting: Array[StringName]) -> float:
-	if not Settings.has_setting(setting[0], setting[1]):
-		return 1.0
-	var value: Variant = Settings.get_value(setting[0], setting[1])
-	if value is bool:
-		var on: bool = value
-		return 1.0 if on else 0.0
-	if value is float or value is int:
-		var amount: float = value
-		return clampf(amount, 0.0, 1.0)
-	return 1.0
+	_camera_feel.read_settings()
 
 
 func _on_settings_changed(section: StringName, _key: StringName) -> void:
-	if section == &"input" or section == SETTING_SCREEN_SHAKE[0]:
+	if section == &"input" or section == CameraFeel.SETTING_SECTION:
 		_read_settings()

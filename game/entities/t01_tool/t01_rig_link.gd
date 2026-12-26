@@ -31,12 +31,20 @@ const MARKERS: Array[String] = [MUZZLE_PAST, MUZZLE_FUTURE, VENT_LEFT, VENT_RIGH
 ## Level shown for a side without a target.
 const NO_TARGET_LEVEL: float = 0.0
 
+const _SLOT_LEVEL: int = 0
+const _SLOT_GLOW: int = 2
+const _SLOT_NEEDLE: int = 4
+
 ## The rig being driven. May be freed by its owner; every call checks.
 var rig: Node3D
 
 var _has: Dictionary[StringName, bool] = {}
 var _markers: Dictionary[String, Node3D] = {}
 var _active: bool = false
+var _sent_active: bool = false
+## Last value sent per slot (level past, level future, glow past, glow future, needle), so
+## unchanged values are not sent again. NAN: nothing sent yet.
+var _sent: PackedFloat64Array = [NAN, NAN, NAN, NAN, NAN]
 
 
 func _init(rig_node: Node3D) -> void:
@@ -54,35 +62,45 @@ func _init(rig_node: Node3D) -> void:
 
 
 ## Shows the state of [param tool] on the rig: both levels, the tip glows, the needle and
-## whether time is flowing. Call once per rendered frame.
+## whether time is flowing. Call once per rendered frame; the rig is only called when a
+## value changed.
 func sync(tool: T01Tool) -> void:
 	if not is_valid() or tool == null:
 		return
 	for side: int in 2:
 		var level: float = tool.target_level(side == T01Tool.SIDE_PAST)
-		_call(&"set_level", [side, level if level >= 0.0 else NO_TARGET_LEVEL])
-		_call(&"set_tip_glow", [side, 1.0 if level >= 0.0 else 0.0])
-	_call(&"set_needle", [tool.flow_rate()])
+		var held: bool = level >= 0.0
+		_send_side(&"set_level", _SLOT_LEVEL + side, side, level if held else NO_TARGET_LEVEL)
+		_send_side(&"set_tip_glow", _SLOT_GLOW + side, side, 1.0 if held else 0.0)
+	var needle: float = tool.flow_rate()
+	if _changed(_SLOT_NEEDLE, needle) and _has[&"set_needle"]:
+		rig.call(&"set_needle", needle)
 	var active: bool = tool.is_transferring()
-	if active != _active:
+	if active != _active or not _sent_active:
 		_active = active
-		_call(&"set_transfer_active", [active])
+		_sent_active = true
+		if _has[&"set_transfer_active"]:
+			rig.call(&"set_transfer_active", active)
 
 
 ## Plays the latch motion of [param side].
 func latch(side: int) -> void:
-	_call(&"play_latch", [side])
+	if _has[&"play_latch"] and is_valid():
+		rig.call(&"play_latch", side)
 
 
 ## Plays the recoil of a transfer start.
 func recoil() -> void:
-	_call(&"play_recoil", [])
+	if _has[&"play_recoil"] and is_valid():
+		rig.call(&"play_recoil")
 
 
 ## The marker named [param marker_name] (one of [constant MARKERS]) in the rig, or null.
 func marker(marker_name: String) -> Node3D:
-	var found: Node3D = _markers.get(marker_name, null)
-	return found if is_instance_valid(found) else null
+	# A freed marker cannot be read into a typed variable, so it is checked in place.
+	if not _markers.has(marker_name) or not is_instance_valid(_markers[marker_name]):
+		return null
+	return _markers[marker_name]
 
 
 ## The muzzle marker of [param side] (0 past, 1 future), or null.
@@ -107,6 +125,16 @@ func missing() -> PackedStringArray:
 	return names
 
 
-func _call(method: StringName, arguments: Array) -> void:
-	if _has[method] and is_instance_valid(rig):
-		rig.callv(method, arguments)
+## Calls a per-side setter of the rig with [param value] when it differs from the last one
+## sent for [param slot]. Runs every rendered frame for every rig, so it allocates nothing.
+func _send_side(method: StringName, slot: int, side: int, value: float) -> void:
+	if _changed(slot, value) and _has[method]:
+		rig.call(method, side, value)
+
+
+## Remembers [param value] for [param slot]; true when it differs from the one before.
+func _changed(slot: int, value: float) -> bool:
+	# Exactly equal: a level creeps by millionths per tick and every one of them is shown.
+	var stored: float = _sent[slot]
+	_sent[slot] = value
+	return is_nan(stored) or stored != value
