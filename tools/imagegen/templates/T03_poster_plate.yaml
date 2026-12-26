@@ -1,0 +1,31 @@
+id: T03_poster_plate
+version: 1
+use: poster_plate
+family: asset
+summary: Text-free bureau poster illustration; the slogan is typeset later with real fonts (engine Label3D or compose).
+style_block: false
+blocks: [asset_flat_scan]
+slots:
+  subject:     {desc: "What the picture shows."}
+  message:     {desc: "What the picture must say without words."}
+  print_era:   {default: "the late 1970s"}
+  print_style: {default: "two-color offset lithography with a coarse halftone screen and slight misregistration; bold simplified shapes in the tradition of public savings-campaign and workplace-safety posters"}
+  inks:        {default: "deep teal (#286064) and stamp red (#B23A2E) with black"}
+  paper_hex:   {default: "#F5F4E9"}
+  art_zone:    {default: "the middle 55 percent of the sheet"}
+  text_zones:  {default: "The top 22 percent and the bottom 18 percent"}
+  wear:        {default: "light foxing, softened corners, four pin holes, one ghost of old adhesive tape; no tear crosses the illustration"}
+prompt: |
+  Flat scan of a printed institutional poster illustration with no lettering, made as an in-world prop for a video game. The poster belongs to a fictional government agency and was printed in {print_era}.
+  Subject of the illustration: {subject}.
+  What the picture must say without words: {message}.
+  Printing: {print_style}.
+  Ink colors: {inks} on off-white uncoated paper ({paper_hex}); no other hues.
+  Layout: the illustration occupies {art_zone}. {text_zones} are flat empty paper, reserved for typesetting later. A single ruled line runs around the sheet, four percent in from the edge.
+  Paper condition: {wear}.
+negative:
+  - "The reserved zones contain nothing: no placeholder bars, no dummy lines, no symbols."
+  - "Figures are generic and stylised, with no recognisable face; no flags, real emblems or party symbols."
+notes: >-
+  Ships after review as a plate (poster prop = quad + Label3D, or a baked composite via `imagegen.py compose`).
+  If a plate comes back with pseudo-writing, reject it or clean it by hand; never ship it with characters.

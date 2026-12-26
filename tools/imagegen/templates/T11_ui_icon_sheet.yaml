@@ -1,0 +1,25 @@
+id: T11_ui_icon_sheet
+version: 1
+use: ui_icon
+family: sketch
+summary: UI icon concept sheet; approved shapes are redrawn by hand as SVG on the 24-unit grid. Never ships.
+style_block: false
+blocks: [asset_transparent]
+slots:
+  icon_list: {desc: "Icons in reading order, each described as a physical object or gesture, not as a word."}
+  count:     {default: "nine"}
+  grid:      {default: "3 by 3"}
+  style:     {default: "single-weight line pictograms like the engraved markings on instrument panels and valve tags: strokes two units wide on a 24-unit grid, round caps, 45- and 90-degree angles, small solid accents"}
+  color:     {default: "off-white (#F5F4E9)"}
+prompt: |
+  Icon design sketch sheet for a video game interface: {count} icons in a {grid} grid with generous, even spacing, each icon centered in its cell.
+  Icons in reading order: {icon_list}.
+  Style: {style}.
+  Every icon uses the same stroke weight, the same corner radius and the same optical size, and stays legible at 24 pixels.
+  Color: {color} only.
+negative:
+  - "No labels, captions, numbers or cell borders."
+  - "No arrows shaped like play or rewind media buttons unless asked; no emoji style."
+notes: >-
+  Sketch only (R6). The past and future markers, the port and tag icons, the logo and the seal are identity and are
+  drawn by people; generated sheets only suggest shapes.

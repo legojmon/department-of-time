@@ -1,0 +1,346 @@
+# Image requests for the vertical slice: the first stage (edu_01, docs/design/30-stage-edu-01.md)
+# and the title screen (docs/design/20-ui-typography.md section 4).
+#
+# Request of record. Committed before anything is generated. Dry run:
+#   python tools/imagegen/imagegen.py run vertical_slice --summary
+# Nothing is sent without --send and OPENAI_API_KEY (see docs/tech/imagegen-pipeline.md).
+#
+# Slot text is English and physical on purpose: no Korean words, no slogans, no numerals to draw.
+schema: dot.imagegen.batch/1
+batch: vertical_slice
+title: Vertical slice - edu_01 "값" and the title screen
+owner: art
+budget_usd: 10
+defaults:
+  provider: openai
+
+requests:
+  # ------------------------------------------------------------------ edu_01: concept frames
+  - id: vs001
+    title: edu_01 entry view, explore
+    use: concept
+    subject: edu01-entry
+    template: T01_location_concept
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/edu-01
+    slots: &edu01_entry
+      location: "the first training classroom on level B1 of the new-employee training division, a room 9 metres wide, 7 metres deep and 3.2 metres high, entered from a short lit corridor"
+      contents: "a green steel filing cabinet fallen face-down across the exit door in the middle of the far wall, with yellowed papers spilled across the floor; a steel lecturer's desk in the middle of the room with a birthday cake on it and a small battery emergency lamp; a round wall clock on the right-hand wall; empty steel-frame chairs pushed aside in uneven rows; a full-length dress-check mirror on the wall beside the entrance; dead painted pipes along the ceiling"
+      composition: "from just inside the entrance doorway looking straight across the room toward the blocked exit door on the far wall"
+      lighting: "the ceiling fixtures are off; the only key light is the lit corridor behind the viewer, entering through the open doorway as a long wedge of light across the floor that catches the hanging dust; the emergency lamp on the desk gives a weak fill"
+      color_subjects: "the fallen filing cabinet keeps its deep green enamel, brass handles and the yellowed paper of its spilled files at strong saturation; the birthday cake shows faint cream and pale pink at very low saturation; the wall clock has only a faint tint on its dial; everything else is gray"
+
+  - id: vs002
+    title: edu_01 entry view, final
+    use: concept
+    subject: edu01-entry
+    template: T01_location_concept
+    tier: final
+    ship_intent: concept-only
+    out_dir: art/concept/edu-01
+    slots: *edu01_entry
+
+  - id: vs003
+    title: edu_01 mirror wall, explore
+    use: concept
+    subject: edu01-mirror
+    template: T01_location_concept
+    tier: explore
+    params: {n: 2}
+    ship_intent: concept-only
+    out_dir: art/concept/edu-01
+    slots:
+      location: "the entrance wall of the first training classroom on level B1, a dead-zone classroom 9 metres wide and 3.2 metres high"
+      contents: "a full-length dress-check mirror in a steel frame on the wall beside the entrance doorway, a blank paper notice pinned above it, a coat hook rail, the open doorway to the lit corridor, a strip of gloss-painted dado along the wall"
+      composition: "from three metres away, slightly to one side, so that the mirror reflects the lit doorway and the dusty room behind the viewer but not the camera itself"
+      lighting: "the ceiling fixtures are off; light from the corridor falls through the doorway and lights the mirror wall from the side; the side of the room where the viewer stands is darker"
+
+  # ------------------------------------------------------------------ edu_01: registered props
+  - id: vs010
+    title: fallen_cabinet prop concept
+    use: concept
+    subject: fallen-cabinet
+    template: T02_prop_concept_selective
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/edu-01/props
+    slots:
+      prop: "a 1970s four-drawer steel filing cabinet, 1.3 metres tall, lying face-down on the floor with one drawer sprung open and its files spilled out"
+      materials: "pressed steel body in baked enamel, cast brass drawer handles, brass label holders with empty card slots, cardboard file folders and yellowed paper"
+      natural_color: "deep green enamel (#2F5B3A), worn brass (#C79755), yellowed paper (#D8C79A) and buff cardboard"
+      condition: "twenty-two years of office life: chipped enamel at the corners, a fresh dent where it hit the floor two days ago, dust on the top surfaces, papers fanned out across the terrazzo"
+      port_position: "on the side panel near the top, visible now that the cabinet lies on its face"
+
+  - id: vs011
+    title: birthday_cake prop concept, age states
+    use: concept
+    subject: birthday-cake
+    template: T02_prop_concept_selective
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/edu-01/props
+    slots:
+      prop: "a round two-layer birthday cake about 24 centimetres across on a stainless steel cake stand, with three thin candles that have burnt out"
+      materials: "buttercream icing, piped rosettes, yellow sponge, wax candles, brushed stainless steel stand"
+      natural_color: "cream white icing, pale pink rosettes (#F2B8C6), pale yellow sponge; in the last state gray-green mould and dull brown crust"
+      condition: "the cake changes with the time it has lived through: fresh, then its cream slumps, then it dries and cracks, then mould spreads from one side"
+      presentation: "four age states of the same cake from left to right on a common table line: two hours old; one day old with the cream slumped; two days old, dried and cracked; four days old with gray-green mould spreading; the colour grows louder and murkier from left to right"
+      setting: "on the steel top of a lecturer's desk in a monochrome training room"
+      port_position: "on the base of the cake stand, facing the viewer"
+
+  - id: vs012
+    title: wall_clock prop concept
+    use: concept
+    subject: wall-clock
+    template: T02_prop_concept_selective
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/edu-01/props
+    slots:
+      prop: "a 1980s round institutional wall clock, 35 centimetres across, with a stamped steel case, a domed glass and a dial that carries only tick marks"
+      materials: "gray enamelled steel case, domed glass, printed metal dial, black steel hands, a thin red second hand"
+      natural_color: "a faint cream dial and a pale red second hand; the case stays nearly gray"
+      condition: "lightly used: dust along the top of the case and a slight yellowing of the dial"
+      setting: "mounted on a board-formed concrete wall above a gloss-painted dado band"
+      port_position: "on a short brass stub at the bottom of the case"
+
+  - id: vs013
+    title: brass port and tag close-up
+    use: concept
+    subject: port-fitting
+    template: T02_prop_concept_selective
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/props
+    slots:
+      prop: "the standard time port fitted to every registered object: a knurled brass coupling three centimetres across like a gas fitting, with a tiny pilot lamp in a brass bezel, a bayonet dust cap on a short chain, and a stamped blank brass tag on a ball chain"
+      materials: "machined and polished brass, a small glass lamp lens, a steel ball chain"
+      natural_color: "polished brass (#C79755) with darker handled patina, against the green enamel of the panel it is screwed into"
+      condition: "polished by hands at the knurling, darker in the recesses, two slotted screws slightly worn"
+      presentation: "a close-up three-quarter view, the port and tag filling the middle of the frame, mounted on a flat enamelled steel panel"
+      setting: "the panel belongs to a cabinet in a monochrome office; the background falls off into soft gray"
+      port_position: "in the centre of the panel"
+
+  # ------------------------------------------------------------------ player: tool and body
+  - id: vs020
+    title: T-01 design sketches
+    use: concept
+    subject: t01-tool
+    template: T12_t01_tool_sketch
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/t01
+    slots: {}
+
+  - id: vs021
+    title: protagonist turnaround (mirror reflection in edu_01)
+    use: turnaround
+    subject: protagonist
+    template: T10_character_turnaround
+    tier: final
+    ship_intent: concept-only
+    slots:
+      character: "the protagonist, a newly hired clerk of the agency: an adult of average build, about 172 centimetres tall, upright but tired posture, age hard to read between 25 and 35"
+      clothing: "a plain gray work uniform with no pockets anywhere: a zip-front jacket with a stand collar and elastic cuffs, matching straight trousers, black leather work shoes; clean and pressed"
+      invariants: "the badge on the left chest, the zip line of the jacket, the cuff elastic, the trouser crease and the shoe shape"
+
+  - id: vs022
+    title: HUD icon sketch sheet
+    use: ui_icon
+    subject: hud-icons
+    template: T11_ui_icon_sheet
+    tier: explore
+    params: {n: 2}
+    ship_intent: concept-only
+    slots:
+      icon_list: "a brass port fitting seen front-on; a stamped tag hanging from a ball chain; an identity badge on a clip; a wall clock face with the hands at nine; a sheet of paper with a folded corner; a valve handwheel; a magnifier over a gauge dial; a hand holding a key; a circular arrow around a small dot"
+
+  # ------------------------------------------------------------------ surfaces (may ship)
+  - id: vs030
+    title: concrete wall texture master
+    use: texture
+    subject: concrete-wall-a
+    template: T07_tileable_surface
+    variant: concrete
+    tier: final
+    ship_intent: candidate
+    slots: {}
+
+  - id: vs031
+    title: terrazzo floor texture master
+    use: texture
+    subject: terrazzo-floor-a
+    template: T07_tileable_surface
+    variant: terrazzo
+    tier: final
+    ship_intent: candidate
+    slots: {}
+
+  - id: vs032
+    title: plaster wall texture master
+    use: texture
+    subject: plaster-wall-a
+    template: T07_tileable_surface
+    variant: plaster
+    tier: final
+    ship_intent: candidate
+    slots: {}
+
+  - id: vs033
+    title: rusted steel texture master (dead pipes, brackets)
+    use: texture
+    subject: rust-steel-a
+    template: T07_tileable_surface
+    variant: rust
+    tier: final
+    ship_intent: candidate
+    slots: {}
+
+  # ------------------------------------------------------------------ decals (may ship)
+  - id: vs040
+    title: mineral water stain below a dead ceiling pipe
+    use: decal
+    subject: water-stain-a
+    template: T08_grime_decal
+    tier: tall
+    ship_intent: candidate
+    slots:
+      decal_type: "mineral water stain"
+      shape: "a vertical streak that starts 20 centimetres wide at the top and narrows into three thin drip trails, taking up the middle third of the frame width"
+      story: "years of condensation dripping from a cold pipe joint, leaving layered pale tide lines and a darker core"
+
+  - id: vs041
+    title: floor scuff band at a doorway
+    use: decal
+    subject: floor-scuff-a
+    template: T08_grime_decal
+    tier: final
+    ship_intent: candidate
+    slots:
+      decal_type: "floor scuff band"
+      shape: "a soft oval band of darker scuffing and fine shoe marks, wider than it is deep, filling the middle 70 percent of the frame width"
+      story: "decades of shoes turning at a doorway on waxed terrazzo, wearing the wax dull and leaving rubber marks"
+
+  - id: vs042
+    title: dust ghost around the cabinet's place on the wall
+    use: decal
+    subject: dust-ghost-cabinet
+    template: T08_grime_decal
+    tier: tall
+    ship_intent: candidate
+    slots:
+      decal_type: "dust ghost of a removed object"
+      shape: "a soft frame of gray dust and grime around a clean upright rectangle in the middle of the frame, the rectangle about half the frame width and three quarters of its height, completely transparent inside"
+      story: "a filing cabinet stood against this wall for twenty years; dust and handling grime gathered around its outline but never behind it"
+
+  # ------------------------------------------------------------------ in-world paper (may ship)
+  - id: vs050
+    title: dress-check poster plate (above the mirror)
+    use: poster_plate
+    subject: dress-check-poster
+    template: T03_poster_plate
+    tier: final
+    ship_intent: candidate
+    slots:
+      subject: "a stylised clerk in a pocketless uniform straightening a stand collar in front of a mirror, the reflection drawn as a mirrored silhouette"
+      message: "be neat; the agency sees you exactly as you see yourself"
+
+  - id: vs051
+    title: equal-exchange poster plate
+    use: poster_plate
+    subject: equal-exchange-poster
+    template: T03_poster_plate
+    tier: final
+    ship_intent: candidate
+    slots:
+      subject: "a balance scale held level by a gloved hand; one pan carries a wall clock, the other an hourglass, and a thin stream of grains passes from one pan to the other"
+      message: "time cannot be made or destroyed, only handed over from one thing to another"
+
+  - id: vs052
+    title: work order form plate (Tab documents, lectern)
+    use: paper
+    subject: work-order-form
+    template: T04_document_plate
+    tier: final
+    ship_intent: candidate
+    slots:
+      document_type: "work order form"
+      structure: "an A4 portrait form: a header band with three empty boxes side by side, a large empty box for the task description, a table of six rows and four columns, two signature boxes and a square stamp box at the bottom right, and a perforated tear-off stub along the bottom edge"
+
+  - id: vs053
+    title: approval sheet plate (title screen menu)
+    use: paper
+    subject: approval-sheet
+    template: T04_document_plate
+    tier: final
+    ship_intent: candidate
+    slots:
+      document_type: "approval sheet"
+      structure: "an A4 portrait approval sheet: a row of four empty approval stamp boxes across the top right, a large body area with four evenly spaced long ruled lines in the left two thirds, each line followed by an empty square box at the right where a stamp will land, and a footer strip with one empty signature line"
+
+  - id: vs054
+    title: wall calendar plate (edu_01 wall, every floor)
+    use: paper
+    subject: wall-calendar
+    template: T06_calendar_plate
+    tier: final
+    ship_intent: candidate
+    slots: {}
+
+  - id: vs055
+    title: employee badge plate (HUD badge panel, badge prop)
+    use: badge
+    subject: employee-badge
+    template: T05_id_badge_plate
+    tier: final
+    ship_intent: candidate
+    slots: {}
+
+  # ------------------------------------------------------------------ title screen
+  - id: vs060
+    title: title screen lobby, explore
+    use: concept
+    subject: title-lobby
+    template: T01_location_concept
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/title
+    slots: &title_lobby
+      location: "the ground-floor lobby of the agency's general affairs section, a long hall 20 metres by 12 metres with a 5-metre ceiling and a row of tall windows high on the street-side wall"
+      contents: "rows of identical steel-frame chairs aligned perfectly, facing a wall of collection machines (waist-high steel cabinets with brass ports and small pilot lamps); a large round wall clock above them with its hands at nine o'clock; a reception counter with a brass bell; polished terrazzo floor; through the high windows, raindrops hang motionless in the air outside"
+      composition: "a wide view from the side of the hall, the chairs leading the eye to the collection machines, the high windows in the upper third of the frame, the left third of the frame calm, dim and uncluttered, with nothing in it but floor, wall and soft light"
+      zone_state: "a live but empty office zone just after the evening return roll-call: everything is tidy and still, chairs aligned, nobody present"
+      lighting: "every fluorescent row is on, soft and even, with long reflections in the waxed floor; flat gray daylight from the high windows"
+      mood: "calm, orderly and faintly unsettling, like a waiting room that has waited for forty years"
+
+  - id: vs061
+    title: title screen lobby, final
+    use: concept
+    subject: title-lobby
+    template: T01_location_concept
+    tier: final
+    ship_intent: concept-only
+    out_dir: art/concept/title
+    slots: *title_lobby
+
+  - id: vs062
+    title: surface city through the lobby windows, explore (informs O3)
+    use: matte
+    subject: surface-city-lobby
+    template: T09_matte_surface_city
+    tier: explore
+    ship_intent: concept-only
+    out_dir: art/concept/surface-city
+    slots: &lobby_window_view
+      view: "the street outside seen from a lobby window five metres above the pavement, looking across a wide crossroads toward a row of office blocks"
+
+  - id: vs063
+    title: surface city matte card for the lobby windows, final
+    use: matte
+    subject: surface-city-lobby
+    template: T09_matte_surface_city
+    tier: final
+    ship_intent: candidate
+    blocked_by: "O3 (look and era of the surface city is undecided)"
+    slots: *lobby_window_view

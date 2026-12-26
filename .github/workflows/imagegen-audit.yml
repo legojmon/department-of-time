@@ -1,0 +1,67 @@
+# Image pipeline gate: templates and manifests validate, the test suite passes, and every file in
+# game/assets/generated has an approved, cleared, hash-matching provenance sidecar (tools/imagegen/audit.py).
+# No job calls a paid endpoint: there is no OPENAI_API_KEY here, and the tests use a fake transport.
+name: imagegen-audit
+
+on:
+  push:
+    paths:
+      - "tools/imagegen/**"
+      - "art/**"
+      - "game/assets/generated/**"
+      - "game/export_presets.cfg"
+      - "docs/art/style-bible.md"
+      - ".github/workflows/imagegen-audit.yml"
+  pull_request:
+    paths:
+      - "tools/imagegen/**"
+      - "art/**"
+      - "game/assets/generated/**"
+      - "game/export_presets.cfg"
+      - "docs/art/style-bible.md"
+      - ".github/workflows/imagegen-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: imagegen-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Same action versions and runner as ci.yml. LFS objects are not downloaded: the audit reads sha256
+      # from the LFS pointers (no LFS bandwidth).
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/imagegen/requirements-dev.txt
+
+      - name: Install dependencies (pinned)
+        run: python -m pip install -r tools/imagegen/requirements-dev.txt
+
+      - name: Install a Hangul font for the compose_text test (OFL Noto CJK)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
+      - name: Validate templates and request manifests
+        run: python tools/imagegen/imagegen.py validate
+
+      - name: Dry run of the vertical slice (prints request bodies and estimated cost; sends nothing)
+        run: python tools/imagegen/imagegen.py run vertical_slice --summary
+
+      - name: Test suite
+        env:
+          DOT_REQUIRE_HANGUL_FONT: "1"
+        run: python -m pytest tools/imagegen/tests -q
+
+      - name: Audit game/assets/generated and export presets
+        run: python tools/imagegen/audit.py

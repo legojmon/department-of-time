@@ -1,0 +1,32 @@
+id: T01_location_concept
+version: 1
+use: concept
+family: look
+summary: Concept frame of one location in the final screen look (monochrome photograph, optional coloured registered objects).
+style_block: true
+blocks: [look_light, set_bureau_detail]
+slots:
+  location:       {desc: "Which room, on which level, of which division; its size."}
+  contents:       {desc: "What the room is for and the five to eight things that must be in it, with positions."}
+  viewpoint:      {default: "standing eye height (1.6 m), 35 mm-equivalent lens, level horizon, straight verticals"}
+  composition:    {default: "one-point perspective down the long axis of the room, the far wall readable, a wide strip of floor in the foreground"}
+  zone_state:     {default: "a dead zone where time has stopped: the room is untidy as if people left a moment ago, dust motes hang motionless in a shaft of light, and nothing is blurred by motion; the pipes are dark and cold"}
+  lighting:       {default: "the ceiling fixtures are off; the key light is a single shaft from the open corridor door that catches the hanging dust and throws long shadows"}
+  color_subjects: {default: "none; the whole frame is monochrome"}
+  mood:           {default: "quiet and bureaucratic, faintly absurd before it is ominous"}
+prompt: |
+  Photographic concept frame for a first-person video game, showing {location}.
+  What the room is for and what is in it: {contents}.
+  Viewpoint: {viewpoint}. Composition: {composition}.
+  State of the room: {zone_state}.
+  Light: {lighting}.
+  Selective color: {color_subjects}. Colored things keep their own natural material colors and together cover less than five percent of the frame. Every other surface, lamp, reflection and shadow is strictly neutral gray with no hue at all.
+  Mood: {mood}.
+negative:
+  - "Keep the architecture plausible: every pipe starts and ends somewhere, every door has a frame and a handle."
+  - "No lettering on posters, signs or equipment; wall notices are blank sheets."
+notes: >-
+  Explore with Flare at 1536x864, finalise with Sunburst at 2560x1440. Never ships. Lock the look of final
+  frames with `post.py grade --mask` instead of trusting the model's grayscale. Canonical zone states:
+  dead zone (default); live office ("every fluorescent row is on, the ventilation runs, calm and dull");
+  paid-out room ("every object brand new and no colour at all, like a show home nobody has lived in").

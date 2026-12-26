@@ -1,0 +1,83 @@
+# Named prompt blocks for tools/imagegen. Machine-readable companion of docs/art/style-bible.md.
+#
+# - style_block.txt (same folder) is section 6 of the style bible with the three text and IP
+#   amendments listed in style/README.md. Templates of the "look" family attach it; asset
+#   templates do not (research section 4.1, amendment 1).
+# - Blocks below are appended verbatim, in the order a template (then a request) names them.
+# - `always` is appended to every prompt as negative constraints (research section 4.5).
+# Edit any block or style_block.txt -> bump `version`. Every provenance sidecar records it.
+version: 1
+
+palette:                         # docs/design/20-ui-typography.md section 2
+  ink: "#08171D"
+  paper: "#F5F4E9"
+  ash: "#A2B3B9"
+  bureau_teal: "#286064"
+  brass: "#C79755"
+  stamp_red: "#B23A2E"
+  payment_mint: "#52F2DC"
+  past_blue: "#67BAFF"           # UI only (and the T-01 emitter lens). Never painted onto props.
+  future_orange: "#FFA659"       # UI only (and the T-01 emitter lens). Never painted onto props.
+
+blocks:
+  # LOOK family: pictures of the game as the player sees it. Never ship.
+  look_light: >-
+    Light: one key source per room and everything else is fill. Shadows are soft, contact shadows
+    are crisp. All lamps give neutral white light with no tint. Waxed terrazzo floors carry long
+    mirror reflections of the fluorescent fixtures; mirrors and glass reflect the room accurately.
+    Pure black and pure white are used sparingly, the middle grays are wide, and shapes stay
+    readable in the darkest corners. This is real life with the color removed, not a world painted
+    gray: roughness, reflections and relief do the work that color would do.
+
+  set_bureau_detail: >-
+    Setting details: board-formed concrete walls, terrazzo floors with brass divider strips, a
+    waist-high band of gloss paint along the walls, steel-framed wired-glass partitions, wood-veneer
+    doors with brass kick plates and blank door plates, exposed conduit and painted pipe runs with
+    brass valves and pressure gauges whose dials carry only tick marks, surface-mounted fluorescent
+    fixtures, ceiling loudspeakers, steel cabinets and document shelves, steel desks. Everything is
+    excessively tidy and maintained but old: worn paint on edges, brass polished by hands, mineral
+    stains under pipe joints. Nothing modern: no LED strips, no flat screens, no plastic signage.
+
+  set_time_hardware: >-
+    Registered objects: an object that holds time carries, always in the same place, a small knurled
+    brass port about three centimetres across, like a gas fitting with a tiny pilot lamp, and beside
+    it a stamped brass tag on a short ball chain. The tag is blank.
+
+  set_people: >-
+    People: staff are identical-looking adults in plain gray work uniforms that have no pockets.
+    Faces are generic, calm and not based on any real person.
+
+  # ASSET family: sources for files that may ship. Natural colour, no baked look.
+  asset_flat_albedo: >-
+    This image is a texture source for a game engine, not a picture of a scene. The surface is seen
+    perfectly front-on in parallel projection and fills the whole frame edge to edge. Light is flat
+    and shadowless like a flatbed scanner: no cast shadows, no highlights, no gradient from one side
+    to the other, no vignette, no depth of field. Colors are the natural, restrained colors of the
+    real material, with a mid-gray average brightness and no pure black or pure white.
+
+  asset_transparent: >-
+    The subject is isolated on a fully transparent background with clean anti-aliased edges: no
+    backdrop, no ground shadow, no checkerboard pattern, no frame.
+
+  asset_flat_scan: >-
+    The sheet fills the frame exactly, seen front-on, evenly lit like a flatbed scan, with the paper
+    edges parallel to the frame. Colors are the real ink and paper colors, not a black-and-white
+    photograph.
+
+  # SKETCH and REFERENCE family: inform hand-made work (R6). Never ship.
+  sketch_design: >-
+    Presentation: an industrial designer's concept sheet on warm off-white marker paper, fine
+    ink line work with gray marker shading, a few construction lines and soft drop shadows, and
+    natural material colors applied sparingly with markers. It is a design study for people who
+    will model the object by hand, not a finished illustration.
+
+  reference_sheet: >-
+    Presentation: neutral studio light, a seamless mid-gray background (#808080), no cast shadows,
+    natural material colors, parallel projection in every view with no perspective.
+
+always:
+  - "All signs, labels, papers, screens, dials, door plates and tags are blank: no letters, numerals, Hangul, Chinese characters, kana or pseudo-writing anywhere in the image."
+  - "No logos, flags, national emblems or insignia of real organisations, and no branded products."
+  - "No real or recognisable people, and no imitation of a named artist's style."
+  - "No watermark, signature or caption."
+  - "No cartoon outlines, no flat matte plastic, no neon, no holograms, no floating screens, no lens-flare streaks."

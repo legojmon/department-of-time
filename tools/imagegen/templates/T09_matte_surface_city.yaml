@@ -1,0 +1,30 @@
+id: T09_matte_surface_city
+version: 1
+use: matte
+family: look
+summary: Panoramic matte card of the frozen surface city at 16:47, seen through a window (3840x1280 final).
+style_block: false
+blocks: []
+slots:
+  view:           {desc: "What is seen and from where (window height, distance to the street)."}
+  frozen_details: {default: "Pedestrians stand in mid-stride on a zebra crossing under open umbrellas, a bus is stopped with its doors half open, a pigeon is fixed in mid-air, puddle splashes are frozen as crowns, and the hands of a distant clock tower stand at thirteen minutes to five"}
+  city:           {default: "a dense East Asian metropolis of mid-rise concrete office blocks with tiled facades, rooftop water tanks, overhead utility lines and a few glass towers; the era is deliberately ambiguous between the 1980s and the present"}
+  atmosphere:     {default: "flat overcast light, low cloud hiding the tops of the towers, wet asphalt, and haze separating near, middle and far distance into three clear layers"}
+  camera:         {default: "28 mm-equivalent lens, level camera"}
+  horizon:        {default: "40 percent"}
+prompt: |
+  Panoramic matte painting plate for a video game backdrop, photographic and black-and-white: {view}.
+  The moment: a rainy afternoon that has stopped. Raindrops hang motionless in the air as sharp beads, not streaks. {frozen_details}.
+  City: {city}.
+  Atmosphere: {atmosphere}.
+  Camera: {camera}. The horizon sits at {horizon} of the frame height. The left and right ends of the image are calm enough to be cropped or extended.
+  Neutral gray throughout with no color cast; this world has lost its color.
+  Shop signs, billboards, road signs, licence plates and clock dials are blank shapes.
+negative:
+  - "Figures are small and anonymous, with no recognisable faces."
+  - "Nothing is motion-blurred; everything is sharp and still."
+  - "No real landmark, no real brand, no flag."
+notes: >-
+  Blocked by open decision O3 (city era): keep matte requests marked `blocked_by: O3` until it is decided.
+  Use cards, not an equirectangular sky. Split into two or three depth layers before use; frozen rain near the
+  glass is engine geometry, not part of the plate.

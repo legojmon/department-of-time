@@ -1,0 +1,25 @@
+id: T08_grime_decal
+version: 1
+use: decal
+family: asset
+summary: Grime, leak, rust run, water stain, scuff or dust ghost with real alpha, used as a Godot Decal.
+style_block: false
+blocks: [asset_transparent]
+slots:
+  decal_type: {desc: "rust run below a pipe bracket | mineral water stain | floor scuff band | mould bloom | soot halo | dust ghost of a removed object"}
+  shape:      {desc: "Overall shape and proportions inside the frame."}
+  story:      {desc: "What caused it and how it built up over years."}
+  color:      {default: "near-neutral dark gray-brown with low saturation"}
+prompt: |
+  A single {decal_type} for a video game, to be projected onto walls or floors as a decal.
+  Shape and extent: {shape}.
+  Material story: {story}.
+  Edges: the mark fades to nothing through soft, irregular, feathered edges and thin semi-transparent areas, and it never touches the frame.
+  Color: {color}.
+  Seen perfectly front-on in flat shadowless light.
+negative:
+  - "Only the stain itself is visible: no wall, no pipe, no bracket, no floor."
+  - "No hand prints, footprints, symbols or shapes that read as writing."
+notes: >-
+  Check the decoded alpha with `post.py measure` (corners transparent, soft pixels present, does not touch the frame):
+  a drawn checkerboard is not transparency. Grime is never a registered object; ship decals near-neutral.

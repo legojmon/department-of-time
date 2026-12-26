@@ -1,0 +1,13 @@
+# Runtime dependencies of tools/imagegen (Python 3.11+), pinned with every transitive dependency so
+# CI and every machine run the same code (as tools/requirements-dev.txt does for the GDScript tools).
+# Ranges for other environments are in pyproject.toml. Verified on the dev machine with Python 3.12.
+PyYAML==6.0.5
+pillow==13.0.0
+numpy==2.5.5
+scipy==1.18.1
+requests==2.34.2
+# Dependencies of requests 2.34.2
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+urllib3==2.8.1

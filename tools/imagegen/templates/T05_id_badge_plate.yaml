@@ -1,0 +1,25 @@
+id: T05_id_badge_plate
+version: 1
+use: badge
+family: asset
+summary: Blank employee ID badge carrier with an empty photo window; name, number and photo are added later.
+style_block: false
+blocks: [asset_transparent]
+slots:
+  badge:       {default: "a laminated employee identity card in portrait orientation with rounded corners, clipped to a short loop of gray webbing"}
+  layout:      {default: "a deep teal (#286064) band across the top fifth, an empty rectangular photo window in the upper half with a thin brass-colored frame, two blank ruled lines below it for name and number, and a small empty square at the lower right for a stamp"}
+  materials:   {default: "printed card under a slightly yellowed, lightly scratched laminate, a brass grommet and a stamped brass clip"}
+  wear:        {default: "laminate lifting slightly at one corner, fine scratches, a soft fingerprint smudge"}
+prompt: |
+  Catalogue photograph of a blank {badge}, made as a prop for a video game about a fictional government agency, shot perfectly front-on in parallel projection.
+  Layout: {layout}.
+  Materials: {materials}.
+  Condition: {wear}.
+  Every field is empty: the photo window shows plain gray card, and the ruled lines have nothing on them.
+  Lighting: one large soft overhead source; no hard reflections and no cast shadow.
+negative:
+  - "The badge is centered, level, and fills 85 percent of the frame height."
+  - "No face, no portrait, no barcode, no hologram, no emblem or seal on the card."
+notes: >-
+  Ships after review as the carrier texture of the badge prop and the badge panel art; the photo is a render of
+  the character model, the text is typeset with the project fonts.

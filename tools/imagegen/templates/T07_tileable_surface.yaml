@@ -1,0 +1,51 @@
+id: T07_tileable_surface
+version: 1
+use: texture
+family: asset
+summary: Stochastic surface colour master for a tileable texture set (concrete, terrazzo, plaster, rust variants).
+style_block: false
+blocks: [asset_flat_albedo]
+slots:
+  material:   {desc: "The material, its age and its finish."}
+  patch_size: {desc: "Real-world size of the patch, e.g. 2 metres."}
+  character:  {desc: "Grain, pores, aggregate, brush marks: the stochastic detail."}
+  variation:  {default: "subtle tonal mottling and a few faint water marks"}
+  color:      {default: "natural, slightly warm gray"}
+variants:
+  concrete:
+    material: "fifty-year-old cast-in-place concrete wall, sealed and dusty"
+    patch_size: "2 metres"
+    character: "fine sand texture with scattered pinholes up to 3 mm and faint cement laitance blooms; no board-form lines and no tie holes"
+    color: "natural, slightly warm mid gray"
+  terrazzo:
+    material: "polished terrazzo floor, waxed and worn by forty years of foot traffic"
+    patch_size: "1 metre"
+    character: "a dense even scatter of marble and granite chips from 2 to 15 mm in white, gray, black and a little ochre, set in a light gray cement matrix, with fine wear scratches"
+    variation: "very slight tonal mottling of the matrix, no stains"
+    color: "neutral light gray matrix with natural stone colors in the chips"
+  plaster:
+    material: "smooth lime plaster wall above a painted dado, covered in several coats of old off-white paint"
+    patch_size: "2 metres"
+    character: "gentle trowel undulation, a few hairline crazing marks, faint roller stipple in the paint"
+    variation: "subtle yellowing and very soft dust shading, evenly spread"
+    color: "warm off-white"
+  rust:
+    material: "heavily rusted mild steel plate from an old pipe run, once painted"
+    patch_size: "50 centimetres"
+    character: "layered flaking rust scale, pitting, small islands of remaining gray-green paint, fine orange-brown powder in the pits"
+    variation: "patches of darker and lighter oxide spread evenly across the whole surface"
+    color: "natural rust browns and oranges with dull gray-green paint remnants"
+prompt: |
+  Seamless tileable texture source: {material}.
+  Scale: the frame shows a patch {patch_size} across, and every feature is sized accordingly.
+  Surface character: {character}.
+  Variation: {variation}. Features are evenly distributed, with nothing unique and no focal point, so that no single mark would be noticed when the image repeats.
+  Color: {color}.
+  The pattern continues past every edge, and opposite edges match.
+negative:
+  - "No objects, fixtures, cracks wider than a hairline, or edges of the material in view."
+  - "No grid lines, joints, divider strips, tiles or planks: structured patterns are built procedurally."
+notes: >-
+  The API has no tiling switch, so "seamless" is a request. Ship with `imagegen.py texture` (flatten, make_tileable,
+  normal + ORM); seam metric must be <= 1.2 and a 2x2 tiling must look clean by eye. Brass divider strips of the
+  terrazzo floor and board-form lines of the concrete are geometry or procedural, never in the generated texture.

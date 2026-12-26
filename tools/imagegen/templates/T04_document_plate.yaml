@@ -1,0 +1,26 @@
+id: T04_document_plate
+version: 1
+use: paper
+family: asset
+summary: Blank form, work order, voucher, approval sheet or memo sheet; every word and number is added in the engine.
+style_block: false
+blocks: [asset_flat_scan]
+slots:
+  document_type: {desc: "work order form | transfer voucher | approval sheet with signature boxes | handover memo sheet | receipt strip | ledger page"}
+  structure:     {desc: "Boxes, columns, rows, signature and stamp boxes, perforations, punch holes, tear-off stubs, with proportions."}
+  era:           {default: "printed in the 1980s and photocopied many times since"}
+  paper:         {default: "thin off-white bond paper (#F5F4E9) with visible fibres"}
+  ink:           {default: "deep teal (#286064)"}
+  wear:          {default: "one horizontal fold, a rust mark from a paper clip at the top left, slightly yellowed edges"}
+prompt: |
+  Flat scan of a blank {document_type} from a fictional government office, made as an in-world prop for a video game. Era: {era}.
+  Structure: {structure}.
+  Every cell, line and box is empty. The form has rules, boxes, perforations and punch holes, but no printed words, no numbers, no handwriting and no stamp impressions.
+  Paper: {paper}. Printing: {ink} line work, slightly uneven like letterpress or mimeograph.
+  Condition: {wear}.
+negative:
+  - "Line work is straight and evenly spaced; column widths are consistent from top to bottom."
+  - "No header block with a title, no logo, no seal, no form number."
+notes: >-
+  Text, numbers (in the instrument font), handwriting (Nanum Pen) and stamps are added in the engine or by
+  `imagegen.py compose` with the project fonts.

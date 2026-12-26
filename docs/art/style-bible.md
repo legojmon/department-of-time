@@ -53,7 +53,7 @@
 
 생성 요청마다 아래 문단을 그대로 붙인다.
 
-> High-fidelity black-and-white photograph look, silver-gelatin tonal range, fine film grain, soft practical lighting from fluorescent ceiling fixtures, brutalist Korean government office and underground industrial facility from the 1970s–1990s, exposed concrete, terrazzo floors with waxed reflections, steel cabinets, brass fittings and numbered brass tags on every object. Strictly monochrome except for the single specified object, which keeps its natural saturated color. No text unless specified. No people unless specified. No cartoon outlines, no flat plastic, no neon cyberpunk.
+> High-fidelity black-and-white photograph look, silver-gelatin tonal range, fine film grain, soft practical lighting (fluorescent ceiling fixtures unless the scene specifies other light), brutalist Korean government office and underground industrial facility from the 1970s–1990s, exposed concrete, terrazzo floors with waxed reflections, steel cabinets, brass fittings and numbered brass tags on every object. Strictly monochrome except for the single specified object, which keeps its natural saturated color. No text unless specified. No people unless specified. No cartoon outlines, no flat plastic, no neon cyberpunk.
 
 ## 7. 참고 방향
 
