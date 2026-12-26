@@ -154,6 +154,29 @@ static func cylinder(
 	return instance
 
 
+## A louvred opening in a wall, [param size] wide and high, with the dark behind it.
+static func grille(parent: Node3D, at: Vector3, yaw: float, size: Vector2) -> void:
+	var tool: SurfaceTool = SurfaceTool.new()
+	var bar: BoxMesh = BoxMesh.new()
+	for side: float in [-0.5, 0.5]:
+		bar.size = Vector3(0.04, size.y + 0.04, 0.03)
+		tool.append_from(bar, 0, Transform3D(Basis.IDENTITY, Vector3(side * size.x, 0.0, 0.015)))
+		bar.size = Vector3(size.x + 0.04, 0.04, 0.03)
+		tool.append_from(bar, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, side * size.y, 0.015)))
+	var count: int = floori(size.y / 0.055)
+	bar.size = Vector3(size.x, 0.006, 0.045)
+	for index: int in count:
+		var height: float = ((index + 0.5) / count - 0.5) * size.y
+		var tilt: Basis = Basis(Vector3.RIGHT, 0.7)
+		tool.append_from(bar, 0, Transform3D(tilt, Vector3(0.0, height, 0.016)))
+	var tin: StandardMaterial3D = plain_material(Color(0.36, 0.36, 0.36), 0.5, 0.4)
+	var frame: MeshInstance3D = mesh_instance(parent, "Grille", tool.commit(), tin)
+	frame.position = at
+	frame.rotation.y = deg_to_rad(yaw)
+	var dark: StandardMaterial3D = plain_material(Color(0.012, 0.012, 0.012), 0.9)
+	box(frame, "Behind", Vector3(0.0, 0.0, 0.002), Vector3(size.x, size.y, 0.004), dark, 0)
+
+
 ## A [MeshInstance3D] of [param mesh] with [param material] under [param parent].
 static func mesh_instance(
 	parent: Node3D, instance_name: String, mesh: Mesh, material: Material

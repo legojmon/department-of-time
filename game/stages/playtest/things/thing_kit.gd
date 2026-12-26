@@ -305,6 +305,35 @@ static func caged_lamp(
 	return light
 
 
+## A single tube in a tin tray, screwed flat under a low ceiling at [param at]. Returns its
+## light for [method wall_switch].
+static func tray_lamp(parent: Node3D, at: Vector3, yaw: float = 0.0) -> OmniLight3D:
+	var tray: Node3D = Node3D.new()
+	tray.name = "TrayLamp"
+	tray.position = at
+	tray.rotation.y = deg_to_rad(yaw)
+	parent.add_child(tray)
+	var tin: StandardMaterial3D = PlaytestKit.plain_material(Color(0.42, 0.42, 0.42), 0.5, 0.2)
+	var tube: StandardMaterial3D = _bulb_material()
+	PlaytestKit.box(tray, "Tin", Vector3(0.0, -0.025, 0.0), Vector3(1.24, 0.05, 0.14), tin, 0)
+	for side: float in [-0.6, 0.6]:
+		PlaytestKit.box(tray, "End", Vector3(side, -0.06, 0.0), Vector3(0.03, 0.07, 0.05), tin, 0)
+	var glass: MeshInstance3D = PlaytestKit.cylinder(
+		tray, "Tube", Vector3(0.0, -0.075, 0.0), 0.015, 1.18, tube, 0, 12
+	)
+	glass.rotation.z = PI * 0.5
+	var light: OmniLight3D = OmniLight3D.new()
+	light.position = Vector3(0.0, -0.22, 0.0)
+	light.light_color = PlaytestTone.WAY_OUT
+	light.light_energy = 0.9
+	light.light_size = 0.3
+	light.light_specular = 0.35
+	light.omni_range = 4.2
+	light.set_meta(&"glow", tube)
+	tray.add_child(light)
+	return light
+
+
 ## A lever switch on a wall that feeds [param lights]. It faces its +Z.
 static func wall_switch(
 	parent: Node3D, at: Vector3, yaw: float, lights: Array[OmniLight3D], on: bool = true

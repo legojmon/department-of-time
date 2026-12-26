@@ -18,11 +18,12 @@ static func build_environment(room: Node3D) -> Environment:
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.015, 0.016, 0.018)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.65, 0.66, 0.67)
-	env.ambient_light_energy = 0.27
+	env.sky = PlaytestAir.bounce()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 1.3
 	env.ssao_enabled = true
 	env.ssao_radius = 1.4
 	env.ssao_intensity = 2.2
@@ -39,7 +40,7 @@ static func build_environment(room: Node3D) -> Environment:
 	env.volumetric_fog_ambient_inject = 0.0
 	env.volumetric_fog_length = 40.0
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.16
+	env.adjustment_contrast = 1.22
 	env.adjustment_saturation = 0.92
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.name = "WorldEnvironment"

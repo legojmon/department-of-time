@@ -40,6 +40,15 @@ func test_quality_setting_reaches_the_room() -> void:
 	room.free()
 
 
+## With fewer steps than the engine reads, the walls are lit by whatever is left in memory.
+func test_bounced_light_has_every_step_the_engine_reads() -> void:
+	var setting: String = "rendering/reflections/sky_reflections/roughness_layers"
+	var layers: int = ProjectSettings.get_setting_with_override(setting)
+	var edges: Array[int] = [32, 64, 128, 256, 512, 1024, 2048]
+	var edge: int = edges[PlaytestAir.bounce().radiance_size]
+	assert_int(roundi(log(edge) / log(2.0)) + 1).is_greater_equal(layers)
+
+
 func _room(room_name: String) -> StageRoot:
 	var path: String = "res://stages/playtest/playtest_%s.tscn" % room_name
 	var room: StageRoot = (load(path) as PackedScene).instantiate()

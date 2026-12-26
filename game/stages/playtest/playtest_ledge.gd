@@ -59,6 +59,7 @@ func _build_floors() -> void:
 	var concrete: ShaderMaterial = PlaytestKit.panel_material(
 		Color(0.46, 0.46, 0.45), Vector2(1.6, 0.875)
 	)
+	var steel: StandardMaterial3D = PlaytestKit.plain_material(PlaytestTone.DARK_STEEL, 0.42, 0.6)
 	var width: float = half_size.x * 2.0
 	PlaytestKit.box(
 		floors,
@@ -82,6 +83,28 @@ func _build_floors() -> void:
 			Vector3((span.x + span.y) * 0.5, LEDGE_HEIGHT + PARAPET * 0.5, LEDGE_EDGE - 0.1),
 			Vector3(span.y - span.x, PARAPET, 0.2),
 			concrete
+		)
+		var middle: float = (span.x + span.y) * 0.5
+		var long: float = span.y - span.x
+		var top: float = LEDGE_HEIGHT + PARAPET
+		for part: Vector4 in [
+			Vector4(top + 0.012, 0.0, 0.024, 0.26), Vector4(top - 0.04, 0.03, 0.08, 0.012)
+		]:
+			PlaytestKit.box(
+				floors,
+				"Coping",
+				Vector3(middle, part.x, LEDGE_EDGE - 0.1 + part.y * 4.6),
+				Vector3(long, part.z, part.w),
+				steel,
+				PlaytestKit.NO_COLLISION
+			)
+		PlaytestKit.box(
+			floors,
+			"Skirting",
+			Vector3(middle, 0.08, LEDGE_EDGE + 0.01),
+			Vector3(long, 0.16, 0.02),
+			steel,
+			PlaytestKit.NO_COLLISION
 		)
 	# White paint on the lip of the gap: the one edge worth looking at.
 	PlaytestKit.box(

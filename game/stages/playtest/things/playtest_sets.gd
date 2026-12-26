@@ -57,6 +57,13 @@ static func records_room(room: Node3D) -> void:
 		ThingKit.caged_lamp(set_root, Vector3(6.6, 3.9, 10.2), PlaytestRoom.CEILING),
 	]
 	ThingKit.wall_switch(set_root, Vector3(1.6, 1.35, 11.99), 180.0, lamps)
+	# Tubes under the gallery, with their own switch by the clerk's desk.
+	var under: float = PlaytestRoom.MEZZANINE_HEIGHT - 0.3
+	var trays: Array[OmniLight3D] = [
+		ThingKit.tray_lamp(set_root, Vector3(-7.7, under, -3.0), 90.0),
+		ThingKit.tray_lamp(set_root, Vector3(-7.7, under, 0.4), 90.0),
+	]
+	ThingKit.wall_switch(set_root, Vector3(-8.99, 1.35, -1.35), 90.0, trays)
 	# Somebody keeps watch up on the gallery.
 	var deck: float = PlaytestRoom.MEZZANINE_HEIGHT
 	ThingKit.loose(set_root, &"stool", Vector3(-6.7, deck, -2.6), 15.0)
@@ -90,6 +97,10 @@ static func supply_store(room: Node3D) -> void:
 	_pipe_run(set_root, Vector3(7.72, 5.0, -8.8), Vector3(7.72, 5.0, 8.8), Vector3.LEFT)
 	_pipe_wall(set_root, Vector3(3.4, 1.75, -8.86), 0.0)
 	var ledge: float = PlaytestLedgeRoom.LEDGE_HEIGHT
+	# The store runs on under the ledge; all that shows of it is what it breathes through.
+	for x: float in [-6.4, -4.3, 3.4, 5.5]:
+		var face: Vector3 = Vector3(x, 0.62, PlaytestLedgeRoom.LEDGE_EDGE)
+		PlaytestKit.grille(set_root, face, 0.0, Vector2(1.3, 0.55))
 	var desk: Node3D = ThingKit.desk(set_root, Vector3(-5.6, ledge, -8.35), 0.0)
 	ThingKit.desk_lamp(set_root, _on(desk, 0.7, -0.2), 20.0)
 	ThingKit.telephone(set_root, _on(desk, -0.6, -0.05), 10.0)

@@ -7,6 +7,12 @@ extends RefCounted
 ## Dust in the lamps' light; [PlaytestThings] holds it still while time moves.
 const DUST_GROUP: StringName = &"playtest_dust"
 const SHADE_RADIUS: float = 0.42
+## Light that reaches a surface by way of others: its mean, how much more of it comes up off
+## the floor than down from the roof, and how much more from one end than from the other.
+const BOUNCE_MEAN: float = 0.2
+const BOUNCE_UP: float = 0.13
+const BOUNCE_SIDE: float = 0.12
+const BOUNCE_FROM: Vector3 = Vector3(0.78, 0.0, 0.62)
 const FILM_SHADER: Shader = preload("res://stages/playtest/materials/film.gdshader")
 
 
@@ -102,6 +108,29 @@ static func roof(parent: Node3D, half: Vector2, ceiling: float, duct_x: float) -
 		steel,
 		PlaytestKit.NO_COLLISION
 	)
+
+
+## The bounced light of a hall as a sky nobody sees. The lit floor sends it up and the dark
+## roof sends none down, and it is stronger from one side, so that two walls that meet in a
+## corner never have the same grey.
+static func bounce() -> Sky:
+	var picture: Image = Image.create_empty(64, 32, false, Image.FORMAT_RGBF)
+	for y: int in 32:
+		var polar: float = PI * (y + 0.5) / 32.0
+		for x: int in 64:
+			var turn: float = TAU * (x + 0.5) / 64.0 - PI
+			var way: Vector3 = Vector3(sin(turn) * sin(polar), cos(polar), -cos(turn) * sin(polar))
+			var light: float = BOUNCE_MEAN - way.y * BOUNCE_UP + way.dot(BOUNCE_FROM) * BOUNCE_SIDE
+			picture.set_pixel(x, y, Color(light, light, light) * PlaytestTone.LAMP)
+	var material: PanoramaSkyMaterial = PanoramaSkyMaterial.new()
+	material.panorama = ImageTexture.create_from_image(picture)
+	var sky: Sky = Sky.new()
+	sky.sky_material = material
+	# No smaller: the engine reads eight steps of roughness, and a smaller picture has fewer.
+	# The missing ones, which light every wall, would be whatever was left in memory.
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	return sky
 
 
 ## Prints the picture on film, under the display.

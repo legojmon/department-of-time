@@ -354,8 +354,6 @@ func _build_mezzanine() -> void:
 	)
 
 
-## Blocks of rising height along the east wall: 0.3 m steps up, 0.6 m and 0.9 m need a jump,
-## 1.4 m is out of reach.
 ## A guard rail from [param from] to [param to] (both on the deck): posts, a hand rail and a
 ## knee rail, with one invisible wall-high collider so nobody falls through the gaps.
 func _railing(parent: Node3D, from: Vector3, to: Vector3, material: Material) -> void:
